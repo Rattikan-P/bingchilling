@@ -1,0 +1,19 @@
+{
+  "name": "term-project-section-701-bingchilling",
+  "version": "1.0.0",
+  "description": "Members for 953262 (Frontend Web Development Foundation)\r 1.FOAM009 Chonticha Kummayom 662115009\r 2.Thanathorn31 Thanathorn Teekawong 662115021\r 3.Nuanwan028 Nuanwan Wongrat 662115028\r 4.Rattikan-P Rattikan Muangmoon 662115042",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "body-parser": "^1.20.3",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "mysql2": "^3.13.0"
+  }
+}
