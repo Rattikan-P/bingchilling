@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>bingChilling</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="home-page">
+      <header class="nav-bar">
+        <div class="nav-container">
+          <div class="nav-left">
+            <div class="logo-container">
+              <img src="/images/PictureLogo.PNG" class="logo-image" alt="Logo" />
+              <img src="/images/LetterLogo.PNG" class="logo-text" alt="Logo Text" />
+            </div>
+            <nav class="main-nav">
+              <a href="#" class="nav-link">ALL PRODUCT</a>
+              <a href="#" class="nav-link">CATEGORY</a>
+            </nav>
+          </div>
+          <div class="nav-right">
+            <div class="search-bar">
+              <div class="search-bar-inner">
+                <span class="search-hint">Search Hint</span>
+                <img
+                  src="https://cdn.builder.io/api/v1/image/assets/TEMP/71729b4e0da467f778d808ba7e1dbba0422f8bc1c386ac37ebb0beb78fa19fce?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
+                  class="search-icon"
+                  alt="Search"
+                />
+              </div>
+            </div>
+            <div class="user-account">
+              <img
+                src="https://cdn.builder.io/api/v1/image/assets/TEMP/a8a3fe0daa356d2c04c5e69b7c22ba495036473378723690ecc8cebfb16f6d23?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
+                class="user-icon"
+                alt="User"
+              />
+              <span class="login-text">Login</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="product-section">
+          <h2 class="section-title">New Arrivals</h2>
+          <div class="product-grid">
+            <% products.forEach(product => { %>
+              <article class="product-card">
+                <div class="product-card-inner">
+                  <img src="<%= product.image %>" class="product-image" alt="<%= product.name %>" />
+                  <h3 class="product-title"><%= product.name %></h3>
+                  <p class="product-price">฿ <%= product.price %></p>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
