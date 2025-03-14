@@ -33,17 +33,19 @@ app.get('/', async (req, res) => {
       categoriesPromise
     ]);
 
-    // Log categories with products
-    console.log("Categories with products:", categories);
-
+    // เพิ่ม category_name ให้กับสินค้าแต่ละรายการ
     for (const category of categories) {
       category.products = await Product.findByCategory(category.category_id);
+      category.products.forEach(product => {
+        product.category_name = category.category_name; // เพิ่ม category_name ให้กับสินค้า
+      });
     }
 
+    // ส่งข้อมูลไปยัง EJS template
     res.render('home', { newArrivals, priceDown, categories });
 
   } catch (error) {
-    console.error('❌ Error fetching data:', error);
+    console.error('Error fetching data:', error);
     res.status(500).send('Internal Server Error');
   }
 });
@@ -132,6 +134,21 @@ app.get('/dashboard', (req, res) => {
   if (!req.session.admin) return res.redirect('/login');
   res.render('dashboard', { admin: req.session.admin });
 });
+
+app.get('/product', async (req, res) => {
+  try {
+    // Use the existing findAll() method from your Product class
+    const allProducts = await Product.findAll();
+    
+    // Render the template with the products data
+    res.render('product', { allProducts, error: null });
+  } catch (error) {
+    console.error('Error fetching products:', error);
+    res.status(500).send('Internal Server Error: ' + error.message);
+  }
+});
+
+
 
 const PORT = 3000;
 app.listen(PORT, () => {

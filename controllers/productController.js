@@ -3,10 +3,11 @@ const Product = require('../models/product');
 // แสดงสินค้าทั้งหมด
 exports.getAllProducts = async (req, res) => {
   try {
-    const products = await Product.findAll();
-    res.render('home', { products });
+    const products = await Product.findAll();  // สมมุติว่าใช้ Sequelize หรือ ORM อื่น
+    res.render('product', { allProducts: products });  // ส่ง allProducts ไปยัง view
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error('Error fetching all products:', error);
+    res.status(500).send('Internal Server Error');
   }
 };
 

@@ -1,15 +1,24 @@
 const db = require('../config/db');
 
 class Product {
-  // ดึงข้อมูลสินค้าทั้งหมด
+  // ดึงข้อมูลสินค้าทั้งหมด พร้อม category_name
   static async findAll() {
-    const [rows] = await db.query('SELECT * FROM products');
+    const [rows] = await db.query(`
+      SELECT p.*, c.category_name 
+      FROM products p
+      JOIN categories c ON p.category_id = c.category_id
+    `);
     return rows;
   }
 
-  // ดึงข้อมูลสินค้าตาม ID
+  // ดึงข้อมูลสินค้าตาม ID พร้อม category_name
   static async findById(productId) {
-    const [rows] = await db.query('SELECT * FROM products WHERE product_id = ?', [productId]);
+    const [rows] = await db.query(`
+      SELECT p.*, c.category_name 
+      FROM products p
+      JOIN categories c ON p.category_id = c.category_id
+      WHERE p.product_id = ?
+    `, [productId]);
     return rows[0];
   }
 
@@ -22,20 +31,28 @@ class Product {
     return result.insertId;
   }
 
-  // ดึงสินค้าล่าสุด 3 รายการ
+  // ดึงสินค้าล่าสุด 3 รายการ พร้อม category_name
   static async findNewArrivals() {
-    const [rows] = await db.query('SELECT * FROM products ORDER BY created_at DESC LIMIT 3');
-    if (!rows || rows.length === 0) {
-      return [];
-    }
-    console.log('Rows from DB:', rows);
+    const [rows] = await db.query(`
+      SELECT p.*, c.category_name 
+      FROM products p
+      JOIN categories c ON p.category_id = c.category_id
+      ORDER BY p.created_at DESC 
+      LIMIT 3
+    `);
     return rows;
   }
 
-  // ดึงสินค้าที่มีราคาลด
+  // ดึงสินค้าที่มีราคาลด พร้อม category_name
   static async findPriceDown() {
     try {
-      const [rows] = await db.query('SELECT * FROM products WHERE product_price_promotion IS NOT NULL AND product_price_promotion < product_normal_price LIMIT 3');
+      const [rows] = await db.query(`
+        SELECT p.*, c.category_name 
+        FROM products p
+        JOIN categories c ON p.category_id = c.category_id
+        WHERE p.product_price_promotion IS NOT NULL AND p.product_price_promotion < p.product_normal_price
+        LIMIT 3
+      `);
       return rows;
     } catch (error) {
       console.error('Error fetching price down products:', error);
@@ -43,10 +60,14 @@ class Product {
     }
   }
 
-  // ดึงสินค้าตามหมวดหมู่
+  // ดึงสินค้าตามหมวดหมู่ พร้อม category_name
   static async findByCategory(categoryId) {
-    const query = 'SELECT * FROM products WHERE category_id = ?';
-    const [products] = await db.execute(query, [categoryId]);
+    const [products] = await db.query(`
+      SELECT p.*, c.category_name 
+      FROM products p
+      JOIN categories c ON p.category_id = c.category_id
+      WHERE p.category_id = ?
+    `, [categoryId]);
     return products;
   }
 }

@@ -193,7 +193,6 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
   margin-top: 27px;
-
 }
 
 @media (max-width: 991px) {
@@ -300,7 +299,7 @@
   margin-top: 71px;
   width: fit-content;
   max-width: 100%;
-  padding: 15px 18px;
+  padding: 10px ;
   flex-direction: column;
   overflow: hidden;
   align-items: stretch;
@@ -313,10 +312,10 @@
   }
 }
 
-.brand-logo {
+.category-logo {
   object-fit: contain;
   object-position: center;
-  width: 100%;
+  height: 40px;
 }
 
 /* Section divider */

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="/css/product.css" />
+    <title>Product Listing</title>
+  </head>
+  <body>
+    <div class="product-page">
+      <header class="main-header">
+        <img
+          src="https://cdn.builder.io/api/v1/image/assets/TEMP/ddc54fee4f03958ae1d5ef7add1f2f0770a680eb"
+          alt="Logo 1"
+          class="logo logo-primary"
+        />
+        <img
+          src="https://cdn.builder.io/api/v1/image/assets/TEMP/ec8f39dea4689b31c3bffaddc88d6eee07ea429f"
+          alt="Logo 2"
+          class="logo logo-secondary"
+        />
+
+        <nav class="main-nav">
+          <a href="/product" class="nav-link">ALL PRODUCT</a>
+          <a href="#" class="nav-link">CATEGORY</a>
+        </nav>
+
+        <div class="search-container">
+          <input type="text" placeholder="Search Hint" class="search-input" />
+          <button class="search-button" aria-label="Search">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              class="search-icon"
+            >
+              <path
+                d="M21 21L16.65 16.65M19 11C19 15.4183 15.4183 19 11 19C6.58172 19 3 15.4183 3 11C3 6.58172 6.58172 3 11 3C15.4183 3 19 6.58172 19 11Z"
+                stroke="#757575"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="user-actions">
+          <div class="user-profile">
+            <img
+              src="https://cdn.builder.io/api/v1/image/assets/TEMP/83dadd621de52c52e0d07858af70ef45a5e1e49c"
+              alt="Profile"
+              class="profile-image"
+            />
+            <span class="username">username</span>
+          </div>
+
+          <button class="cart-button" aria-label="Shopping Cart">
+            <svg
+              width="30"
+              height="30"
+              viewBox="0 0 30 30"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              class="cart-icon"
+            >
+              <path
+                d="M1.25 1.25H6.25L9.6 17.9875C9.71431 18.563 10.0274 19.0799 10.4844 19.4479C10.9415 19.8158 11.5134 20.0112 12.1 20H24.25C24.8366 20.0112 25.4085 19.8158 25.8656 19.4479C26.3226 19.0799 26.6357 18.563 26.75 17.9875L28.75 7.5H7.5M12.5 26.25C12.5 26.9404 11.9404 27.5 11.25 27.5C10.5596 27.5 10 26.9404 10 26.25C10 25.5596 10.5596 25 11.25 25C11.9404 25 12.5 25.5596 12.5 26.25ZM26.25 26.25C26.25 26.9404 25.6904 27.5 25 27.5C24.3096 27.5 23.75 26.9404 23.75 26.25C23.75 25.5596 24.3096 25 25 25C25.6904 25 26.25 25.5596 26.25 26.25Z"
+                stroke="#3E3E3E"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+          </button>
+
+          <button class="contact-button">
+            <img
+              src="https://cdn.builder.io/api/v1/image/assets/TEMP/e25dba1afcee8edc71014d4ff6f6433b58bb7536"
+              alt="Contact"
+              class="contact-icon"
+            />
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <h1 class="page-title">ALL PRODUCT</h1>
+
+        <section class="product-section">
+            <div class="product-grid">
+              <% allProducts.forEach(product => { %>
+                <article class="product-card">
+                  <div class="product-card-inner">
+                    <img
+                      src="<%= product.product_images %>"
+                      class="product-image"
+                      alt="<%= product.product_name %>"
+                    />
+                    <p class="product-brand"><%= product.category_name %></p>
+                    <h3 class="product-title"><%= product.product_name %></h3>
+                    <div class="product-price">
+                      <% if (product.product_price_promotion) { %>
+                        <span>฿ <%= product.product_price_promotion %></span>
+                        <span class="strikethrough">฿ <%= product.product_normal_price %></span>
+                      <% } else { %>
+                        <span>฿ <%= product.product_normal_price %></span>
+                      <% } %>
+                    </div>
+                  </div>
+                </article>
+              <% }) %>
+            </div>
+          </section>
+
+        <nav class="pagination" aria-label="Page navigation">
+          <button class="pagination-button prev" aria-label="Previous page">
+            <svg
+              width="42"
+              height="42"
+              viewBox="0 0 42 42"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M26.5342 31.0318L16.1251 21.8718C15.6793 21.4795 15.6716 20.7873 16.1087 20.3852L26.5342 10.7937"
+                stroke="#B5B3B5"
+                stroke-width="4"
+                stroke-linecap="round"
+              ></path>
+            </svg>
+          </button>
+
+          <div class="pagination-numbers">
+            <button class="page-number">1</button>
+            <button class="page-number">2</button>
+            <button class="page-number">3</button>
+            <button class="page-number">4</button>
+            <button class="page-number">5</button>
+            <span class="page-ellipsis">...</span>
+            <button class="page-number">10</button>
+          </div>
+
+          <button class="pagination-button next" aria-label="Next page">
+            <svg
+              width="42"
+              height="42"
+              viewBox="0 0 42 42"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M14.8413 31.0318L25.2504 21.8718C25.6962 21.4795 25.7039 20.7873 25.2668 20.3852L14.8413 10.7937"
+                stroke="#3E3E3E"
+                stroke-width="4"
+                stroke-linecap="round"
+              ></path>
+            </svg>
+          </button>
+        </nav>
+      </main>
+    </div>
+  </body>
+</html>
