@@ -1,0 +1,177 @@
+/* รีเซ็ตค่าเริ่มต้น */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+/* ตั้งค่า body ให้อยู่ตรงกลาง */
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #f9f9f9;
+}
+
+/* กล่องทั้งหมดจัดให้อยู่ตรงกลาง */
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+}
+
+/* โลโก้ให้อยู่ตรงกลาง register-box เสมอ */
+.logo {
+    width: 100px;
+    position: absolute;
+    top: 30px; /* ขยับโลโก้ให้อยู่เหนือ register-box */
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+}
+
+/* กล่องสมัครสมาชิก */
+.register-box {
+    background: white;
+    padding: 40px 30px;
+    border-radius: 10px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+    width: 350px;
+    text-align: center;
+    position: relative;
+}
+
+/* หัวข้อ Create an account */
+h2 {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+/* กลุ่มอินพุต */
+.input-group {
+    text-align: left;
+    margin-bottom: 15px;
+}
+
+/* Label ของ input */
+label {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 5px;
+    color: #555;
+}
+
+/* Input */
+input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #f5f5f5;
+}
+
+/* กลุ่ม First Name และ Last Name */
+.name-group {
+    display: flex;
+    gap: 10px;
+}
+
+/* First Name และ Last Name จัดให้แบ่งกันครึ่ง */
+.name-group .input-group {
+    flex: 1;
+}
+
+/* ปุ่มสมัครสมาชิก */
+button {
+    width: 100%;
+    padding: 12px;
+    background-color: #a0a0a0;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    color: white;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+button:hover {
+    background-color: #676695;
+}
+
+/* ข้อความด้านล่าง */
+p {
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+/* ลิงก์ไปหน้า Login */
+a {
+    color: blue;
+    text-decoration: none;
+}
+
+/* 🎯 ทำให้ responsive สำหรับ Mobile */
+@media screen and (max-width: 768px) {
+    .logo {
+        width: 80px; /* ลดขนาดโลโก้ */
+        top: 70px; /* ขยับโลโก้ให้อยู่ในตำแหน่งที่เหมาะสม */
+    }
+
+    .register-box {
+        width: 90%;
+        padding: 30px 20px;
+    }
+
+    h2 {
+        font-size: 20px;
+    }
+
+    input {
+        padding: 8px;
+    }
+
+    button {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    /* ทำให้ข้อความ Already have an account? และ Login เล็กลง */
+    p {
+        font-size: 12px;
+    }
+
+    a {
+        font-size: 12px;
+    }
+}
+
+/* 🎯 ปรับให้มีไอคอน Show/Hide Password */
+.password-group {
+    position: relative;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 10px;
+    top: 40px;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 18px;
+    color: #777;
+}
+
+.toggle-password:hover {
+    color: black;
+}
+
+/* 🎯 ปรับขนาดให้เหมาะกับ Desktop ขนาดใหญ่ */
+@media screen and (min-width: 1024px) {
+    .register-box {
+        width: 400px;
+    }
+}
