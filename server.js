@@ -1,7 +1,7 @@
 const express = require('express');
 const path = require('path');
 const productRoutes = require('./routes/productRoutes');
-const Product = require('./models/product'); // ⬅️ เพิ่มบรรทัดนี้เพื่อนำเข้า Model
+const Product = require('./models/product'); 
 
 const app = express();
 
