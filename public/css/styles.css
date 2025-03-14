@@ -14,109 +14,66 @@
   }
 }
 
-/* Navigation Bar */
-.nav-bar {
-  background-color: rgba(0, 0, 0, 0);
+/* Navbar Styles */
+.navbar {
   display: flex;
-  width: 100%;
-  padding-top: 24px;
-  flex-direction: column;
-  align-items: stretch;
-}
-
-@media (max-width: 991px) {
-  .nav-bar {
-    max-width: 100%;
-  }
-}
-
-.nav-container {
-  align-self: center;
-  display: flex;
-  width: 100%;
-  max-width: 1415px;
-  align-items: stretch;
-  gap: 20px;
-  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
+  /* padding: 10px 20px; */
+  background-color: white;
+  border-bottom: 1px solid #e0e0e0;
+  height: 100px;
 }
 
-@media (max-width: 991px) {
-  .nav-container {
-    max-width: 100%;
-  }
-}
-
-.nav-left {
+/* Logo Section */
+.navbar-logo {
   display: flex;
-  align-items: stretch;
-  gap: 40px 94px;
-  flex-wrap: wrap;
-}
-
-@media (max-width: 991px) {
-  .nav-left {
-    max-width: 100%;
-  }
-}
-
-.logo-container {
-  display: flex;
-  align-items: stretch;
-  gap: 9px;
+  align-items: center;
+  gap: 5px;
+  margin-left: 30px;
+  padding: 10px;
 }
 
 .logo-image {
-  aspect-ratio: 0.97;
+  width: 60px;
   object-fit: contain;
-  object-position: center;
-  width: 78px;
-  flex-shrink: 0;
 }
 
 .logo-text {
-  aspect-ratio: 1.52;
-  object-fit: contain;
-  object-position: center;
-  width: 93px;
-  margin-top: auto;
-  margin-bottom: auto;
+  width: 70px;
+  height: auto;
   flex-shrink: 0;
 }
 
-.main-nav {
+/* Navbar Menu */
+.navbar-menu {
   display: flex;
-  margin-top: auto;
-  margin-bottom: auto;
-  align-items: stretch;
-  gap: 40px 70px;
-  font-size: 18px;
-  color: rgba(62, 62, 62, 1);
-  font-weight: 600;
-  flex-grow: 1;
-  flex-shrink: 1;
-  flex-basis: auto;
+  gap: 50px;
+  margin-left: 50px;
+  margin-right: auto;
+  align-items: center;
 }
 
-.nav-link {
+.navbar-menu a {
+  color: #6d6d6d;
   text-decoration: none;
-  color: inherit;
+  font-weight: bold;
+  font-size: 16px;
 }
 
+.navbar-menu a:hover {
+  color: #c36f66;
+}
+
+/* Right Section */
 .nav-right {
   display: flex;
-  margin-top: auto;
-  margin-bottom: auto;
   align-items: center;
   gap: 32px;
+  margin-right: 40px;
 }
 
-@media (max-width: 991px) {
-  .nav-right {
-    max-width: 100%;
-  }
-}
-
+/* Search Bar */
 .search-bar {
   align-self: stretch;
   margin-top: auto;
@@ -149,71 +106,49 @@
   flex-shrink: 0;
 }
 
-.divider {
-  aspect-ratio: 0.01;
-  object-fit: contain;
-  object-position: center;
-  width: 1px;
-  align-self: stretch;
-  flex-shrink: 0;
-}
-
-.user-account {
-  align-self: stretch;
+/* User & Cart Section */
+.user-account,
+.cart-container {
   display: flex;
-  margin-top: auto;
-  margin-bottom: auto;
-  align-items: stretch;
-  gap: 12px;
+  align-items: center;
+  gap: 32px;
   font-size: 18px;
-  color: rgba(62, 62, 62, 1);
   font-weight: 600;
+  color: #3e3e3e;
   white-space: nowrap;
 }
 
-@media (max-width: 991px) {
-  .user-account {
-    white-space: initial;
-  }
+.login-link {
+  margin-left: 5px;
+  text-decoration: none; /* Removes the underline */
+  color: inherit;        /* Inherits the color from the parent element */
 }
 
-.user-icon {
-  aspect-ratio: 1;
-  object-fit: contain;
-  object-position: center;
-  width: 25px;
-  flex-shrink: 0;
+.username {
+  margin-left: 5px;
 }
 
-.cart-container {
-  align-self: stretch;
-  display: flex;
-  margin-top: auto;
-  margin-bottom: auto;
-  align-items: stretch;
-  gap: 32px;
-}
-
+/* Icons */
+.user-icon,
 .cart-icon,
-.notification-icon {
-  aspect-ratio: 1;
+.contact-icon {
+  width: 25px;
   object-fit: contain;
-  object-position: center;
-  width: 30px;
-  flex-shrink: 0;
 }
 
-.nav-divider {
-  aspect-ratio: 1000;
-  object-fit: contain;
-  object-position: center;
-  width: 100%;
-  margin-top: 24px;
-}
-
+/* Responsive Design */
 @media (max-width: 991px) {
-  .nav-divider {
+  .nav-bar,
+  .nav-container,
+  .nav-left,
+  .nav-right {
     max-width: 100%;
+  }
+  .nav-container {
+    flex-wrap: wrap;
+  }
+  .nav-right {
+    gap: 20px;
   }
 }
 
@@ -232,20 +167,6 @@
   .main-content {
     max-width: 100%;
     margin-top: 40px;
-  }
-}
-
-.hero-banner {
-  aspect-ratio: 1.59;
-  object-fit: contain;
-  object-position: center;
-  width: 100%;
-  border-radius: 0;
-}
-
-@media (max-width: 991px) {
-  .hero-banner {
-    max-width: 100%;
   }
 }
 
@@ -423,4 +344,9 @@
 .product-price {
   display: flex;
   align-items: center;
+}
+
+#carouselExampleIndicators .carousel-inner {
+  height: 800px;
+  object-fit: inherit;
 }
