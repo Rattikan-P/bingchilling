@@ -48,27 +48,102 @@
       </header>
 
       <main class="main-content">
+        <!-- New Arrivals Section -->
         <section class="product-section">
           <h2 class="section-title">New Arrivals</h2>
           <div class="product-grid">
-            <% products.forEach(product => { %>
-              <article class="product-card">
-                <div class="product-card-inner">
-                  <img src="<%= product.product_images %>" class="product-image" alt="<%= product.product_name %>" />
-                  <h3 class="product-title"><%= product.product_name %></h3>
-                  <div class="product-price">
-                    <% if (product.product_price_promotion) { %>
-                      <span>฿ <%= product.product_price_promotion %></span>
-                      <span class="strikethrough">฿ <%= product.product_normal_price %></span>
-                    <% } else { %>
-                      <span>฿ <%= product.product_normal_price %></span>
-                    <% } %>
-                  </div>
+            <% newArrivals.forEach(product => { %>
+            <article class="product-card">
+              <div class="product-card-inner">
+                <img
+                  src="<%= product.product_images %>"
+                  class="product-image"
+                  alt="<%= product.product_name %>"
+                />
+                <h3 class="product-title"><%= product.product_name %></h3>
+                <div class="product-price">
+                  <% if (product.product_price_promotion) { %>
+                  <span>฿ <%= product.product_price_promotion %></span>
+                  <span class="strikethrough"
+                    >฿ <%= product.product_normal_price %></span
+                  >
+                  <% } else { %>
+                  <span>฿ <%= product.product_normal_price %></span>
+                  <% } %>
                 </div>
-              </article>
+              </div>
+            </article>
             <% }) %>
           </div>
         </section>
+
+        <!-- Price Down Section -->
+        <section class="product-section">
+          <h2 class="section-title">Price Down!</h2>
+          <div class="product-grid">
+            <% priceDown.forEach(product => { %>
+            <article class="product-card">
+              <div class="product-card-inner">
+                <img
+                  src="<%= product.product_images %>"
+                  class="product-image"
+                  alt="<%= product.product_name %>"
+                />
+                <h3 class="product-title"><%= product.product_name %></h3>
+                <div class="product-price">
+                  <% if (product.product_price_promotion) { %>
+                    <span>฿ <%= product.product_price_promotion %></span>
+                    <span class="strikethrough">฿ <%= product.product_normal_price %></span>
+                  <% } else { %>
+                    <span>฿ <%= product.product_normal_price %></span>
+                  <% } %>
+                </div>
+              </div>
+            </article>
+            <% }) %>
+          </div>
+        </section>
+
+        <!-- Category Section -->
+        <% if (categories && categories.length > 0) { %>
+          <% categories.forEach(category => { %>
+            <section class="product-section">
+              <h2 class="section-title">
+                <img src="<%= category.category_images %>" alt="<%= category.category_name %>" class="category-logo">
+              </h2>
+              <div class="product-grid">
+                <% if (category.products.length > 0) { %>
+                  <% category.products.forEach(product => { %>
+                    <article class="product-card">
+                      <div class="product-card-inner">
+                        <img
+                          src="<%= product.product_images %>"
+                          class="product-image"
+                          alt="<%= product.product_name %>"
+                        />
+                        <h3 class="product-title"><%= product.product_name %></h3>
+                        <div class="product-price">
+                          <% if (product.product_price_promotion) { %>
+                            <span>฿ <%= product.product_price_promotion %></span>
+                            <span class="strikethrough">฿ <%= product.product_normal_price %></span>
+                          <% } else { %>
+                            <span>฿ <%= product.product_normal_price %></span>
+                          <% } %>
+                        </div>
+                      </div>
+                    </article>
+                  <% }) %>
+                <% } else { %>
+                  <p>No products available.</p>
+                <% } %>
+              </div>
+            </section>
+          <% }) %>
+        <% } else { %>
+          <p>No categories found.</p>
+        <% } %>
+        
+        
       </main>
     </div>
   </body>

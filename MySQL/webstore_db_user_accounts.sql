@@ -25,6 +25,7 @@ DROP TABLE IF EXISTS `user_accounts`;
 CREATE TABLE `user_accounts` (
   `account_id` int NOT NULL AUTO_INCREMENT,
   `user_id` int NOT NULL,
+  `email` varchar(255) NOT NULL,
   `username` varchar(50) NOT NULL,
   `password` varchar(255) NOT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
@@ -41,7 +42,7 @@ CREATE TABLE `user_accounts` (
 
 LOCK TABLES `user_accounts` WRITE;
 /*!40000 ALTER TABLE `user_accounts` DISABLE KEYS */;
-INSERT INTO `user_accounts` VALUES (1,1,'rattikan_muangmoon','password123','2025-03-14 04:05:32');
+INSERT INTO `user_accounts` VALUES (1,1,'Rattikan@gmail.com','rattikan_muangmoon','password123','2025-03-14 04:05:32');
 /*!40000 ALTER TABLE `user_accounts` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -54,4 +55,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-03-14 12:25:43
+-- Dump completed on 2025-03-14 18:45:13

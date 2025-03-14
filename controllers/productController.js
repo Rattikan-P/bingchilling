@@ -37,9 +37,10 @@ exports.createProduct = async (req, res) => {
 
 exports.getNewArrivals = async (req, res) => {
   try {
-      const products = await Product.find().sort({ created_at: -1 }).limit(2);
+      const products = await Product.find().sort({ created_at: -1 }).limit(3);
       res.render('home', { products });  // ส่งข้อมูลไปยัง home.ejs
   } catch (error) {
       res.status(500).json({ error: 'Internal Server Error' });
   }
+
 };

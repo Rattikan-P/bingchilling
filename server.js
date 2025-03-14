@@ -2,6 +2,7 @@ const express = require('express');
 const path = require('path');
 const productRoutes = require('./routes/productRoutes');
 const Product = require('./models/product'); 
+const Category = require('./models/category');
 
 const app = express();
 
@@ -16,16 +17,33 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Routes
 app.use('/products', productRoutes);
 
-// ดึงสินค้าใหม่ล่าสุด 2 รายการ และส่งไปที่ `home.ejs`
 app.get('/', async (req, res) => {
   try {
-      const products = await Product.findNewArrivals(); // เรียกใช้ Model ที่แก้ไขแล้ว
-      res.render('home', { products });  
+    const newArrivalsPromise = Product.findNewArrivals();
+    const priceDownPromise = Product.findPriceDown();
+    const categoriesPromise = Category.getAllCategories();
+
+    const [newArrivals, priceDown, categories] = await Promise.all([
+      newArrivalsPromise,
+      priceDownPromise,
+      categoriesPromise
+    ]);
+
+    // Log categories with products
+    console.log("Categories with products:", categories);
+
+    for (const category of categories) {
+      category.products = await Product.findByCategory(category.category_id);
+    }
+
+    res.render('home', { newArrivals, priceDown, categories });
+
   } catch (error) {
-      console.error('Error fetching products:', error);
-      res.status(500).send('Internal Server Error');
+    console.error('❌ Error fetching data:', error);
+    res.status(500).send('Internal Server Error');
   }
 });
+
 
 // เริ่มต้นเซิร์ฟเวอร์
 const PORT = 3000;

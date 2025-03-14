@@ -22,15 +22,33 @@ class Product {
     return result.insertId;
   }
 
-  // ดึงสินค้าล่าสุด 2 รายการ
+  // ดึงสินค้าล่าสุด 3 รายการ
   static async findNewArrivals() {
-    const [rows] = await db.query('SELECT * FROM products ORDER BY created_at DESC LIMIT 2;');
+    const [rows] = await db.query('SELECT * FROM products ORDER BY created_at DESC LIMIT 3');
     if (!rows || rows.length === 0) {
-      return []; // หรืออาจจะส่งค่า null หรือ error
+      return [];
     }
     console.log('Rows from DB:', rows);
     return rows;
   }
 
+  // ดึงสินค้าที่มีราคาลด
+  static async findPriceDown() {
+    try {
+      const [rows] = await db.query('SELECT * FROM products WHERE product_price_promotion IS NOT NULL AND product_price_promotion < product_normal_price LIMIT 3');
+      return rows;
+    } catch (error) {
+      console.error('Error fetching price down products:', error);
+      throw error;
+    }
+  }
+
+  // ดึงสินค้าตามหมวดหมู่
+  static async findByCategory(categoryId) {
+    const query = 'SELECT * FROM products WHERE category_id = ?';
+    const [products] = await db.execute(query, [categoryId]);
+    return products;
+  }
 }
+
 module.exports = Product;
