@@ -133,6 +133,11 @@ app.get('/dashboard', (req, res) => {
   res.render('dashboard', { admin: req.session.admin });
 });
 
+// Contact
+app.get('/contact', (req, res) => {
+  res.render('contact', { error: null });
+});
+
 const PORT = 3000;
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
