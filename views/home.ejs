@@ -54,9 +54,16 @@
             <% products.forEach(product => { %>
               <article class="product-card">
                 <div class="product-card-inner">
-                  <img src="<%= product.image %>" class="product-image" alt="<%= product.name %>" />
-                  <h3 class="product-title"><%= product.name %></h3>
-                  <p class="product-price">฿ <%= product.price %></p>
+                  <img src="<%= product.product_images %>" class="product-image" alt="<%= product.product_name %>" />
+                  <h3 class="product-title"><%= product.product_name %></h3>
+                  <div class="product-price">
+                    <% if (product.product_price_promotion) { %>
+                      <span>฿ <%= product.product_price_promotion %></span>
+                      <span class="strikethrough">฿ <%= product.product_normal_price %></span>
+                    <% } else { %>
+                      <span>฿ <%= product.product_normal_price %></span>
+                    <% } %>
+                  </div>
                 </div>
               </article>
             <% }) %>

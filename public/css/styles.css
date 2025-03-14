@@ -413,3 +413,15 @@
     margin-top: 40px;
   }
 }
+
+
+/* โชว์ลดราคา */
+.strikethrough {
+  text-decoration: line-through;
+  color: #999; /* สีเทาเพื่อให้ดูเหมือนถูกขีดฆ่า */
+  margin-left: 8px; /* เพิ่มระยะห่างระหว่างราคา */
+}
+.product-price {
+  display: flex;
+  align-items: center;
+}

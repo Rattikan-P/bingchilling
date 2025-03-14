@@ -67,8 +67,8 @@ CREATE TABLE shopping_cart (
     product_id INT,                              
     quantity INT,                               
     added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE, -- การเชื่อมโยงกับผู้ใช้
-    FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE CASCADE -- การเชื่อมโยงกับสินค้า
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE, 
+    FOREIGN KEY (product_id) REFERENCES products(product_id) ON DELETE CASCADE 
 );
 
 CREATE TABLE shipping_methods (
