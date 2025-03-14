@@ -148,7 +148,10 @@ app.get('/product', async (req, res) => {
   }
 });
 
-
+// Contact
+app.get('/contact', (req, res) => {
+  res.render('contact', { error: null });
+});
 
 const PORT = 3000;
 app.listen(PORT, () => {
