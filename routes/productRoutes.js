@@ -16,4 +16,5 @@ router.get('/new-arrivals', productController.getNewArrivals);
 router.post('/', productController.createProduct);
 
 
+
 module.exports = router;

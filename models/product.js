@@ -87,7 +87,36 @@ static async countAll() {
   const [[{ count }]] = await db.query(`SELECT COUNT(*) AS count FROM products`);
   return count;
 }
-  
+static async findByCategoryWithPagination(categoryId, limit, offset) {
+  try {
+      const [results] = await db.query(
+          `SELECT products.*, categories.category_name 
+           FROM products 
+           JOIN categories ON products.category_id = categories.category_id 
+           WHERE products.category_id = ? 
+           LIMIT ? OFFSET ?`,
+          [categoryId, limit, offset]
+      );
+      return results;
+  } catch (error) {
+      console.error('Error in findByCategoryWithPagination:', error);
+      throw error;
+  }
+}
+
+static async countByCategory(categoryId) {
+  try {
+      const [[{ count }]] = await db.query(
+          'SELECT COUNT(*) as count FROM products WHERE category_id = ?',
+          [categoryId]
+      );
+      return count;
+  } catch (error) {
+      console.error('Error in countByCategory:', error);
+      throw error;
+  }
+}
+
 }
 
 
