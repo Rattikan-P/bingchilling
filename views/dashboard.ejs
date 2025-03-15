@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="/public/css/dashboard.css" />
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <header class="dashboard-header">
+        <h1>Admin Dashboard</h1>
+        <p>Welcome, <%= admin.first_name %> <%= admin.last_name %></p>
+        <button onclick="logout()">Logout</button>
+      </header>
+
+      <main class="dashboard-content">
+        <h2>Manage Products</h2>
+        <a href="/admin/products" class="btn">View Products</a>
+        <a href="/admin/add-product" class="btn">Add New Product</a>
+
+        <h2>Manage Users</h2>
+        <a href="/admin/users" class="btn">View Users</a>
+
+        <h2>Manage Orders</h2>
+        <a href="/admin/orders" class="btn">View Orders</a>
+      </main>
+    </div>
+
+    <script>
+      function logout() {
+        fetch("/logout", { method: "POST" }) // 🔹 เรียกใช้ /logout จาก server.js
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success) {
+              window.location.href = data.redirect; // ✅ ส่งไปหน้าแรก ("/")
+            } else {
+              alert("Logout failed.");
+            }
+          });
+      }
+    </script>
+  </body>
+</html>

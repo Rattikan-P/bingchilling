@@ -1,27 +1,49 @@
-const express = require('express');
-const path = require('path');
-const productRoutes = require('./routes/productRoutes');
-const Product = require('./models/product');
-const Category = require('./models/category');
-const db = require('./config/db'); // ดึงไฟล์เชื่อมต่อฐานข้อมูล
-const session = require('express-session');
-const bcrypt = require('bcrypt'); // ใช้สำหรับเข้ารหัสรหัสผ่าน
-
+const express = require("express");
+const path = require("path");
+const session = require("express-session");
+const bcrypt = require("bcrypt"); // ใช้สำหรับเข้ารหัสรหัสผ่าน
+const db = require("./config/db"); // ดึงไฟล์เชื่อมต่อฐานข้อมูล
 const app = express();
 
-// Middleware เพื่ออ่าน JSON จาก Request Body
-app.use(express.json());
+// ตั้งค่า Middleware ทั้งหมดก่อน
+app.use(express.json()); // Middleware เพื่ออ่าน JSON จาก Request Body
+app.use(express.urlencoded({ extended: true })); // URL encoded
+app.use(express.static(path.join(__dirname, "public"))); // Static files
+app.use("/public", express.static(path.join(__dirname, "public"))); // Static files ด้วย prefix /public
 
-// ตั้งค่า EJS และ Static Files
-app.set('view engine', 'ejs');
+// ตั้งค่า Session (ควรตั้งค่าก่อนกำหนด Routes)
+app.use(
+  session({
+    secret: "secretkey", // คีย์ลับสำหรับ session
+    resave: false,
+    saveUninitialized: false,
+  })
+);
 
-app.set('views', path.join(__dirname, 'views'));
-app.use(express.static(path.join(__dirname, 'public')));
+// ตั้งค่า EJS
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
 
-// Routes
-app.use('/products', productRoutes);
+// นำเข้า Models
+const Product = require("./models/product");
+const Category = require("./models/category");
+const User = require("./models/user");
+const Admin = require("./models/admin");
 
-app.get('/', async (req, res) => {
+// นำเข้า Controllers
+const userController = require("./controllers/userController");
+const adminController = require("./controllers/adminController");
+
+// นำเข้า Routes
+const productRoutes = require("./routes/productRoutes");
+const adminRoutes = require("./routes/adminRoutes");
+
+// กำหนด Routes
+app.use("/products", productRoutes);
+app.use("/admin", adminRoutes);
+
+// หน้าแรก
+app.get("/", async (req, res) => {
   try {
     const newArrivalsPromise = Product.findNewArrivals();
     const priceDownPromise = Product.findPriceDown();
@@ -30,7 +52,7 @@ app.get('/', async (req, res) => {
     const [newArrivals, priceDown, categories] = await Promise.all([
       newArrivalsPromise,
       priceDownPromise,
-      categoriesPromise
+      categoriesPromise,
     ]);
 
     // เพิ่ม category_name ให้กับสินค้าแต่ละรายการ
@@ -40,99 +62,152 @@ app.get('/', async (req, res) => {
         product.category_name = category.category_name; // เพิ่ม category_name ให้กับสินค้า
       });
     }
-
-    // ส่งข้อมูลไปยัง EJS template
-    res.render('home', { newArrivals, priceDown, categories });
-
+    res.render("home", { newArrivals, priceDown, categories });
   } catch (error) {
-    console.error('Error fetching data:', error);
-    res.status(500).send('Internal Server Error');
+    console.error("❌ Error fetching data:", error);
+    res.status(500).send("Internal Server Error");
   }
 });
 
-// เริ่มต้นเซิร์ฟเวอร์
-app.use('/public', express.static(path.join(__dirname, 'public')));
-app.use(express.urlencoded({ extended: true }));
-
-
-app.use(session({
-  secret: 'secretkey', // คีย์ลับสำหรับ session
-  resave: false,
-  saveUninitialized: false
-}));
-
-
-app.get('/', (req, res) => {
-  res.render('login', { error: null });
-});
-
 // แสดงหน้า Login
-app.get('/login', (req, res) => {
-  res.render('login', { error: null });
+app.get("/login", (req, res) => {
+  res.render("login", { error: null });
 });
 
 // แสดงหน้า Register
-app.get('/register', (req, res) => {
-  res.render('register');
+app.get("/register", (req, res) => {
+  res.render("register");
 });
 
-// ตรวจสอบข้อมูล login
-app.post('/login', (req, res) => {
+// POST route สำหรับการลงทะเบียน
+app.post("/register", (req, res) => {
+  console.log("📩 Received Register Request:", req.body);
+  userController.registerUser(req, res);
+});
+
+// ตรวจสอบข้อมูล login (User หรือ Admin)
+app.post("/login", async (req, res) => {
   const { email, password } = req.body;
 
-  // เช็คในตาราง user_accounts
-  const sqlUser = `SELECT * FROM user_accounts 
-                   JOIN users ON user_accounts.user_id = users.user_id 
-                   WHERE users.email = ?`;
+  try {
+    const userQuery = `SELECT * FROM user_accounts 
+                       JOIN users ON user_accounts.user_id = users.user_id 
+                       WHERE users.email = ?`;
 
-  db.query(sqlUser, [email], (err, userResult) => {
-    if (err) return res.send('Error querying database');
+    const adminQuery = `SELECT * FROM admin_accounts 
+                       JOIN admins ON admin_accounts.admin_id = admins.admin_id 
+                       WHERE LOWER(admin_accounts.email) = LOWER(?)`;
 
-    if (userResult.length > 0) {
-      bcrypt.compare(password, userResult[0].password, (err, isMatch) => {
-        if (isMatch) {
-          req.session.user = userResult[0];
-          return res.redirect('/home');
-        } else {
-          return res.render('login', { error: 'Incorrect email or password' });
+    // ตรวจสอบทั้ง User และ Admin
+    const [userResult] = await db.query(userQuery, [email]);
+    const [adminResult] = await db.query(adminQuery, [email]);
+
+    if (adminResult.length > 0) {
+      // ถ้าเป็น Admin
+      const admin = adminResult[0];
+      // 🔥 เช็คว่า Password ในฐานข้อมูลถูกเข้ารหัส bcrypt หรือไม่
+      const isPasswordHashed = admin.password.startsWith("$2b$");
+
+      if (isPasswordHashed) {
+        // ถ้ารหัสผ่านถูกเข้ารหัส ให้ใช้ bcrypt.compare()
+        const isMatch = await bcrypt.compare(password, admin.password);
+        if (!isMatch) {
+          return res
+            .status(401)
+            .json({ message: "Incorrect email or password" });
         }
-      });
+      } else {
+        // ถ้ารหัสผ่านเป็น plaintext → ต้องเข้ารหัสใหม่
+        console.log("⚠️ Admin password is not hashed, updating...");
+        const hashedPassword = await bcrypt.hash(admin.password, 10);
+        await db.query(
+          "UPDATE admin_accounts SET password = ? WHERE email = ?",
+          [hashedPassword, admin.email]
+        );
+      }
+
+      req.session.admin = admin; // เก็บ session
+      console.log("✅ Admin logged in:", req.session.admin);
+      return res
+        .status(200)
+        .json({ message: "Login successful", redirect: "/dashboard" });
+
+    } else if (userResult.length > 0) {
+      // ถ้าเป็น User
+      const user = userResult[0];
+      const isMatch = await bcrypt.compare(password, user.password);
+
+      if (isMatch) {
+        req.session.user = user; // เก็บ session สำหรับ User
+        console.log("✅ User logged in:", req.session.user);
+        return res
+          .status(200)
+          .json({ message: "Login successful", redirect: "/home" });
+      } else {
+        return res.status(401).json({ message: "Incorrect email or password" });
+      }
     } else {
-      // เช็คในตาราง admin_account
-      const sqlAdmin = `SELECT * FROM admin_account 
-                        JOIN admins ON admin_account.admin_id = admins.admin_id 
-                        WHERE admins.email = ?`;
-
-      db.query(sqlAdmin, [email], (err, adminResult) => {
-        if (err) return res.send('Error querying database');
-
-        if (adminResult.length > 0) {
-          bcrypt.compare(password, adminResult[0].password, (err, isMatch) => {
-            if (isMatch) {
-              req.session.admin = adminResult[0];
-              return res.redirect('/dashboard');
-            } else {
-              return res.render('login', { error: 'Incorrect email or password' });
-            }
-          });
-        } else {
-          return res.render('login', { error: 'Incorrect email or password' });
-        }
-      });
+      return res.status(401).json({ message: "Incorrect email or password" });
     }
+  } catch (error) {
+    console.error("❌ Error querying database:", error);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+});
+
+// Logout Route
+app.post("/logout", (req, res) => {
+  req.session.destroy((err) => {
+    if (err) {
+      return res.status(500).json({ success: false, message: "Logout failed" });
+    }
+    res.json({ success: true, redirect: "/" }); // เปลี่ยนเส้นทางไปหน้าแรก 
   });
 });
 
-// หน้าหลักสำหรับผู้ใช้ทั่วไป
-app.get('/home', (req, res) => {
-  if (!req.session.user) return res.redirect('/login');
-  res.render('home', { user: req.session.user });
+// หน้า Home สำหรับผู้ใช้ทั่วไปที่ต้องการข้อมูลสินค้า
+app.get("/home", async (req, res) => {
+  if (!req.session.user) {
+    console.log("No session found for user");
+    return res.redirect("/login");
+  }
+
+  try {
+    const newArrivalsPromise = Product.findNewArrivals();
+    const priceDownPromise = Product.findPriceDown();
+    const categoriesPromise = Category.getAllCategories();
+
+    const [newArrivals, priceDown, categories] = await Promise.all([
+      newArrivalsPromise,
+      priceDownPromise,
+      categoriesPromise,
+    ]);
+
+    console.log("✅ Data loaded for home page");
+
+    for (const category of categories) {
+      category.products = await Product.findByCategory(category.category_id);
+    }
+
+    res.render("home", {
+      user: req.session.user,
+      newArrivals,
+      priceDown,
+      categories,
+    });
+  } catch (error) {
+    console.error("❌ Error loading home page:", error);
+    res.status(500).send("Internal Server Error");
+  }
 });
 
-// หน้าหลักสำหรับผู้ดูแลระบบ
-app.get('/dashboard', (req, res) => {
-  if (!req.session.admin) return res.redirect('/login');
-  res.render('dashboard', { admin: req.session.admin });
+// หน้า Dashboard สำหรับผู้ดูแลระบบ
+app.get("/dashboard", (req, res) => {
+  if (!req.session.admin) {
+    console.log("No session found for admin");
+    return res.redirect("/login");
+  }
+  res.render("dashboard", { admin: req.session.admin });
 });
 
 app.get('/category/:categoryId', async (req, res) => {
@@ -225,7 +300,8 @@ app.get('/contact', async (req, res) => {
   }
 });
 
+// เริ่มต้นเซิร์ฟเวอร์
 const PORT = 3000;
 app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+  console.log(`🚀 Server running on http://localhost:${PORT}`);
 });

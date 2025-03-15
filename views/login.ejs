@@ -61,5 +61,37 @@
         }
       }
     </script>
+
+    <!-- เพิ่ม JavaScript เพื่อให้ fetch() ส่งข้อมูลไปที่ Backend และ Redirect -->
+    <script>
+      document
+        .querySelector("form")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault(); // ป้องกันการ reload หน้า
+
+          const formData = {
+            email: document.querySelector("#email").value,
+            password: document.querySelector("#password").value,
+          };
+
+          console.log("📤 Sending login data:", formData);
+
+          const response = await fetch("/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(formData),
+          });
+
+          const result = await response.json();
+          console.log("📥 Login Response:", result);
+
+          if (response.ok) {
+            alert("✅ Login Successful!");
+            window.location.href = result.redirect; // Redirect ไปยัง home หรือ dashboard
+          } else {
+            alert("❌ Login Failed: " + result.message);
+          }
+        });
+    </script>
   </body>
 </html>

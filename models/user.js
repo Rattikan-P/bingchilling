@@ -1,31 +1,77 @@
-const db = require('../config/db');
+const db = require("../config/db");
 
 const User = {
-    // ฟังก์ชันสำหรับสร้างผู้ใช้
-    createUser: (userData, callback) => {
-        const { first_name, last_name, email, address } = userData;
+  // ✅ แก้ให้รองรับ async/await และใช้ db.query() ตรงๆ
+  checkEmailExists: async (email) => {
+    try {
+      const sql = "SELECT * FROM users WHERE email = ?";
+      const [results] = await db.query(sql, [email]); // 🔥 แก้ไขตรงนี้
+      return results.length > 0;
+    } catch (err) {
+      throw err;
+    }
+  },
 
-        const sql = 'INSERT INTO users (first_name, last_name, email, address) VALUES (?, ?, ?, ?)';
-        db.query(sql, [first_name, last_name, email, address], (err, result) => {
-            if (err) {
-                return callback(err);
-            }
-            callback(null, result);
-        });
-    },
+  createUser: async (userData) => {
+    const { first_name, last_name, email, password, address, dob } = userData;
+    try {
+      // ตรวจสอบอีเมลซ้ำก่อนสร้างผู้ใช้ใหม่
+      const exists = await User.checkEmailExists(email);
+      if (exists) {
+        console.log("⚠️ Email already exists:", email);
+        throw { code: "ER_DUP_ENTRY", message: "Email already exists" };
+      }
 
-    // ฟังก์ชันดึงข้อมูลผู้ใช้จาก user_id
-    getUserById: (userId, callback) => {
-        const sql = 'SELECT user_id, first_name, last_name, email, phone_number, address FROM users WHERE user_id = ?';
-        db.query(sql, [userId], (err, result) => {
-            if (err) {
-                return callback(err);
-            }
-            // ส่งกลับข้อมูลผู้ใช้
-            callback(null, result[0]);
-        });
-    },
+      // เพิ่มผู้ใช้ใหม่ในตาราง users
+      const userSql =
+        "INSERT INTO users (first_name, last_name, email, dob, address) VALUES (?, ?, ?, ?, ?)";
+      const [userResult] = await db.query(userSql, [first_name, last_name, email, dob || null, address]); // 🔥 แก้ตรงนี้
 
+      const userId = userResult.insertId;
+      console.log("✅ User added to users table with ID:", userId);
+
+      // เพิ่มบัญชีผู้ใช้ในตาราง user_accounts
+      const username = email.split("@")[0];
+      const accountSql =
+        "INSERT INTO user_accounts (user_id, email, username, password) VALUES (?, ?, ?, ?)";
+      const [accountResult] = await db.query(accountSql, [userId, email, username, password]); // 🔥 แก้ตรงนี้
+
+      console.log("✅ User account added with account ID:", accountResult.insertId);
+
+      return { userId, accountId: accountResult.insertId };
+    } catch (err) {
+      console.error("❌ Error in createUser:", err);
+      throw err;
+    }
+  },
+
+  getUserByEmail: async (email) => {
+    try {
+      const sql =
+        "SELECT ua.*, u.* FROM user_accounts ua JOIN users u ON ua.user_id = u.user_id WHERE u.email = ?";
+      const [result] = await db.query(sql, [email]); // 🔥 แก้ตรงนี้
+
+      if (result.length === 0) return null;
+      return result[0];
+    } catch (err) {
+      console.error("❌ Error in getUserByEmail:", err);
+      throw err;
+    }
+  },
+
+  getUserById: async (userId) => {
+    try {
+      const sql =
+        "SELECT ua.*, u.* FROM user_accounts ua JOIN users u ON ua.user_id = u.user_id WHERE u.user_id = ?";
+      const [result] = await db.query(sql, [userId]); // 🔥 แก้ตรงนี้
+
+      if (result.length === 0) return null;
+      return result[0];
+    } catch (err) {
+      console.error("❌ Error in getUserById:", err);
+      throw err;
+    }
+  },
 };
 
 module.exports = User;
