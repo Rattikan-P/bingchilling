@@ -18,7 +18,6 @@
   </head>
   <body>
     <div class="home-page">
-
       <%- include('partials/navbar') %>
 
       <div id="carouselExampleIndicators" class="carousel slide">
@@ -120,12 +119,10 @@
                 <h3 class="product-title"><%= product.product_name %></h3>
                 <div class="product-price">
                   <% if (product.product_price_promotion) { %>
-                  <span>฿ <%= product.product_price_promotion %></span>
-                  <span class="strikethrough"
-                    >฿ <%= product.product_normal_price %></span
-                  >
+                    <span>฿ <%= product.product_price_promotion %></span>
+                    <span class="strikethrough">฿ <%= product.product_normal_price %></span>
                   <% } else { %>
-                  <span>฿ <%= product.product_normal_price %></span>
+                    <span>฿ <%= product.product_normal_price %></span>
                   <% } %>
                 </div>
               </div>
@@ -169,15 +166,12 @@
                   <p>No products available.</p>
                 <% } %>
               </div>
-            </article>
-            <% }) %> <% } else { %>
-            <p>No products available.</p>
-            <% } %>
-          </div>
-        </section>
-        <% }) %> <% } else { %>
-        <p>No categories found.</p>
+            </section>
+          <% }) %>
+        <% } else { %>
+          <p>No categories found.</p>
         <% } %>
+        
       </main>
     </div>
     <script
