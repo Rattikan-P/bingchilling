@@ -1,7 +1,7 @@
 const express = require('express');
 const path = require('path');
 const productRoutes = require('./routes/productRoutes');
-const Product = require('./models/product'); 
+const Product = require('./models/product');
 const Category = require('./models/category');
 const db = require('./config/db'); // ดึงไฟล์เชื่อมต่อฐานข้อมูล
 const session = require('express-session');
@@ -51,7 +51,7 @@ app.get('/', async (req, res) => {
 });
 
 // เริ่มต้นเซิร์ฟเวอร์
-app.use('/public',express.static(path.join(__dirname, 'public')));
+app.use('/public', express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: true }));
 
 
@@ -137,22 +137,26 @@ app.get('/dashboard', (req, res) => {
 
 app.get('/product', async (req, res) => {
   try {
-
-      // Fetch all categories using your Category model
+      // Fetch all categories (since your navbar needs them)
       const categories = await Category.getAllCategories();
 
-      // Render the template with both products and categories data
-      res.render('product', { allProducts, categories, error: null });
-    let page = parseInt(req.query.page) || 1; // หน้าที่เลือก (ค่าเริ่มต้น 1)
-    let limit = 1; // จำนวนสินค้าต่อหน้า
-    let offset = (page - 1) * limit; // คำนวณ OFFSET
+      let page = parseInt(req.query.page) || 1; // หน้าที่เลือก (ค่าเริ่มต้น 1)
+      let limit = 1; // จำนวนสินค้าต่อหน้า
+      let offset = (page - 1) * limit; // คำนวณ OFFSET
 
-    // ดึงสินค้าพร้อมแบ่งหน้า
-    const allProducts = await Product.findWithPagination(limit, offset);
-    const totalProducts = await Product.countAll(); // นับจำนวนสินค้าทั้งหมด
-    const totalPages = Math.ceil(totalProducts / limit); // จำนวนหน้าทั้งหมด
+      // ดึงสินค้าพร้อมแบ่งหน้า
+      const allProducts = await Product.findWithPagination(limit, offset);
+      const totalProducts = await Product.countAll(); // นับจำนวนสินค้าทั้งหมด
+      const totalPages = Math.ceil(totalProducts / limit); // จำนวนหน้าทั้งหมด
 
-    res.render('product', { allProducts, currentPage: page, totalPages });
+      // Render the template with products, categories, pagination info, and error status
+      res.render('product', {
+          allProducts: allProducts,
+          categories: categories,
+          currentPage: page,
+          totalPages: totalPages,
+          error: null
+      });
 
   } catch (error) {
       console.error('Error fetching products or categories:', error);
@@ -163,14 +167,14 @@ app.get('/product', async (req, res) => {
 // Contact
 app.get('/contact', async (req, res) => {
   try {
-      // Fetch all categories (since your navbar needs them)
-      const categories = await Category.getAllCategories();
+    // Fetch all categories (since your navbar needs them)
+    const categories = await Category.getAllCategories();
 
-      // Render the contact page and pass the categories
-      res.render('contact', { error: null, categories: categories });
+    // Render the contact page and pass the categories
+    res.render('contact', { error: null, categories: categories });
   } catch (error) {
-      console.error('Error fetching categories for contact page:', error);
-      res.status(500).send('Internal Server Error: ' + error.message);
+    console.error('Error fetching categories for contact page:', error);
+    res.status(500).send('Internal Server Error: ' + error.message);
   }
 });
 
