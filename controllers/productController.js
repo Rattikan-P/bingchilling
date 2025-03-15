@@ -45,3 +45,4 @@ exports.getNewArrivals = async (req, res) => {
   }
 
 };
+

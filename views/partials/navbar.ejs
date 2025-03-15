@@ -11,27 +11,25 @@
   <nav class="navbar-menu">
     <a href="/product">ALL PRODUCT</a>
     <div class="category-dropdown-container">
-      <a href="#" id="category-toggle" class="category-button">CATEGORY</a>
-      <div id="categoryDropdown" class="category-dropdown">
-        <div class="category-grid">
-          <% if (categories && categories.length > 0) { %> <%
-          categories.forEach(category => { %>
-          <a href="/" class="category-item">
-            <% if (category.category_images) { %>
-            <img
-              src="<%= category.category_images %>"
-              alt="<%= category.category_name %>"
-            />
-            <% } %>
-            <span><%= category.category_name %></span>
-          </a>
-          <% }); %> <% } else { %>
-          <p>No categories available</p>
-          <% } %>
+        <a href="#" id="category-toggle" class="category-button">CATEGORY</a>
+        <div id="categoryDropdown" class="category-dropdown">
+            <div class="category-grid">
+                <% if (categories && categories.length > 0) { %>
+                    <% categories.forEach(category => { %>
+                        <a href="/category/<%= category.category_id %>" class="category-item">
+                            <% if (category.category_images) { %>
+                                <img src="<%= category.category_images %>" alt="<%= category.category_name %>" />
+                            <% } %>
+                            <span><%= category.category_name %></span>
+                        </a>
+                    <% }); %>
+                <% } else { %>
+                    <p>No categories available</p>
+                <% } %>
+            </div>
         </div>
-      </div>
     </div>
-  </nav>
+</nav>
 
   <div class="nav-right">
     <div class="search-bar">

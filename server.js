@@ -135,21 +135,68 @@ app.get('/dashboard', (req, res) => {
   res.render('dashboard', { admin: req.session.admin });
 });
 
+app.get('/category/:categoryId', async (req, res) => {
+  try {
+      const categoryId = req.params.categoryId;
+      const page = parseInt(req.query.page) || 1;
+      const limit = 6; // จำนวนสินค้าต่อหน้า
+      const offset = (page - 1) * limit;
+
+      const products = await Product.findByCategoryWithPagination(categoryId, limit, offset);
+      const totalProducts = await Product.countByCategory(categoryId);
+      const totalPages = Math.ceil(totalProducts / limit);
+
+      const category = await Category.getCategoryById(categoryId);
+      const categories = await Category.getAllCategories(); // for navbar
+
+      res.render('category', {
+          products: products,
+          category: category,
+          categories: categories, // for navbar
+          currentPage: page,
+          totalPages: totalPages,
+          error: null
+      });
+  } catch (error) {
+      console.error('Error fetching products by category:', error);
+      res.status(500).send('Internal Server Error: ' + error.message);
+  }
+});
+
+app.get('/category', async (req, res) => {
+  // Fetch category and product data based on the request
+  // Render the product page using your templating engine
+  // Example:
+  const products = await fetchProductsFromDatabase(); // your function to get products
+  const category = await fetchCategoryFromDatabase(); // your function to get category
+  const currentPage = parseInt(req.query.page) || 1; // get the current page from the query string
+  const totalProducts = await getTotalProductsFromDatabase(); //get the total number of products
+  const productsPerPage = 12; // example number of products per page
+  const totalPages = Math.ceil(totalProducts/productsPerPage);
+
+  res.render('your-product-page', { products, category, currentPage, totalPages }); //render the page
+});
+
 app.get('/product', async (req, res) => {
   try {
-      // Fetch all categories (since your navbar needs them)
       const categories = await Category.getAllCategories();
 
-      let page = parseInt(req.query.page) || 1; // หน้าที่เลือก (ค่าเริ่มต้น 1)
-      let limit = 1; // จำนวนสินค้าต่อหน้า
-      let offset = (page - 1) * limit; // คำนวณ OFFSET
+      let page = parseInt(req.query.page) || 1;
+      let limit = 6; // จำนวนสินค้าต่อหน้า
+      let offset = (page - 1) * limit;
 
-      // ดึงสินค้าพร้อมแบ่งหน้า
       const allProducts = await Product.findWithPagination(limit, offset);
-      const totalProducts = await Product.countAll(); // นับจำนวนสินค้าทั้งหมด
-      const totalPages = Math.ceil(totalProducts / limit); // จำนวนหน้าทั้งหมด
+      const totalProducts = await Product.countAll();
+      const totalPages = Math.ceil(totalProducts / limit);
 
-      // Render the template with products, categories, pagination info, and error status
+      // เพิ่ม category_name ให้กับสินค้าแต่ละรายการ
+      for (const product of allProducts) {
+          const category = categories.find(cat => cat.category_id === product.category_id);
+          if (category) {
+              product.category_name = category.category_name;
+          }
+      }
+
       res.render('product', {
           allProducts: allProducts,
           categories: categories,
@@ -157,7 +204,6 @@ app.get('/product', async (req, res) => {
           totalPages: totalPages,
           error: null
       });
-
   } catch (error) {
       console.error('Error fetching products or categories:', error);
       res.status(500).send('Internal Server Error: ' + error.message);
