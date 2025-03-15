@@ -61,12 +61,7 @@
       </section>
 
       <section class="contact-info-container">
-        <img
-          src="https://cdn.builder.io/api/v1/image/assets/TEMP/30741df1303b0aef1cf05f27b1b5671c29e183cb"
-          alt="Map"
-          class="map-image"
-        />
-
+        <div id="map"></div>
         <div class="info-container">
           <h2 class="info-heading">Address</h2>
           <p class="info-text">
@@ -87,5 +82,27 @@
       integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
       crossorigin="anonymous"
     ></script>
+
+    <script
+      async
+      defer
+      src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCbXa07f4TtKq3_TAdHIlCWViDnK3o2EU8&callback=initMap"
+    ></script>
+    <script>
+      function initMap() {
+        const myLatLng = { lat: 18.800457463606843, lng: 98.95055226319512 }; // CAMT
+
+        const map = new google.maps.Map(document.getElementById("map"), {
+          zoom: 18,
+          center: myLatLng,
+        });
+
+        const marker = new google.maps.Marker({
+          position: myLatLng,
+          map: map,
+          title: "CAMT",
+        });
+      }
+    </script>
   </body>
 </html>
