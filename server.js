@@ -137,20 +137,32 @@ app.get('/dashboard', (req, res) => {
 
 app.get('/product', async (req, res) => {
   try {
-    // Use the existing findAll() method from your Product class
-    const allProducts = await Product.findAll();
-    
-    // Render the template with the products data
-    res.render('product', { allProducts, error: null });
+      // Use the existing findAll() method from your Product class
+      const allProducts = await Product.findAll();
+
+      // Fetch all categories using your Category model
+      const categories = await Category.getAllCategories();
+
+      // Render the template with both products and categories data
+      res.render('product', { allProducts, categories, error: null });
   } catch (error) {
-    console.error('Error fetching products:', error);
-    res.status(500).send('Internal Server Error: ' + error.message);
+      console.error('Error fetching products or categories:', error);
+      res.status(500).send('Internal Server Error: ' + error.message);
   }
 });
 
 // Contact
-app.get('/contact', (req, res) => {
-  res.render('contact', { error: null });
+app.get('/contact', async (req, res) => {
+  try {
+      // Fetch all categories (since your navbar needs them)
+      const categories = await Category.getAllCategories();
+
+      // Render the contact page and pass the categories
+      res.render('contact', { error: null, categories: categories });
+  } catch (error) {
+      console.error('Error fetching categories for contact page:', error);
+      res.status(500).send('Internal Server Error: ' + error.message);
+  }
 });
 
 const PORT = 3000;
