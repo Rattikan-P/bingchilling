@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>bingChilling</title>
     <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/css/category-nav.css" />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
@@ -119,10 +120,12 @@
                 <h3 class="product-title"><%= product.product_name %></h3>
                 <div class="product-price">
                   <% if (product.product_price_promotion) { %>
-                    <span>฿ <%= product.product_price_promotion %></span>
-                    <span class="strikethrough">฿ <%= product.product_normal_price %></span>
+                  <span>฿ <%= product.product_price_promotion %></span>
+                  <span class="strikethrough"
+                    >฿ <%= product.product_normal_price %></span
+                  >
                   <% } else { %>
-                    <span>฿ <%= product.product_normal_price %></span>
+                  <span>฿ <%= product.product_normal_price %></span>
                   <% } %>
                 </div>
               </div>
@@ -132,46 +135,49 @@
         </section>
 
         <!-- Category Section -->
-        <% if (categories && categories.length > 0) { %>
-          <% categories.forEach(category => { %>
-            <section class="product-section">
-              <h2 class="section-title">
-                <div class="brand-banner">
-                  <img src="<%= category.category_images %>" alt="<%= category.category_name %>" class="category-logo">
+        <% if (categories && categories.length > 0) { %> <%
+        categories.forEach(category => { %>
+        <section class="product-section">
+          <h2 class="section-title">
+            <div class="brand-banner">
+              <img
+                src="<%= category.category_images %>"
+                alt="<%= category.category_name %>"
+                class="category-logo"
+              />
+            </div>
+          </h2>
+          <div class="product-grid">
+            <% if (category.products.length > 0) { %> <%
+            category.products.forEach(product => { %>
+            <article class="product-card">
+              <div class="product-card-inner">
+                <img
+                  src="<%= product.product_images %>"
+                  class="product-image"
+                  alt="<%= product.product_name %>"
+                />
+                <h3 class="product-title"><%= product.category_name %></h3>
+                <div class="product-price">
+                  <% if (product.product_price_promotion) { %>
+                  <span>฿ <%= product.product_price_promotion %></span>
+                  <span class="strikethrough"
+                    >฿ <%= product.product_normal_price %></span
+                  >
+                  <% } else { %>
+                  <span>฿ <%= product.product_normal_price %></span>
+                  <% } %>
                 </div>
-              </h2>
-              <div class="product-grid">
-                <% if (category.products.length > 0) { %>
-                  <% category.products.forEach(product => { %>
-                    <article class="product-card">
-                      <div class="product-card-inner">
-                        <img
-                          src="<%= product.product_images %>"
-                          class="product-image"
-                          alt="<%= product.product_name %>"
-                        />
-                        <h3 class="product-title"><%= product.category_name %></h3>
-                        <div class="product-price">
-                          <% if (product.product_price_promotion) { %>
-                            <span>฿ <%= product.product_price_promotion %></span>
-                            <span class="strikethrough">฿ <%= product.product_normal_price %></span>
-                          <% } else { %>
-                            <span>฿ <%= product.product_normal_price %></span>
-                          <% } %>
-                        </div>
-                      </div>
-                    </article>
-                  <% }) %>
-                <% } else { %>
-                  <p>No products available.</p>
-                <% } %>
               </div>
-            </section>
-          <% }) %>
-        <% } else { %>
-          <p>No categories found.</p>
+            </article>
+            <% }) %> <% } else { %>
+            <p>No products available.</p>
+            <% } %>
+          </div>
+        </section>
+        <% }) %> <% } else { %>
+        <p>No categories found.</p>
         <% } %>
-        
       </main>
     </div>
     <script

@@ -1,0 +1,82 @@
+/* Category Dropdown Styles */
+.category-dropdown-container {
+  position: relative;
+}
+
+.category-dropdown {
+  display: none;
+  position: fixed;
+  top: 100px;
+  left: 0;
+  right: 0;
+  width: 100%;
+  background-color: #ffffff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  z-index: 1001;
+  border-radius: 0;
+  box-sizing: border-box;
+}
+
+.category-dropdown.active {
+  display: block;
+}
+
+.category-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start; /* Align items to the left */
+  gap: 15px 20px; /* Adjust vertical and horizontal gap */
+  padding: 15px;
+  max-width: 1000px; /* Limit the width of the content inside */
+  margin: 0 auto; /* Center the content within the full-width background */
+}
+
+.category-item {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: #333;
+  padding: 10px 15px;
+  border-radius: 5px;
+  transition: background-color 0.3s ease;
+  background-color: #f3f3f3;
+  width: calc(
+    33.33% - 20px
+  ); /* Approximately 3 items per row, accounting for gap */
+  box-sizing: border-box;
+  margin-bottom: 10px;
+}
+
+.category-item:hover {
+  background-color: #e9e6e6;
+}
+
+.category-item img {
+  max-width: 80px;
+  max-height: 40px;
+  object-fit: contain;
+  margin-right: 15px;
+}
+
+.category-item span {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.category-button {
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 5px 0;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+}
+
+.nav-right > div {
+  margin-left: 20px;
+}

@@ -137,26 +137,45 @@ app.get('/dashboard', (req, res) => {
 
 app.get('/product', async (req, res) => {
   try {
-    let page = parseInt(req.query.page) || 1; // หน้าที่เลือก (ค่าเริ่มต้น 1)
-    let limit = 1; // จำนวนสินค้าต่อหน้า
-    let offset = (page - 1) * limit; // คำนวณ OFFSET
+      // Fetch all categories (since your navbar needs them)
+      const categories = await Category.getAllCategories();
 
-    // ดึงสินค้าพร้อมแบ่งหน้า
-    const allProducts = await Product.findWithPagination(limit, offset);
-    const totalProducts = await Product.countAll(); // นับจำนวนสินค้าทั้งหมด
-    const totalPages = Math.ceil(totalProducts / limit); // จำนวนหน้าทั้งหมด
+      let page = parseInt(req.query.page) || 1; // หน้าที่เลือก (ค่าเริ่มต้น 1)
+      let limit = 1; // จำนวนสินค้าต่อหน้า
+      let offset = (page - 1) * limit; // คำนวณ OFFSET
 
-    res.render('product', { allProducts, currentPage: page, totalPages });
+      // ดึงสินค้าพร้อมแบ่งหน้า
+      const allProducts = await Product.findWithPagination(limit, offset);
+      const totalProducts = await Product.countAll(); // นับจำนวนสินค้าทั้งหมด
+      const totalPages = Math.ceil(totalProducts / limit); // จำนวนหน้าทั้งหมด
+
+      // Render the template with products, categories, pagination info, and error status
+      res.render('product', {
+          allProducts: allProducts,
+          categories: categories,
+          currentPage: page,
+          totalPages: totalPages,
+          error: null
+      });
 
   } catch (error) {
-    console.error('Error fetching products:', error);
-    res.status(500).send('Internal Server Error: ' + error.message);
+      console.error('Error fetching products or categories:', error);
+      res.status(500).send('Internal Server Error: ' + error.message);
   }
 });
 
 // Contact
-app.get('/contact', (req, res) => {
-  res.render('contact', { error: null });
+app.get('/contact', async (req, res) => {
+  try {
+      // Fetch all categories (since your navbar needs them)
+      const categories = await Category.getAllCategories();
+
+      // Render the contact page and pass the categories
+      res.render('contact', { error: null, categories: categories });
+  } catch (error) {
+      console.error('Error fetching categories for contact page:', error);
+      res.status(500).send('Internal Server Error: ' + error.message);
+  }
 });
 
 const PORT = 3000;

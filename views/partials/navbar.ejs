@@ -10,7 +10,27 @@
 
   <nav class="navbar-menu">
     <a href="/product">ALL PRODUCT</a>
-    <a href="#">CATEGORY</a>
+    <div class="category-dropdown-container">
+      <a href="#" id="category-toggle" class="category-button">CATEGORY</a>
+      <div id="categoryDropdown" class="category-dropdown">
+        <div class="category-grid">
+          <% if (categories && categories.length > 0) { %> <%
+          categories.forEach(category => { %>
+          <a href="/" class="category-item">
+            <% if (category.category_images) { %>
+            <img
+              src="<%= category.category_images %>"
+              alt="<%= category.category_name %>"
+            />
+            <% } %>
+            <span><%= category.category_name %></span>
+          </a>
+          <% }); %> <% } else { %>
+          <p>No categories available</p>
+          <% } %>
+        </div>
+      </div>
+    </div>
   </nav>
 
   <div class="nav-right">
@@ -50,3 +70,71 @@
     </div>
   </div>
 </header>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const categoryToggle = document.getElementById("category-toggle");
+    const categoryDropdown = document.getElementById("categoryDropdown");
+
+    categoryToggle.addEventListener("click", function (e) {
+      e.preventDefault();
+      categoryDropdown.classList.toggle("active");
+    });
+
+    // Prevent dropdown from closing when clicking inside
+    categoryDropdown.addEventListener("click", function (event) {
+      event.stopPropagation();
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener("click", function (event) {
+      if (
+        !categoryToggle.contains(event.target) &&
+        !categoryDropdown.contains(event.target)
+      ) {
+        categoryDropdown.classList.remove("active");
+      }
+    });
+
+    // Close dropdown when mouse leaves the dropdown area
+    categoryDropdown.addEventListener("mouseleave", function () {
+      categoryDropdown.classList.remove("active");
+    });
+
+    // Close dropdown when mouse wheel is scrolled inside the dropdown
+    categoryDropdown.addEventListener("wheel", function () {
+      categoryDropdown.classList.remove("active");
+    });
+
+    // Keep dropdown open when mouse is over the toggle button
+    categoryToggle.addEventListener("mouseenter", function () {
+      categoryDropdown.setAttribute("data-mouse-over-toggle", "true");
+    });
+
+    categoryToggle.addEventListener("mouseleave", function () {
+      categoryDropdown.removeAttribute("data-mouse-over-toggle");
+      setTimeout(() => {
+        if (!categoryDropdown.hasAttribute("data-mouse-over")) {
+          categoryDropdown.classList.remove("active");
+        }
+      }, 100);
+    });
+
+    // Prevent premature closing if mouse moves from toggle to dropdown quickly
+    categoryDropdown.addEventListener("mouseenter", function () {
+      categoryDropdown.setAttribute("data-mouse-over", "true");
+    });
+
+    categoryDropdown.addEventListener("mouseleave", function () {
+      categoryDropdown.removeAttribute("data-mouse-over");
+      setTimeout(() => {
+        if (
+          !categoryDropdown.hasAttribute("data-mouse-over") &&
+          !categoryDropdown.hasAttribute("data-mouse-over-toggle")
+        ) {
+          categoryDropdown.classList.remove("active");
+        }
+      }, 100);
+    });
+  });
+</script>
