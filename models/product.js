@@ -38,7 +38,7 @@ class Product {
       FROM products p
       JOIN categories c ON p.category_id = c.category_id
       ORDER BY p.created_at DESC 
-      LIMIT 3
+      LIMIT 9
     `);
     return rows;
   }
@@ -51,7 +51,7 @@ class Product {
         FROM products p
         JOIN categories c ON p.category_id = c.category_id
         WHERE p.product_price_promotion IS NOT NULL AND p.product_price_promotion < p.product_normal_price
-        LIMIT 3
+        LIMIT 9
       `);
       return rows;
     } catch (error) {
