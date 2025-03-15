@@ -137,11 +137,17 @@ app.get('/dashboard', (req, res) => {
 
 app.get('/product', async (req, res) => {
   try {
-    // Use the existing findAll() method from your Product class
-    const allProducts = await Product.findAll();
-    
-    // Render the template with the products data
-    res.render('product', { allProducts, error: null });
+    let page = parseInt(req.query.page) || 1; // หน้าที่เลือก (ค่าเริ่มต้น 1)
+    let limit = 1; // จำนวนสินค้าต่อหน้า
+    let offset = (page - 1) * limit; // คำนวณ OFFSET
+
+    // ดึงสินค้าพร้อมแบ่งหน้า
+    const allProducts = await Product.findWithPagination(limit, offset);
+    const totalProducts = await Product.countAll(); // นับจำนวนสินค้าทั้งหมด
+    const totalPages = Math.ceil(totalProducts / limit); // จำนวนหน้าทั้งหมด
+
+    res.render('product', { allProducts, currentPage: page, totalPages });
+
   } catch (error) {
     console.error('Error fetching products:', error);
     res.status(500).send('Internal Server Error: ' + error.message);
