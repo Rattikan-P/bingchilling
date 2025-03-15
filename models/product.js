@@ -70,6 +70,26 @@ class Product {
     `, [categoryId]);
     return products;
   }
+  
+// ดึงสินค้าพร้อมแบ่งหน้า
+static async findWithPagination(limit, offset) {
+  const [rows] = await db.query(`
+    SELECT p.*, c.category_name 
+    FROM products p
+    JOIN categories c ON p.category_id = c.category_id
+    LIMIT ? OFFSET ?
+  `, [limit, offset]);
+  return rows;
 }
+
+// นับจำนวนสินค้าทั้งหมด
+static async countAll() {
+  const [[{ count }]] = await db.query(`SELECT COUNT(*) AS count FROM products`);
+  return count;
+}
+  
+}
+
+
 
 module.exports = Product;

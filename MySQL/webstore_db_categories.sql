@@ -37,7 +37,7 @@ CREATE TABLE `categories` (
 
 LOCK TABLES `categories` WRITE;
 /*!40000 ALTER TABLE `categories` DISABLE KEYS */;
-INSERT INTO `categories` VALUES (1,'Popmart','POP MART is a global leader in pop culture, known for designer toys, IP incubation, and creating fun experiences. POP MART celebrates creativity and brings joy worldwide.','/images/popmart.png'),(2,'Dreams','DREAMS creates products that bring \"healing\" and joy through thoughtful design and innovation, meeting customer needs globally with a focus on safety and quality.','/images/dreams.png'),(3,'Finding Unicorn','FINDING UNICORN is an art trend culture company dedicated to discovering unique artists and bold IPs, creating trendy art products, and influencing youth through art.',''),(4,'Heyone','HEYONE, founded in 2020, creates cutting-edge art and connects art with the general public, with successful works in the market.','/images/Heyone.jpg'),(5,'Top Toy','TOP TOY is a leading collectible toy brand, offering diverse products and creating unique customer experiences while setting trends in the market.','/images/topToy.webp'),(6,'52toys','52TOYS offers fun, collectible toys with original IPs and collaborations with major brands like Disney, spreading joy through innovative designs.','/images/52.jpg');
+INSERT INTO `categories` VALUES (1,'Popmart','POP MART is a global leader in pop culture, known for designer toys, IP incubation, and creating fun experiences. POP MART celebrates creativity and brings joy worldwide.','/images/popmart.png'),(2,'Dreams','DREAMS creates products that bring \"healing\" and joy through thoughtful design and innovation, meeting customer needs globally with a focus on safety and quality.','/images/dreams.png'),(3,'Finding Unicorn','FINDING UNICORN is an art trend culture company dedicated to discovering unique artists and bold IPs, creating trendy art products, and influencing youth through art.','/images/findingUnicorn.jpg'),(4,'Heyone','HEYONE, founded in 2020, creates cutting-edge art and connects art with the general public, with successful works in the market.','/images/Heyone.jpg'),(5,'Top Toy','TOP TOY is a leading collectible toy brand, offering diverse products and creating unique customer experiences while setting trends in the market.','/images/topToy.webp'),(6,'52toys','52TOYS offers fun, collectible toys with original IPs and collaborations with major brands like Disney, spreading joy through innovative designs.','/images/52.jpg');
 /*!40000 ALTER TABLE `categories` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -50,4 +50,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-03-14 18:45:13
+-- Dump completed on 2025-03-15 13:34:21
