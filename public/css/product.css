@@ -142,6 +142,9 @@
   margin-bottom: 42px;
 }
 
+.cate{
+  padding-right: 500px;
+}
 /* Product Grid */
 .product-grid {
   display: grid;

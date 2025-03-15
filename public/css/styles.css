@@ -265,6 +265,7 @@
   margin-top: 18px;
   font-size: 16px;
   font-weight: 500;
+  margin-top: 0;
 }
 
 .product-price {
@@ -304,6 +305,29 @@
   overflow: hidden;
   align-items: stretch;
   justify-content: center;
+}
+
+.brand-cate {
+  background-color: rgba(233, 233, 233, 0.75);
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  padding: 10px; /* Adjusted padding to include right padding */
+  align-items: center; /* Align items horizontally in the center */
+  flex-direction: row;
+  overflow: hidden;
+  justify-content: center;
+  margin: 0 auto 42px auto; /* จัดให้อยู่ตรงกลางของ parent container */
+}
+
+.brand-cate img.category-logo {
+  margin-right: 10px; /* Add spacing between image and text */
+  max-height: 50px; /* Adjust as needed */
+}
+
+.brand-cate h1.page-title {
+  margin: 0; /* Remove default margin from h1 */
+  font-size: 1.5em; /* Adjust font size as needed */
 }
 
 @media (max-width: 991px) {
