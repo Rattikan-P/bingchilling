@@ -3,33 +3,311 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Dashboard</title>
+    <title>Dashboard</title>
     <link rel="stylesheet" href="/public/css/dashboard.css" />
+    <!-- Import Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css?family=Inter&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Import Iconify -->
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+
+    <!-- Flatpickr CSS -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"
+    />
+    <!-- Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   </head>
   <body>
-    <div class="dashboard-container">
-      <header class="dashboard-header">
-        <h1>Admin Dashboard</h1>
-        <p>Welcome, <%= admin.first_name %> <%= admin.last_name %></p>
-        <button onclick="logout()">Logout</button>
-      </header>
+    <header class="navbar">
+      <div class="navbar-logo">
+        <img src="/images/PictureLogo.PNG" alt="Logo1" />
+        <img src="/images/LetterLogo.PNG" alt="Logo2" />
+      </div>
 
-      <main class="dashboard-content">
-        <h2>Manage Products</h2>
-        <a href="/admin/products" class="btn">View Products</a>
-        <a href="/admin/add-product" class="btn">Add New Product</a>
+      <nav class="navbar-menu">
+        <a href="/dashboard" class="active">HOME</a>
+        <a href="/admin/category-backend">CATEGORY</a>
+        <a href="/admin/product-backend">PRODUCT</a>
+    </nav>
+    
 
-        <h2>Manage Users</h2>
-        <a href="/admin/users" class="btn">View Users</a>
+      <div class="navbar-profile">
+        <% if (admin) { %>
+          <a href="/admin/admin-account">
+            <span
+            class="iconify"
+            data-icon="mdi:account-outline"
+            data-width="22"
+            data-height="22"
+            style="cursor: pointer "
+        ></span>
+          </a>
+          <span>Hi! <%= admin.first_name %> <%= admin.last_name %></span>
+      <% } else { %>
+          <a href="/login">
+              <span class="iconify" data-icon="mdi:login" data-width="22" data-height="22" style="cursor: pointer;"></span>
+          </a>
+      <% } %>
+        <span
+          class="iconify"
+          data-icon="mdi:power"
+          data-width="22"
+          data-height="22"
+          style="cursor: pointer"
+          onclick="logout()"
+        >
+        </span>
 
-        <h2>Manage Orders</h2>
-        <a href="/admin/orders" class="btn">View Orders</a>
-      </main>
+        <button class="menu-toggle" onclick="toggleMenu()">
+          <span
+            class="iconify"
+            data-icon="mdi:menu"
+            data-width="24"
+            data-height="24"
+          ></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- เมนูใน Mobile -->
+    <div class="mobile-menu" id="mobileMenu">
+      <button class="close-menu" onclick="toggleMenu()">
+        <span
+          class="iconify"
+          data-icon="mdi:close"
+          data-width="24"
+          data-height="24"
+        ></span>
+      </button>
+
+      <!-- ส่วนของโลโก้ -->
+      <div class="menu-logo">
+        <img src="/images/LetterLogo.PNG" alt="Logo" />
+      </div>
+
+      <!-- เส้นกั้นด้านล่าง -->
+      <div class="menu-divider"></div>
+      <h2>Menu</h2>
+      <ul>
+        <li><a href="/dashboard" class="active">DASHBOARD</a></li>
+        <li><a href="/admin/category-backend">CATEGORY MANAGEMENT</a></li>
+        <li><a href="/admin/product-backend">PRODUCT</a></li>
+      </ul>
     </div>
 
+
+    <section class="dashboard-overview">
+      <div class="dashboard-header">
+          <div class="dashboard-title">
+              <h1>Dashboard</h1>
+              <p>Home > Dashboard</p>
+          </div>
+          <div class="date-range">
+              <span class="iconify" data-icon="mdi:calendar" data-width="20" data-height="20"></span>
+              <span id="currentDate"></span>  
+          </div>                  
+      </div>
+  </section>
+
+  <div class="dashboard-cards">
+    <% cards.forEach(card => { %>
+      <div class="card">
+        <div class="card-header">
+          <span><%= card.title %></span>
+        </div>
+        <div class="card-content">
+          <div class="card-icon">
+            <span class="iconify" data-icon="<%= card.icon %>" data-width="24" data-height="24"></span>
+          </div>
+          <span class="card-value"><%= card.value %></span>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+    <!-- Sale Graph & Best Sellers Section -->
+  <!-- Sale -->
+<div class="sale-section-container">
+  <!-- Sale Section -->
+  <section class="sale-section">
+      <div class="sale-header">
+          <h2>Sale Graph</h2>
+          <div class="sale-filters">
+              <button class="filter-btn" id="weekly-btn" onclick="updateChart('weekly')">WEEKLY</button>
+              <button class="filter-btn active" id="monthly-btn" onclick="updateChart('monthly')">MONTHLY</button>
+              <button class="filter-btn" id="yearly-btn" onclick="updateChart('yearly')">YEARLY</button>
+          </div>
+      </div>
+      
+      <canvas id="salesChart"></canvas>
+  </section>
+
+  <section class="best-sellers">
+      <h2>Best Sellers</h2>
+      <div class="bestseller-list" id="bestseller-container">
+          <% bestSellers.forEach(product => { %>
+              <div class="bestseller-item">
+                  <img src="<%= product.image %>" alt="<%= product.name %>" class="bestseller-img">  <!-- รูปสินค้า -->
+                  <div class="bestseller-info">
+                      <span class="product-name"><%= product.name %></span>  <!-- แสดงชื่อเต็มของสินค้า -->
+                      <span class="product-price">฿ <%= product.total_revenue.toLocaleString() %></span>
+                      <span class="product-sales"><%= product.sales %> sales</span>  <!-- จำนวนที่ขาย -->
+                  </div>
+              </div>
+          <% }) %>
+      </div>
+  </section>
+  
+  
+  </div>
+
+ <!-- Recent Orders Section -->
+<section class="recent-orders">
+  <h2>Recent Orders</h2>
+  <table>
+      <thead>
+          <tr>
+              <th>Product</th>
+              <th>Order ID</th>
+              <th>Date</th>
+              <th>Customer Name</th>
+              <th>Price (฿)</th>
+          </tr>
+      </thead>
+      <tbody>
+          <% if (recentOrders.length > 0) { %>
+              <% recentOrders.forEach(order => { %>
+                  <tr>
+                      <td><%= order.product %></td>
+                      <td><%= order.orderId %></td>
+                      <td><%= order.date %></td>
+                      <td><%= order.customer %></td>
+                      <td>฿ <%= parseFloat(order.amount).toLocaleString() %></td> <!-- ✅ เปลี่ยนจาก `quantity` เป็น `amount` -->
+                  </tr>
+              <% }) %>
+          <% } else { %>
+              <tr>
+                  <td colspan="5" class="text-center">No recent orders</td>
+              </tr>
+          <% } %>
+      </tbody>
+  </table>
+
+
+ <!-- Pagination -->
+<!-- Pagination -->
+<div class="pagination">
+  <% if (pagination.currentPage > 1) { %>
+      <a href="#" class="pagination-link" data-page="<%= pagination.currentPage - 1 %>">&laquo; </a>
+  <% } %>
+
+  <% for (let i = 1; i <= pagination.totalPages; i++) { %>
+      <a href="#" class="pagination-link <%= i === pagination.currentPage ? 'active' : '' %>" data-page="<%= i %>"><%= i %></a>
+  <% } %>
+
+  <% if (pagination.currentPage < pagination.totalPages) { %>
+      <a href="#" class="pagination-link" data-page="<%= pagination.currentPage + 1 %>">&raquo;</a>
+  <% } %>
+</div>
+
+
+</section>
+    <!-- Load Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> 
+
     <script>
+      function toggleMenu() {
+        const menu = document.getElementById("mobileMenu");
+        menu.classList.toggle("active");
+
+        // ป้องกันการเลื่อนหน้าจอเมื่อเปิดเมนู
+        document.body.style.overflow = menu.classList.contains("active")
+          ? "hidden"
+          : "auto";
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+    
+    const currentDate = new Date();
+
+    
+    const options = { year: 'numeric', month: 'short', day: 'numeric' };
+    const formattedDate = currentDate.toLocaleDateString('en-US', options);
+
+    
+    document.getElementById("currentDate").textContent = `Today: ${formattedDate}`;
+});
+
+        
+        var salesDataJSON = {};
+    
+    try {
+        salesDataJSON = JSON.parse('<%- JSON.stringify(salesData || {}) %>');
+    } catch (error) {
+        console.error("❌ Error parsing salesData:", error);
+        salesDataJSON = {};
+    }
+
+    console.log("📊 Sales Data จาก EJS:", salesDataJSON);
+document.addEventListener("DOMContentLoaded", function () {
+    const ctx = document.getElementById('salesChart').getContext('2d');
+
+    if (!salesDataJSON.monthly || salesDataJSON.monthly.labels.length === 0) {
+        console.warn("❌ ไม่มีข้อมูลยอดขายรายเดือน");
+        return;
+    }
+
+
+    salesChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: salesDataJSON.monthly?.labels || [],
+            datasets: [{
+                label: 'Sales Revenue (฿)',
+                data: salesDataJSON.monthly?.values || [],
+                borderColor: 'rgba(75, 192, 192, 1)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }  
+            },
+            scales: {
+                y: { beginAtZero: true }  
+            }
+        }
+    });
+});
+
+function updateChart(period) {
+    if (!salesDataJSON[period]) {
+        console.warn(`❌ ไม่มีข้อมูลสำหรับ ${period}`);
+        return;
+    }
+
+    let newData = salesDataJSON[period]; 
+    salesChart.data.labels = newData.labels || [];
+    salesChart.data.datasets[0].data = newData.values || [];
+    salesChart.update();
+
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(period + '-btn').classList.add('active');
+}
+
+document.getElementById('weekly-btn').addEventListener('click', () => updateChart('weekly'));
+    document.getElementById('monthly-btn').addEventListener('click', () => updateChart('monthly'));
+    document.getElementById('yearly-btn').addEventListener('click', () => updateChart('yearly'));
+
       function logout() {
-        fetch("/logout", { method: "POST" }) // 🔹 เรียกใช้ /logout จาก server.js
+        fetch("/logout", { method: "POST" })
           .then((response) => response.json())
           .then((data) => {
             if (data.success) {
@@ -39,6 +317,39 @@
             }
           });
       }
+      document.addEventListener("DOMContentLoaded", function () {
+    function loadPage(page) {
+        fetch(`/dashboard?page=${page}`)
+            .then(response => response.text())
+            .then(html => {
+                let parser = new DOMParser();
+                let doc = parser.parseFromString(html, "text/html");
+
+                // ✅ อัปเดตเฉพาะ Recent Orders และ Pagination
+                document.querySelector(".recent-orders").innerHTML = doc.querySelector(".recent-orders").innerHTML;
+                document.querySelector(".pagination").innerHTML = doc.querySelector(".pagination").innerHTML;
+
+                window.history.pushState({}, "", `/dashboard?page=${page}`); // ✅ อัปเดต URL
+
+                attachPaginationEvents(); // ✅ รีโหลด Event ให้ Pagination ใหม่
+            })
+            .catch(error => console.error("Error loading page:", error));
+    }
+
+    function attachPaginationEvents() {
+        document.querySelectorAll(".pagination-link").forEach(link => {
+            link.addEventListener("click", function (e) {
+                e.preventDefault(); // ❌ ป้องกันโหลดหน้าใหม่
+                let page = this.getAttribute("data-page");
+                if (!page) return;
+                loadPage(page);
+            });
+        });
+    }
+
+    attachPaginationEvents(); // ✅ เพิ่ม Event ให้ Pagination
+});
+
     </script>
   </body>
 </html>

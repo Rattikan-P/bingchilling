@@ -37,10 +37,13 @@ const adminController = require("./controllers/adminController");
 // นำเข้า Routes
 const productRoutes = require("./routes/productRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const dashboardRoute = require('./routes/dashboard'); 
 
 // กำหนด Routes
 app.use("/products", productRoutes);
 app.use("/admin", adminRoutes);
+app.use('/dashboard', dashboardRoute); 
+
 
 // หน้าแรก
 app.get("/", async (req, res) => {
@@ -208,6 +211,32 @@ app.get("/dashboard", (req, res) => {
     return res.redirect("/login");
   }
   res.render("dashboard", { admin: req.session.admin });
+});
+
+// admin-account
+app.get("/admin-account", (req, res) => {
+  if (!req.session.admin) {
+      return res.redirect("/login");
+  }
+  console.log("✅ Admin Session:", req.session.admin);
+  res.render("admin-account", { admin: req.session.admin });
+});
+
+// category-backend
+app.get("/admin/category-backend", (req, res) => {
+  if (!req.session.admin) {
+      return res.redirect("/login");
+  }
+  res.render("category-backend", { admin: req.session.admin });
+});
+
+
+// product-backend
+app.get("/admin/product-backend", (req, res) => {
+  if (!req.session.admin) {
+      return res.redirect("/login");
+  }
+  res.render("product-backend", { admin: req.session.admin });
 });
 
 app.get('/category/:categoryId', async (req, res) => {
