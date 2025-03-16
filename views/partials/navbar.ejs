@@ -11,25 +11,27 @@
   <nav class="navbar-menu">
     <a href="/product">ALL PRODUCT</a>
     <div class="category-dropdown-container">
-        <a href="#" id="category-toggle" class="category-button">CATEGORY</a>
-        <div id="categoryDropdown" class="category-dropdown">
-            <div class="category-grid">
-                <% if (categories && categories.length > 0) { %>
-                    <% categories.forEach(category => { %>
-                        <a href="/category/<%= category.category_id %>" class="category-item">
-                            <% if (category.category_images) { %>
-                                <img src="<%= category.category_images %>" alt="<%= category.category_name %>" />
-                            <% } %>
-                            <span><%= category.category_name %></span>
-                        </a>
-                    <% }); %>
-                <% } else { %>
-                    <p>No categories available</p>
-                <% } %>
-            </div>
+      <a href="#" id="category-toggle" class="category-button">CATEGORY</a>
+      <div id="categoryDropdown" class="category-dropdown">
+        <div class="category-grid">
+          <% if (categories && categories.length > 0) { %> <%
+          categories.forEach(category => { %>
+          <a href="/category/<%= category.category_id %>" class="category-item">
+            <% if (category.category_images) { %>
+            <img
+              src="<%= category.category_images %>"
+              alt="<%= category.category_name %>"
+            />
+            <% } %>
+            <span><%= category.category_name %></span>
+          </a>
+          <% }); %> <% } else { %>
+          <p>No categories available</p>
+          <% } %>
         </div>
+      </div>
     </div>
-</nav>
+  </nav>
 
   <div class="nav-right">
     <div class="search-bar">
@@ -43,14 +45,41 @@
       </div>
     </div>
     <div class="user-account">
-      <a href="/login" class="login-link">
+      <div class="user-toggle">
+        <% if (typeof user !== 'undefined' && user) { %>
         <img
           src="https://cdn.builder.io/api/v1/image/assets/TEMP/a8a3fe0daa356d2c04c5e69b7c22ba495036473378723690ecc8cebfb16f6d23?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
           class="user-icon"
           alt="User"
         />
-        <span class="username">Login</span>
-      </a>
+        <span class="username"><%= user.first_name %></span>
+        <% } else { %>
+        <a href="/login" class="login-link">
+          <img
+            src="https://cdn.builder.io/api/v1/image/assets/TEMP/a8a3fe0daa356d2c04c5e69b7c22ba495036473378723690ecc8cebfb16f6d23?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
+            class="user-icon"
+            alt="User"
+          />
+          <span class="username">Login</span>
+        </a>
+        <% } %>
+      </div>
+      <div id="userDropdown" class="user-dropdown">
+        <a href="/profile">My Account</a>
+        <a
+          href="/logout"
+          method="POST"
+          onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+          >Log out
+          <img class="logout" src="/public/images/logout.png" alt="logout-img"
+        /></a>
+        <form
+          id="logout-form"
+          action="/logout"
+          method="POST"
+          style="display: none"
+        ></form>
+      </div>
     </div>
     <div class="cart-container">
       <img
@@ -70,7 +99,11 @@
 </header>
 
 <script>
-  document.addEventListener("DOMContentLoaded", function () {
+      document.addEventListener("DOMContentLoaded", function () {
+    const user = <%- JSON.stringify(user) %>;
+    console.log('User object from template:', user);
+
+    // Category Dropdown
     const categoryToggle = document.getElementById("category-toggle");
     const categoryDropdown = document.getElementById("categoryDropdown");
 
@@ -79,60 +112,78 @@
       categoryDropdown.classList.toggle("active");
     });
 
-    // Prevent dropdown from closing when clicking inside
-    categoryDropdown.addEventListener("click", function (event) {
-      event.stopPropagation();
+    categoryDropdown.addEventListener("wheel", function () {
+        categoryDropdown.classList.remove("active");
+      });
+
+    categoryDropdown.addEventListener("mouseleave", function () {
+      categoryDropdown.classList.remove("active");
     });
 
-    // Close dropdown when clicking outside
+    // User Dropdown
+    const userToggle = document.querySelector(".nav-right .user-account .user-toggle");
+    const userDropdownElement = document.getElementById("userDropdown");
+
+    userToggle.addEventListener("click", function (e) {
+      e.preventDefault();
+      console.log('User toggle clicked!');
+      console.log('User object in click:', user);
+      if (user && Object.keys(user).length > 0) {
+        console.log('User is logged in, toggling dropdown');
+        userDropdownElement.classList.toggle("active");
+      } else {
+        console.log('User is NOT logged in');
+        window.location.href = "/login";
+      }
+    });
+
+    userDropdownElement.addEventListener("mouseleave", function () {
+      userDropdownElement.classList.remove("active");
+    });
+
+    // Close dropdown when clicking outside (fallback for usability)
     document.addEventListener("click", function (event) {
       if (
+        categoryDropdown.classList.contains("active") &&
         !categoryToggle.contains(event.target) &&
         !categoryDropdown.contains(event.target)
       ) {
         categoryDropdown.classList.remove("active");
       }
+
+      if (
+        userDropdownElement.classList.contains("active") &&
+        !userToggle.contains(event.target) &&
+        !userDropdownElement.contains(event.target)
+      ) {
+        userDropdownElement.classList.remove("active");
+      }
     });
 
-    // Close dropdown when mouse leaves the dropdown area
-    categoryDropdown.addEventListener("mouseleave", function () {
-      categoryDropdown.classList.remove("active");
-    });
+    // Logout functionality
+    const logoutLink = document.querySelector("#userDropdown a[href='/logout']");
+    if (logoutLink) {
+      logoutLink.addEventListener("click", function (e) {
+        e.preventDefault();
 
-    // Close dropdown when mouse wheel is scrolled inside the dropdown
-    categoryDropdown.addEventListener("wheel", function () {
-      categoryDropdown.classList.remove("active");
-    });
-
-    // Keep dropdown open when mouse is over the toggle button
-    categoryToggle.addEventListener("mouseenter", function () {
-      categoryDropdown.setAttribute("data-mouse-over-toggle", "true");
-    });
-
-    categoryToggle.addEventListener("mouseleave", function () {
-      categoryDropdown.removeAttribute("data-mouse-over-toggle");
-      setTimeout(() => {
-        if (!categoryDropdown.hasAttribute("data-mouse-over")) {
-          categoryDropdown.classList.remove("active");
-        }
-      }, 100);
-    });
-
-    // Prevent premature closing if mouse moves from toggle to dropdown quickly
-    categoryDropdown.addEventListener("mouseenter", function () {
-      categoryDropdown.setAttribute("data-mouse-over", "true");
-    });
-
-    categoryDropdown.addEventListener("mouseleave", function () {
-      categoryDropdown.removeAttribute("data-mouse-over");
-      setTimeout(() => {
-        if (
-          !categoryDropdown.hasAttribute("data-mouse-over") &&
-          !categoryDropdown.hasAttribute("data-mouse-over-toggle")
-        ) {
-          categoryDropdown.classList.remove("active");
-        }
-      }, 100);
-    });
+        fetch("/logout", {
+          method: "POST",
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success && data.redirect) {
+              window.location.href = data.redirect;
+              alert("Logged out successfully!");
+            } else {
+              console.error("Logout failed:", data.message);
+              alert("Logout failed.");
+            }
+          })
+          .catch((error) => {
+            console.error("Error during logout:", error);
+            alert("Logout failed due to an error.");
+          });
+      });
+    }
   });
 </script>

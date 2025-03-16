@@ -13,11 +13,11 @@ app.use("/public", express.static(path.join(__dirname, "public"))); // Static fi
 
 // ตั้งค่า Session (ควรตั้งค่าก่อนกำหนด Routes)
 app.use(
-  session({
-    secret: "secretkey", // คีย์ลับสำหรับ session
-    resave: false,
-    saveUninitialized: false,
-  })
+    session({
+        secret: "secretkey", // คีย์ลับสำหรับ session
+        resave: false,
+        saveUninitialized: false,
+    })
 );
 
 // ตั้งค่า EJS
@@ -44,264 +44,266 @@ app.use("/admin", adminRoutes);
 
 // หน้าแรก
 app.get("/", async (req, res) => {
-  try {
-    const newArrivalsPromise = Product.findNewArrivals();
-    const priceDownPromise = Product.findPriceDown();
-    const categoriesPromise = Category.getAllCategories();
+    try {
+        const newArrivalsPromise = Product.findNewArrivals();
+        const priceDownPromise = Product.findPriceDown();
+        const categoriesPromise = Category.getAllCategories();
 
-    const [newArrivals, priceDown, categories] = await Promise.all([
-      newArrivalsPromise,
-      priceDownPromise,
-      categoriesPromise,
-    ]);
+        const [newArrivals, priceDown, categories] = await Promise.all([
+            newArrivalsPromise,
+            priceDownPromise,
+            categoriesPromise,
+        ]);
 
-    // เพิ่ม category_name ให้กับสินค้าแต่ละรายการ
-    for (const category of categories) {
-      category.products = await Product.findByCategory(category.category_id);
-      category.products.forEach(product => {
-        product.category_name = category.category_name; // เพิ่ม category_name ให้กับสินค้า
-      });
+        // เพิ่ม category_name ให้กับสินค้าแต่ละรายการ
+        for (const category of categories) {
+            category.products = await Product.findByCategory(category.category_id);
+            category.products.forEach(product => {
+                product.category_name = category.category_name; // เพิ่ม category_name ให้กับสินค้า
+            });
+        }
+        res.render("home", { newArrivals, priceDown, categories, user: req.session.user || null });
+    } catch (error) {
+        console.error("❌ Error fetching data:", error);
+        res.status(500).send("Internal Server Error");
     }
-    res.render("home", { newArrivals, priceDown, categories });
-  } catch (error) {
-    console.error("❌ Error fetching data:", error);
-    res.status(500).send("Internal Server Error");
-  }
 });
 
 // แสดงหน้า Login
 app.get("/login", (req, res) => {
-  res.render("login", { error: null });
+    res.render("login", { error: null, user: req.session.user || null });
 });
 
 // แสดงหน้า Register
 app.get("/register", (req, res) => {
-  res.render("register");
+    res.render("register", { user: req.session.user || null });
 });
 
 // POST route สำหรับการลงทะเบียน
 app.post("/register", (req, res) => {
-  console.log("📩 Received Register Request:", req.body);
-  userController.registerUser(req, res);
+    console.log("📩 Received Register Request:", req.body);
+    userController.registerUser(req, res);
 });
 
 // ตรวจสอบข้อมูล login (User หรือ Admin)
 app.post("/login", async (req, res) => {
-  const { email, password } = req.body;
+    const { email, password } = req.body;
 
-  try {
-    const userQuery = `SELECT * FROM user_accounts 
-                       JOIN users ON user_accounts.user_id = users.user_id 
-                       WHERE users.email = ?`;
+    try {
+        const userQuery = `SELECT * FROM user_accounts
+                                    JOIN users ON user_accounts.user_id = users.user_id
+                                    WHERE users.email = ?`;
 
-    const adminQuery = `SELECT * FROM admin_accounts 
-                       JOIN admins ON admin_accounts.admin_id = admins.admin_id 
-                       WHERE LOWER(admin_accounts.email) = LOWER(?)`;
+        const adminQuery = `SELECT * FROM admin_accounts
+                                    JOIN admins ON admin_accounts.admin_id = admins.admin_id
+                                    WHERE LOWER(admin_accounts.email) = LOWER(?)`;
 
-    // ตรวจสอบทั้ง User และ Admin
-    const [userResult] = await db.query(userQuery, [email]);
-    const [adminResult] = await db.query(adminQuery, [email]);
+        // ตรวจสอบทั้ง User และ Admin
+        const [userResult] = await db.query(userQuery, [email]);
+        const [adminResult] = await db.query(adminQuery, [email]);
 
-    if (adminResult.length > 0) {
-      // ถ้าเป็น Admin
-      const admin = adminResult[0];
-      // 🔥 เช็คว่า Password ในฐานข้อมูลถูกเข้ารหัส bcrypt หรือไม่
-      const isPasswordHashed = admin.password.startsWith("$2b$");
+        if (adminResult.length > 0) {
+            // ถ้าเป็น Admin
+            const admin = adminResult[0];
+            // 🔥 เช็คว่า Password ในฐานข้อมูลถูกเข้ารหัส bcrypt หรือไม่
+            const isPasswordHashed = admin.password.startsWith("$2b$");
 
-      if (isPasswordHashed) {
-        // ถ้ารหัสผ่านถูกเข้ารหัส ให้ใช้ bcrypt.compare()
-        const isMatch = await bcrypt.compare(password, admin.password);
-        if (!isMatch) {
-          return res
-            .status(401)
-            .json({ message: "Incorrect email or password" });
+            if (isPasswordHashed) {
+                // ถ้ารหัสผ่านถูกเข้ารหัส ให้ใช้ bcrypt.compare()
+                const isMatch = await bcrypt.compare(password, admin.password);
+                if (!isMatch) {
+                    return res
+                        .status(401)
+                        .json({ message: "Incorrect email or password" });
+                }
+            } else {
+                // ถ้ารหัสผ่านเป็น plaintext → ต้องเข้ารหัสใหม่
+                console.log("⚠️ Admin password is not hashed, updating...");
+                const hashedPassword = await bcrypt.hash(admin.password, 10);
+                await db.query(
+                    "UPDATE admin_accounts SET password = ? WHERE email = ?",
+                    [hashedPassword, admin.email]
+                );
+            }
+
+            req.session.admin = admin; // เก็บ session
+            console.log("✅ Admin logged in:", req.session.admin);
+            return res
+                .status(200)
+                .json({ message: "Login successful", redirect: "/dashboard" });
+
+        } else if (userResult.length > 0) {
+            // ถ้าเป็น User
+            const user = userResult[0];
+            const isMatch = await bcrypt.compare(password, user.password);
+
+            if (isMatch) {
+                req.session.user = user; // เก็บ session สำหรับ User
+                console.log("✅ User logged in:", req.session.user);
+                return res
+                    .status(200)
+                    .json({ message: "Login successful", redirect: "/home" });
+            } else {
+                return res.status(401).json({ message: "Incorrect email or password" });
+            }
+        } else {
+            return res.status(401).json({ message: "Incorrect email or password" });
         }
-      } else {
-        // ถ้ารหัสผ่านเป็น plaintext → ต้องเข้ารหัสใหม่
-        console.log("⚠️ Admin password is not hashed, updating...");
-        const hashedPassword = await bcrypt.hash(admin.password, 10);
-        await db.query(
-          "UPDATE admin_accounts SET password = ? WHERE email = ?",
-          [hashedPassword, admin.email]
-        );
-      }
-
-      req.session.admin = admin; // เก็บ session
-      console.log("✅ Admin logged in:", req.session.admin);
-      return res
-        .status(200)
-        .json({ message: "Login successful", redirect: "/dashboard" });
-
-    } else if (userResult.length > 0) {
-      // ถ้าเป็น User
-      const user = userResult[0];
-      const isMatch = await bcrypt.compare(password, user.password);
-
-      if (isMatch) {
-        req.session.user = user; // เก็บ session สำหรับ User
-        console.log("✅ User logged in:", req.session.user);
-        return res
-          .status(200)
-          .json({ message: "Login successful", redirect: "/home" });
-      } else {
-        return res.status(401).json({ message: "Incorrect email or password" });
-      }
-    } else {
-      return res.status(401).json({ message: "Incorrect email or password" });
+    } catch (error) {
+        console.error("❌ Error querying database:", error);
+        res.status(500).json({ message: "Internal Server Error" });
     }
-  } catch (error) {
-    console.error("❌ Error querying database:", error);
-    res.status(500).json({ message: "Internal Server Error" });
-  }
 });
 
 // Logout Route
 app.post("/logout", (req, res) => {
-  req.session.destroy((err) => {
-    if (err) {
-      return res.status(500).json({ success: false, message: "Logout failed" });
-    }
-    res.json({ success: true, redirect: "/" }); // เปลี่ยนเส้นทางไปหน้าแรก 
-  });
+    req.session.destroy((err) => {
+        if (err) {
+            return res.status(500).json({ success: false, message: "Logout failed" });
+        }
+        res.json({ success: true, redirect: "/" }); // เปลี่ยนเส้นทางไปหน้าแรก
+    });
 });
 
 // หน้า Home สำหรับผู้ใช้ทั่วไปที่ต้องการข้อมูลสินค้า
 app.get("/home", async (req, res) => {
-  if (!req.session.user) {
-    console.log("No session found for user");
-    return res.redirect("/login");
-  }
-
-  try {
-    const newArrivalsPromise = Product.findNewArrivals();
-    const priceDownPromise = Product.findPriceDown();
-    const categoriesPromise = Category.getAllCategories();
-
-    const [newArrivals, priceDown, categories] = await Promise.all([
-      newArrivalsPromise,
-      priceDownPromise,
-      categoriesPromise,
-    ]);
-
-    console.log("✅ Data loaded for home page");
-
-    for (const category of categories) {
-      category.products = await Product.findByCategory(category.category_id);
+    if (!req.session.user) {
+        console.log("No session found for user");
+        return res.redirect("/login");
     }
 
-    res.render("home", {
-      user: req.session.user,
-      newArrivals,
-      priceDown,
-      categories,
-    });
-  } catch (error) {
-    console.error("❌ Error loading home page:", error);
-    res.status(500).send("Internal Server Error");
-  }
+    try {
+        const newArrivalsPromise = Product.findNewArrivals();
+        const priceDownPromise = Product.findPriceDown();
+        const categoriesPromise = Category.getAllCategories();
+
+        const [newArrivals, priceDown, categories] = await Promise.all([
+            newArrivalsPromise,
+            priceDownPromise,
+            categoriesPromise,
+        ]);
+
+        console.log("✅ Data loaded for home page");
+
+        for (const category of categories) {
+            category.products = await Product.findByCategory(category.category_id);
+        }
+
+        res.render("home", {
+            user: req.session.user,
+            newArrivals,
+            priceDown,
+            categories,
+        });
+    } catch (error) {
+        console.error("❌ Error loading home page:", error);
+        res.status(500).send("Internal Server Error");
+    }
 });
 
 // หน้า Dashboard สำหรับผู้ดูแลระบบ
 app.get("/dashboard", (req, res) => {
-  if (!req.session.admin) {
-    console.log("No session found for admin");
-    return res.redirect("/login");
-  }
-  res.render("dashboard", { admin: req.session.admin });
+    if (!req.session.admin) {
+        console.log("No session found for admin");
+        return res.redirect("/login");
+    }
+    res.render("dashboard", { admin: req.session.admin, user: req.session.user || null });
 });
 
 app.get('/category/:categoryId', async (req, res) => {
-  try {
-      const categoryId = req.params.categoryId;
-      const page = parseInt(req.query.page) || 1;
-      const limit = 6; // จำนวนสินค้าต่อหน้า
-      const offset = (page - 1) * limit;
+    try {
+        const categoryId = req.params.categoryId;
+        const page = parseInt(req.query.page) || 1;
+        const limit = 6; // จำนวนสินค้าต่อหน้า
+        const offset = (page - 1) * limit;
 
-      const products = await Product.findByCategoryWithPagination(categoryId, limit, offset);
-      const totalProducts = await Product.countByCategory(categoryId);
-      const totalPages = Math.ceil(totalProducts / limit);
+        const products = await Product.findByCategoryWithPagination(categoryId, limit, offset);
+        const totalProducts = await Product.countByCategory(categoryId);
+        const totalPages = Math.ceil(totalProducts / limit);
 
-      const category = await Category.getCategoryById(categoryId);
-      const categories = await Category.getAllCategories(); // for navbar
+        const category = await Category.getCategoryById(categoryId);
+        const categories = await Category.getAllCategories(); // for navbar
 
-      res.render('category', {
-          products: products,
-          category: category,
-          categories: categories, // for navbar
-          currentPage: page,
-          totalPages: totalPages,
-          error: null
-      });
-  } catch (error) {
-      console.error('Error fetching products by category:', error);
-      res.status(500).send('Internal Server Error: ' + error.message);
-  }
+        res.render('category', {
+            products: products,
+            category: category,
+            categories: categories, // for navbar
+            currentPage: page,
+            totalPages: totalPages,
+            error: null,
+            user: req.session.user || null
+        });
+    } catch (error) {
+        console.error('Error fetching products by category:', error);
+        res.status(500).send('Internal Server Error: ' + error.message);
+    }
 });
 
 app.get('/category', async (req, res) => {
-  // Fetch category and product data based on the request
-  // Render the product page using your templating engine
-  // Example:
-  const products = await fetchProductsFromDatabase(); // your function to get products
-  const category = await fetchCategoryFromDatabase(); // your function to get category
-  const currentPage = parseInt(req.query.page) || 1; // get the current page from the query string
-  const totalProducts = await getTotalProductsFromDatabase(); //get the total number of products
-  const productsPerPage = 12; // example number of products per page
-  const totalPages = Math.ceil(totalProducts/productsPerPage);
+    // Fetch category and product data based on the request
+    // Render the product page using your templating engine
+    // Example:
+    const products = await fetchProductsFromDatabase(); // your function to get products
+    const category = await fetchCategoryFromDatabase(); // your function to get category
+    const currentPage = parseInt(req.query.page) || 1; // get the current page from the query string
+    const totalProducts = await getTotalProductsFromDatabase(); //get the total number of products
+    const productsPerPage = 12; // example number of products per page
+    const totalPages = Math.ceil(totalProducts / productsPerPage);
 
-  res.render('your-product-page', { products, category, currentPage, totalPages }); //render the page
+    res.render('your-product-page', { products, category, currentPage, totalPages, user: req.session.user || null }); //render the page
 });
 
 app.get('/product', async (req, res) => {
-  try {
-    const categories = await Category.getAllCategories();
+    try {
+        const categories = await Category.getAllCategories();
 
-    let page = parseInt(req.query.page) || 1;
-    let limit = 12; // จำนวนสินค้าต่อหน้า
-    let offset = (page - 1) * limit;
+        let page = parseInt(req.query.page) || 1;
+        let limit = 12; // จำนวนสินค้าต่อหน้า
+        let offset = (page - 1) * limit;
 
-    const allProducts = await Product.findWithPagination(limit, offset);
-    const totalProducts = await Product.countAll();
-    const totalPages = Math.ceil(totalProducts / limit);
+        const allProducts = await Product.findWithPagination(limit, offset);
+        const totalProducts = await Product.countAll();
+        const totalPages = Math.ceil(totalProducts / limit);
 
-    // เพิ่ม category_name ให้กับสินค้าแต่ละรายการ
-    for (const product of allProducts) {
-      const category = categories.find(cat => cat.category_id === product.category_id);
-      if (category) {
-        product.category_name = category.category_name;
-      }
+        // เพิ่ม category_name ให้กับสินค้าแต่ละรายการ
+        for (const product of allProducts) {
+            const category = categories.find(cat => cat.category_id === product.category_id);
+            if (category) {
+                product.category_name = category.category_name;
+            }
+        }
+
+        res.render('product', {
+            allProducts: allProducts,
+            categories: categories,
+            currentPage: page,
+            totalPages: totalPages,
+            error: null,
+            user: req.session.user || null
+        });
+
+    } catch (error) {
+        console.error('Error fetching products or categories:', error);
+        res.status(500).send('Internal Server Error: ' + error.message);
     }
-
-    res.render('product', {
-      allProducts: allProducts,
-      categories: categories,
-      currentPage: page,
-      totalPages: totalPages,
-      error: null
-    });
-
-  } catch (error) {
-    console.error('Error fetching products or categories:', error);
-    res.status(500).send('Internal Server Error: ' + error.message);
-  }
 });
 
 // Contact
 app.get('/contact', async (req, res) => {
-  try {
-    // Fetch all categories (since your navbar needs them)
-    const categories = await Category.getAllCategories();
+    try {
+        // Fetch all categories (since your navbar needs them)
+        const categories = await Category.getAllCategories();
 
-    // Render the contact page and pass the categories
-    res.render('contact', { error: null, categories: categories });
-  } catch (error) {
-    console.error('Error fetching categories for contact page:', error);
-    res.status(500).send('Internal Server Error: ' + error.message);
-  }
+        // Render the contact page and pass the categories
+        res.render('contact', { error: null, categories: categories, user: req.session.user || null });
+    } catch (error) {
+        console.error('Error fetching categories for contact page:', error);
+        res.status(500).send('Internal Server Error: ' + error.message);
+    }
 });
 
 // เริ่มต้นเซิร์ฟเวอร์
 const PORT = 3000;
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
+    console.log(`🚀 Server running on http://localhost:${PORT}`);
 });

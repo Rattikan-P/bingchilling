@@ -3,7 +3,6 @@
   display: flex;
   padding-bottom: 199px;
   flex-direction: column;
-  /* overflow: hidden; */
   align-items: stretch;
   font-family: Inter, -apple-system, Roboto, Helvetica, sans-serif;
 }
@@ -19,7 +18,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  /* padding: 10px 20px; */
   background-color: white;
   border-bottom: 1px solid #e0e0e0;
   height: 100px;
@@ -255,9 +253,10 @@
 
 .product-image {
   aspect-ratio: 1;
-  object-fit: contain;
-  object-position: center;
-  width: 100%;
+  width: 100%; /* หรือขนาดที่คุณต้องการ */
+  height: 100%; /* หรือขนาดที่คุณต้องการ ให้เท่ากับ width */
+  object-fit: cover;
+  object-position: center; /* จัดให้ส่วนกลางของภาพอยู่ตรงกลาง */
 }
 
 .product-title {
@@ -398,26 +397,18 @@
   opacity: 0.9;
 }
 
-#newArrivalsCarousel .carousel-control-prev {
-  left: -70px;
-}
-
-#newArrivalsCarousel .carousel-control-next {
-  right: -50px;
-}
-
-#priceDownCarousel .carousel-control-prev {
-  left: -70px;
-}
-
-#priceDownCarousel .carousel-control-next {
-  right: -50px;
-}
-
+#newArrivalsCarousel .carousel-control-prev,
+#priceDownCarousel .carousel-control-prev,
 .carousel-category .carousel-control-prev {
   left: -70px;
 }
 
+#newArrivalsCarousel .carousel-control-next,
+#priceDownCarousel .carousel-control-next,
 .carousel-category .carousel-control-next {
   right: -50px;
+}
+
+.carousel-inner .product-title {
+  margin-top: 20px;
 }
