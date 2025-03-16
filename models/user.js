@@ -31,7 +31,7 @@ const User = {
       console.log("✅ User added to users table with ID:", userId);
 
       // เพิ่มบัญชีผู้ใช้ในตาราง user_accounts
-      const username = email.split("@")[0];
+      const username = (first_name + "_" + last_name).toLowerCase();
       const accountSql =
         "INSERT INTO user_accounts (user_id, email, username, password) VALUES (?, ?, ?, ?)";
       const [accountResult] = await db.query(accountSql, [userId, email, username, password]); // 🔥 แก้ตรงนี้

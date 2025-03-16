@@ -254,35 +254,35 @@ app.get('/category', async (req, res) => {
 
 app.get('/product', async (req, res) => {
   try {
-      const categories = await Category.getAllCategories();
+    const categories = await Category.getAllCategories();
 
-      let page = parseInt(req.query.page) || 1;
-      let limit = 6; // จำนวนสินค้าต่อหน้า
-      let offset = (page - 1) * limit;
+    let page = parseInt(req.query.page) || 1;
+    let limit = 12; // จำนวนสินค้าต่อหน้า
+    let offset = (page - 1) * limit;
 
-      const allProducts = await Product.findWithPagination(limit, offset);
-      const totalProducts = await Product.countAll();
-      const totalPages = Math.ceil(totalProducts / limit);
+    const allProducts = await Product.findWithPagination(limit, offset);
+    const totalProducts = await Product.countAll();
+    const totalPages = Math.ceil(totalProducts / limit);
 
-      // เพิ่ม category_name ให้กับสินค้าแต่ละรายการ
-      for (const product of allProducts) {
-          const category = categories.find(cat => cat.category_id === product.category_id);
-          if (category) {
-              product.category_name = category.category_name;
-          }
+    // เพิ่ม category_name ให้กับสินค้าแต่ละรายการ
+    for (const product of allProducts) {
+      const category = categories.find(cat => cat.category_id === product.category_id);
+      if (category) {
+        product.category_name = category.category_name;
       }
+    }
 
-      res.render('product', {
-          allProducts: allProducts,
-          categories: categories,
-          currentPage: page,
-          totalPages: totalPages,
-          error: null
-      });
+    res.render('product', {
+      allProducts: allProducts,
+      categories: categories,
+      currentPage: page,
+      totalPages: totalPages,
+      error: null
+    });
 
   } catch (error) {
-      console.error('Error fetching products or categories:', error);
-      res.status(500).send('Internal Server Error: ' + error.message);
+    console.error('Error fetching products or categories:', error);
+    res.status(500).send('Internal Server Error: ' + error.message);
   }
 });
 
