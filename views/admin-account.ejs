@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/public/css/admin-account.css" />
+    <!-- Import Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css?family=Inter&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Import Iconify -->
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="navbar-logo">
+        <img src="/images/PictureLogo.PNG" alt="Logo1" />
+        <img src="/images/LetterLogo.PNG" alt="Logo2" />
+      </div>
+
+      <nav class="navbar-menu">
+        <a href="/dashboard">HOME</a>
+        <a href="/admin/category-backend">CATEGORY</a>
+        <a href="/admin/product-backend">PRODUCT</a>
+    </nav>
+    
+
+      <div class="navbar-profile">
+        <% if (admin) { %>
+          <a href="/admin/admin-account">
+            <span
+            class="iconify"
+            data-icon="mdi:account-outline"
+            data-width="22"
+            data-height="22"
+            style="cursor: pointer "
+        ></span>
+          </a>
+          <span>Hi! <%= admin.first_name %> <%= admin.last_name %></span>
+      <% } else { %>
+          <a href="/login">
+            <span class="iconify icon-purple" 
+      data-icon="mdi:login" 
+      data-width="22" 
+      data-height="22">
+</span>
+          </a>
+      <% } %>
+        <span
+          class="iconify"
+          data-icon="mdi:power"
+          data-width="22"
+          data-height="22"
+          style="cursor: pointer"
+          onclick="logout()"
+        >
+        </span>
+
+        <button class="menu-toggle" onclick="toggleMenu()">
+          <span
+            class="iconify"
+            data-icon="mdi:menu"
+            data-width="24"
+            data-height="24"
+          ></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- เมนูใน Mobile -->
+    <div class="mobile-menu" id="mobileMenu">
+      <button class="close-menu" onclick="toggleMenu()">
+        <span
+          class="iconify"
+          data-icon="mdi:close"
+          data-width="24"
+          data-height="24"
+        ></span>
+      </button>
+
+      <!-- ส่วนของโลโก้ -->
+      <div class="menu-logo">
+        <img src="/images/LetterLogo.PNG" alt="Logo" />
+      </div>
+
+      <!-- เส้นกั้นด้านล่าง -->
+      <div class="menu-divider"></div>
+      <h2>Menu</h2>
+      <ul>
+        <li><a href="/dashboard">DASHBOARD</a></li>
+        <li><a href="/admin/category-backend">CATEGORY MANAGEMENT</a></li>
+        <li><a href="/admin/product-backend">PRODUCT</a></li>
+      </ul>
+    </div>
+
+    <main>
+      <div class="admin-container">
+          <div class="profile-section">
+              <div class="profile-image">
+                  <span class="iconify" data-icon="mdi:account-circle-outline" data-width="100" data-height="100"></span>
+              </div>
+              <h2>ADMIN ACCOUNT</h2>
+          </div>
+  
+          <div class="form-container">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="firstName">First Name</label>
+                    <input type="text" id="firstName" value="<%= admin.first_name %>" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="lastName">Last Name</label>
+                    <input type="text" id="lastName" value="<%= admin.last_name %>" readonly>
+                </div>
+            </div>
+            <div class="form-group full-width">
+                <label for="email">Email</label>
+                <input type="email" id="email" value="<%= admin.email %>" readonly>
+            </div>
+            <div class="form-group full-width">
+                <label for="phone">Phone</label>
+                <input type="tel" id="phone" value="<%= admin.phone_number %>" readonly>
+            </div>
+        </div>
+        
+      </div>
+  </main>
+  
+
+  <script>
+
+      function toggleMenu() {
+        const menu = document.getElementById("mobileMenu");
+        menu.classList.toggle("active");
+
+        // ป้องกันการเลื่อนหน้าจอเมื่อเปิดเมนู
+        document.body.style.overflow = menu.classList.contains("active")
+          ? "hidden"
+          : "auto";
+      }
+
+      function logout() {
+        fetch("/logout", { method: "POST" })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success) {
+              window.location.href = data.redirect; // ✅ ส่งไปหน้าแรก ("/")
+            } else {
+              alert("Logout failed.");
+            }
+          });
+      }
+  
+    </script>
+
+</body>
+</html>
