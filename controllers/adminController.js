@@ -37,6 +37,31 @@ const adminController = {
       }
       res.json({ success: true });
     });
+  },
+
+  
+
+  // ฟังก์ชันดึงข้อมูล admin-account
+  getAdminAccount: async (req, res) => {
+    if (!req.session.admin) {
+      console.log("No admin session found. Redirecting to login...");
+      return res.redirect("/login");
+    }
+
+    try {
+      const adminId = req.session.admin.admin_id; // ใช้ ID จาก session
+      const admin = await Admin.getAdminById(adminId); // ดึงข้อมูลจากฐานข้อมูล
+
+      if (!admin) {
+        console.log("Admin not found in database.");
+        return res.redirect("/login");
+      }
+
+      res.render("admin-account", { admin }); // ✅ ส่งข้อมูล admin ไปยังหน้า EJS
+    } catch (error) {
+      console.error("Error loading admin account:", error);
+      res.status(500).send("Internal Server Error");
+    }
   }
 };
 
