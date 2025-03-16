@@ -80,3 +80,71 @@
 .nav-right > div {
   margin-left: 20px;
 }
+
+/* Style สำหรับ user-account */
+.nav-right .user-account {
+  position: relative;
+}
+
+.nav-right .user-account .user-toggle {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.nav-right .user-account .user-icon {
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+}
+
+.nav-right .user-account .user-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background-color: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+  display: none;
+  min-width: 120px;
+  margin-top: 10px;
+  margin-right: -30px;
+}
+
+.nav-right .user-account .user-dropdown.active {
+  display: block;
+}
+
+.nav-right .user-account .user-dropdown a {
+  display: block;
+  padding: 10px 15px;
+  text-decoration: none;
+  color: #333;
+  font-size: 16px;
+}
+
+.nav-right .user-account .user-dropdown a:hover {
+  background-color: #f0f0f0;
+}
+
+.nav-right .user-account .user-dropdown a[href="/logout"] {
+  border-top: 1px solid #eee;
+}
+
+/* สามเหลี่ยม */
+.nav-right .user-account .user-dropdown::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  right: 45%;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-bottom: 8px solid #dfe4e8;
+  box-shadow: 2px rgba(31, 31, 31, 0.1);
+}
+
+.logout {
+  height: 16px;
+  margin-left: 5px;
+  margin-bottom: 3px;
+}
