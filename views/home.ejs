@@ -93,26 +93,28 @@
 
                   <div class="col-md-4">
                     <article class="product-card">
-                      <div class="product-card-inner">
-                        <img
-                          src="<%= product.product_images %>"
-                          class="product-image"
-                          alt="<%= product.product_name %>"
-                        />
-                        <h3 class="product-title">
-                          <%= product.product_name %>
-                        </h3>
-                        <div class="product-price">
-                          <% if (product.product_price_promotion) { %>
-                          <span>฿ <%= product.product_price_promotion %></span>
-                          <span class="strikethrough"
-                            >฿ <%= product.product_normal_price %></span
-                          >
-                          <% } else { %>
-                          <span>฿ <%= product.product_normal_price %></span>
-                          <% } %>
+                      <a href="/product_detail/<%= product.product_id %>" class="product-link">
+                        <div class="product-card-inner">
+                          <img
+                            src="<%= product.product_images %>"
+                            class="product-image"
+                            alt="<%= product.product_name %>"
+                          />
+                          <h3 class="product-title">
+                            <%= product.product_name %>
+                          </h3>
+                          <div class="product-price">
+                            <% if (product.product_price_promotion) { %>
+                            <span>฿ <%= product.product_price_promotion %></span>
+                            <span class="strikethrough"
+                              >฿ <%= product.product_normal_price %></span
+                            >
+                            <% } else { %>
+                            <span>฿ <%= product.product_normal_price %></span>
+                            <% } %>
+                          </div>
                         </div>
-                      </div>
+                      </a>
                     </article>
                   </div>
 
@@ -167,26 +169,28 @@
                   <% } %>
                   <div class="col-md-4">
                     <article class="product-card">
-                      <div class="product-card-inner">
-                        <img
-                          src="<%= product.product_images %>"
-                          class="product-image"
-                          alt="<%= product.product_name %>"
-                        />
-                        <h3 class="product-title">
-                          <%= product.product_name %>
-                        </h3>
-                        <div class="product-price">
-                          <% if (product.product_price_promotion) { %>
-                          <span>฿ <%= product.product_price_promotion %></span>
-                          <span class="strikethrough"
-                            >฿ <%= product.product_normal_price %></span
-                          >
-                          <% } else { %>
-                          <span>฿ <%= product.product_normal_price %></span>
-                          <% } %>
+                      <a href="/product_detail/<%= product.product_id %>" class="product-link">
+                        <div class="product-card-inner">
+                          <img
+                            src="<%= product.product_images %>"
+                            class="product-image"
+                            alt="<%= product.product_name %>"
+                          />
+                          <h3 class="product-title">
+                            <%= product.product_name %>
+                          </h3>
+                          <div class="product-price">
+                            <% if (product.product_price_promotion) { %>
+                            <span>฿ <%= product.product_price_promotion %></span>
+                            <span class="strikethrough"
+                              >฿ <%= product.product_normal_price %></span
+                            >
+                            <% } else { %>
+                            <span>฿ <%= product.product_normal_price %></span>
+                            <% } %>
+                          </div>
                         </div>
-                      </div>
+                      </a>
                     </article>
                   </div>
                   <% if ((index + 1) % 3 === 0 || index === priceDown.length -
@@ -248,26 +252,28 @@
                   <% } %>
                   <div class="col-md-4">
                     <article class="product-card">
-                      <div class="product-card-inner">
-                        <img
-                          src="<%= product.product_images %>"
-                          class="product-image"
-                          alt="<%= product.product_name %>"
-                        />
-                        <h3 class="product-title">
-                          <%= product.product_name %>
-                        </h3>
-                        <div class="product-price">
-                          <% if (product.product_price_promotion) { %>
-                          <span>฿ <%= product.product_price_promotion %></span>
-                          <span class="strikethrough"
-                            >฿ <%= product.product_normal_price %></span
-                          >
-                          <% } else { %>
-                          <span>฿ <%= product.product_normal_price %></span>
-                          <% } %>
+                      <a href="/product_detail/<%= product.product_id %>" class="product-link">
+                        <div class="product-card-inner">
+                          <img
+                            src="<%= product.product_images %>"
+                            class="product-image"
+                            alt="<%= product.product_name %>"
+                          />
+                          <h3 class="product-title">
+                            <%= product.product_name %>
+                          </h3>
+                          <div class="product-price">
+                            <% if (product.product_price_promotion) { %>
+                            <span>฿ <%= product.product_price_promotion %></span>
+                            <span class="strikethrough"
+                              >฿ <%= product.product_normal_price %></span
+                            >
+                            <% } else { %>
+                            <span>฿ <%= product.product_normal_price %></span>
+                            <% } %>
+                          </div>
                         </div>
-                      </div>
+                      </a>
                     </article>
                   </div>
                   <% if ((index + 1) % 3 === 0 || index ===

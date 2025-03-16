@@ -26,10 +26,12 @@ CREATE TABLE `product_variation` (
   `variation_id` int NOT NULL AUTO_INCREMENT,
   `product_id` int DEFAULT NULL,
   `variation_value` varchar(100) DEFAULT NULL,
-  `additional_price` decimal(10,2) DEFAULT '0.00',
+  `stock_quantity` int NOT NULL,
+  `price` decimal(10,2) DEFAULT NULL,
+  `discount_percentage` enum('0','5','10') NOT NULL,
+  `discount_price` decimal(10,2) DEFAULT NULL,
   PRIMARY KEY (`variation_id`),
-  KEY `product_variation_ibfk_1` (`product_id`),
-  CONSTRAINT `product_variation_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`) ON DELETE CASCADE
+  KEY `product_variation_ibfk_1` (`product_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -39,7 +41,7 @@ CREATE TABLE `product_variation` (
 
 LOCK TABLES `product_variation` WRITE;
 /*!40000 ALTER TABLE `product_variation` DISABLE KEYS */;
-INSERT INTO `product_variation` VALUES (1,3,'Single Box',500.00),(2,3,'Whole set 12PCs',5500.00);
+INSERT INTO `product_variation` VALUES (1,69,'Single Box 1Pc',0,4400.00,'10',3960.00),(2,69,'Whole set 9Pcs',9,500.00,'10',450.00);
 /*!40000 ALTER TABLE `product_variation` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -52,4 +54,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-03-15 13:34:20
+-- Dump completed on 2025-03-16 21:47:25

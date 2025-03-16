@@ -288,6 +288,30 @@ app.get('/product', async (req, res) => {
     }
 });
 
+app.get('/product_detail/:productId', async (req, res) => {
+    try {
+        const productId = req.params.productId;
+        const product = await Product.findById(productId);
+        const productVariations = await Product.findVariationByProductId(productId);
+        const categories = await Category.getAllCategories(); // เพิ่มการดึง categories
+
+        if (!product) {
+            return res.status(404).send('Product not found');
+        }
+
+        res.render('product_detail', { 
+            product, 
+            productVariations, 
+            categories, // เพิ่ม categories
+            user: req.session.user || null 
+        });
+    } catch (error) {
+        console.error('Error fetching product details:', error);
+        res.status(500).send('Internal Server Error: ' + error.message);
+    }
+});
+
+
 // Contact
 app.get('/contact', async (req, res) => {
     try {

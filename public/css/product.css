@@ -217,13 +217,6 @@
   width: 100%;
 }
 
-.product-title {
-  color: rgba(0, 0, 0, 1);
-  margin-top: 0px;
-  font-size: 16px;
-  font-weight: 500;
-}
-
 .product-price {
   color: rgba(73, 61, 158, 1);
   align-self: start;

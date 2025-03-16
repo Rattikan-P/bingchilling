@@ -412,3 +412,13 @@
 .carousel-inner .product-title {
   margin-top: 20px;
 }
+
+.product-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.product-link:hover {
+  text-decoration: none;
+}
