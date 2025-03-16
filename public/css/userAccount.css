@@ -1,0 +1,252 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Inter, -apple-system, Roboto, Helvetica, sans-serif;
+}
+
+body .main-content {
+  background-color: #fff;
+}
+
+.page-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.account-page {
+  display: flex;
+  gap: 50px;
+  padding: 40px 50px;
+}
+
+.profile-section {
+  display: flex;
+  flex-direction: column;
+  gap: 35px;
+  flex: 0.38;
+}
+
+.user-info-card {
+  background-color: #f1f1f1;
+  box-shadow: 0px 4px 35.6px 0px rgba(0, 0, 0, 0.05);
+  border-radius: 4px;
+  padding: 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  max-width: 600px;
+}
+
+.user-avatar {
+  width: 42px;
+  height: 42px;
+}
+
+.user-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  height: 110px;
+}
+
+.user-name {
+  color: #595959;
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 0;
+}
+
+.user-email {
+  color: #959595;
+  font-size: 20px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.user-id {
+  color: #b6b6b6;
+  font-size: 20px;
+  margin-top: 1px;
+}
+
+.address-card {
+  background-color: #fff;
+  border-radius: 4px;
+  padding: 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  box-shadow: 0px 4px 35.6px 0px rgba(0, 0, 0, 0.05);
+  max-width: 600px;
+}
+
+.address-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  height: 110px;
+}
+
+.address-title {
+  color: #000;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 0;
+}
+
+.address-contact {
+  color: #595959;
+  font-size: 18px;
+  margin-top: 16px;
+}
+
+.address-location {
+  color: #898989;
+  font-size: 16px;
+}
+
+.pin-img {
+  height: 50px;
+}
+
+.next-img {
+  height: 25px;
+  margin-top: auto;
+  margin-bottom: auto;
+  margin-right: 15px;
+}
+
+.orders-section {
+  flex: 0.62;
+  background-color: #fff;
+  border-radius: 4px;
+  padding: 32px;
+  box-shadow: 0px 4px 35.6px 0px rgba(0, 0, 0, 0.05);
+}
+
+.orders-title {
+  color: #000;
+  font-size: 32px;
+  font-weight: 700;
+  margin-bottom: 32px;
+}
+
+.orders-empty {
+  color: #595959;
+  font-size: 24px;
+  height: auto;
+  padding: 20px;
+  text-align: center;
+}
+
+.order-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+.order-details-table th,
+.order-details-table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: center;
+}
+
+.order-details-table th:first-child,
+.order-details-table td:first-child {
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* ellipsis (...) */
+  max-width: 550px;
+}
+
+.order-details-table th:nth-child(2),
+.order-details-table td:nth-child(2),
+.order-details-table th:nth-child(3),
+.order-details-table td:nth-child(3),
+.order-details-table th:nth-child(4),
+.order-details-table td:nth-child(4) {
+  text-align: center;
+}
+
+.order-table th {
+  background-color: #f2f2f2;
+}
+
+.order-details-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+.order-details-table th,
+.order-details-table td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: left;
+}
+
+.variation,
+.quantity,
+.price {
+  text-align: center;
+}
+.order-details-table th {
+  background-color: #f2f2f2;
+}
+.product-image-small {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+
+/* In your userAccount.css or <style> block */
+.order-item hr {
+    margin-top: 20px; /* Adjust top margin as needed */
+    margin-bottom: 20px; /* Adjust bottom margin as needed */
+    border: 1px solid #ddd; /* Keep the same border style */
+    width: 100%; /* Adjust the width as a percentage of the order-item */
+    margin-left: auto; /* Center the hr element */
+    margin-right: auto; /* Center the hr element */
+}
+
+@media (max-width: 991px) {
+  .main-navigation {
+    display: none;
+  }
+
+  .main-content {
+    flex-direction: column;
+  }
+
+  .account-page {
+    flex-direction: column;
+    gap: 30px;
+    padding: 20px;
+  }
+
+  .profile-section {
+    flex: 1;
+    gap: 20px;
+    max-width: none;
+  }
+
+  .user-info-card {
+    max-width: none;
+  }
+
+  .address-card {
+    max-width: none;
+  }
+
+  .orders-section {
+    flex: 1;
+    padding: 20px;
+  }
+}
