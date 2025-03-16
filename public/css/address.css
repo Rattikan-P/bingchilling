@@ -1,0 +1,90 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Inter, -apple-system, Roboto, Helvetica, sans-serif;
+    background-color: #fff;
+}
+
+.page-container {
+    width: 100%;
+    min-height: 100vh;
+    background-color: #fff;
+}
+
+.address-page {
+    display: flex;
+    justify-content: center;
+}
+
+.address-container {
+    width: 792px;
+    background-color: #fff;
+    box-shadow: 0px 4px 35.6px rgba(0, 0, 0, 0.05);
+    padding: 48px;
+    border-radius: 4px;
+    margin-top: 40px;
+}
+
+.address-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-bottom: 48px;
+}
+
+.pin-img {
+    height: 40px;
+    margin-left: 0;
+}
+
+.address-title {
+    color: #000;
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 32px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    margin-bottom: 8px;
+    color: #595959;
+    font-size: 16px;
+}
+
+.form-group input[type="text"] {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+.save-button {
+    background-color: #9f9f9f;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 18px;
+    margin-top: 24px;
+}
+
+.save-button:hover {
+    background-color: #c36f66;
+}

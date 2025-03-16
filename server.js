@@ -331,6 +331,69 @@ app.get('/contact', async (req, res) => {
     }
 });
 
+const Order = require('./models/order');
+
+// User Account
+app.get("/useraccount", async (req, res) => {
+    if (!req.session.user) {
+        return res.redirect("/login"); // Redirect if not logged in
+    }
+    try {
+        const categories = await Category.getAllCategories();
+        const userId = req.session.user.user_id; // Get the user ID from the session
+
+        // Fetch orders with details for the logged-in user using the Order model
+        const orders = await Order.findByUserIdWithDetails(userId);
+
+        res.render("useraccount", { user: req.session.user, categories: categories, orders: orders });
+    } catch (error) {
+        console.error("❌ Error fetching data for user account:", error);
+        res.status(500).send("Internal Server Error");
+    }
+});
+
+// Address
+app.get("/address", (req, res) => {
+    if (!req.session.user) {
+        return res.redirect("/login");
+    }
+    res.render("address", { user: req.session.user, categories: [] });
+});
+
+app.post("/address", async (req, res) => {
+    if (!req.session.user) {
+        return res.redirect("/login");
+    }
+
+    const { phone_number, address } = req.body;
+    const userId = req.session.user.user_id;
+
+    try {
+        // Update the user's phone number and address in the database
+        const [result] = await db.query(
+            "UPDATE users SET phone_number = ?, address = ? WHERE user_id = ?",
+            [phone_number, address, userId]
+        );
+
+        if (result.affectedRows > 0) {
+            // Update the session with the new user information
+            const [updatedUserResult] = await db.query(
+                "SELECT * FROM users WHERE user_id = ?",
+                [userId]
+            );
+            req.session.user = updatedUserResult[0];
+
+            // Redirect back to the user account page with a success message
+            return res.redirect("/useraccount?message=address_updated");
+        } else {
+            // Handle the case where the update failed
+            return res.status(500).send("Failed to update address.");
+        }
+    } catch (error) {
+        console.error("Error updating address:", error);
+        return res.status(500).send("Internal Server Error");
+    }
+});
 // เริ่มต้นเซิร์ฟเวอร์
 const PORT = 3000;
 app.listen(PORT, () => {
