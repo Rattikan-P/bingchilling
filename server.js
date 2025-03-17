@@ -3,7 +3,9 @@ const path = require("path");
 const session = require("express-session");
 const bcrypt = require("bcrypt"); // ใช้สำหรับเข้ารหัสรหัสผ่าน
 const db = require("./config/db"); // ดึงไฟล์เชื่อมต่อฐานข้อมูล
+const fs = require("fs");
 const app = express();
+
 
 // ตั้งค่า Middleware ป้องกันการแคช
 app.use((req, res, next) => {
@@ -13,11 +15,32 @@ app.use((req, res, next) => {
     next();
 });
 
+// สร้างโฟลเดอร์ uploads ถ้ายังไม่มี
+const publicDir = path.join(__dirname, 'public');
+if (!fs.existsSync(publicDir)) {
+    fs.mkdirSync(publicDir, { recursive: true });
+}
+
+// สร้างโฟลเดอร์สำหรับอัปโหลดรูปภาพ
+const uploadsDir = path.join(__dirname, 'public/uploads');
+if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
+// สร้างโฟลเดอร์สำหรับรูปภาพหมวดหมู่
+const categoriesUploadDir = path.join(__dirname, 'public/uploads/categories');
+if (!fs.existsSync(categoriesUploadDir)) {
+    fs.mkdirSync(categoriesUploadDir, { recursive: true });
+}
+
+
 // ตั้งค่า Middleware ทั้งหมดก่อน
 app.use(express.json()); // Middleware เพื่ออ่าน JSON จาก Request Body
 app.use(express.urlencoded({ extended: true })); // URL encoded
 app.use(express.static(path.join(__dirname, "public"))); // Static files
 app.use("/public", express.static(path.join(__dirname, "public"))); // Static files ด้วย prefix /public
+app.use('/public/uploads', express.static(path.join(__dirname, 'public/uploads'))); // เพิ่ม static path สำหรับ uploads
+app.use("/images", express.static(path.join(__dirname, "public/images"))); // เพิ่ม static path สำหรับรูปภาพ
 
 // ตั้งค่า Session (ควรตั้งค่าก่อนกำหนด Routes)
 app.use(
@@ -47,11 +70,13 @@ const contactController = require("./controllers/contactController");
 const productRoutes = require("./routes/productRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const dashboardRoute = require('./routes/dashboard');
+const categoryRoutes = require('./routes/categoryRoutes');
 
 // กำหนด Routes
 app.use("/products", productRoutes);
 app.use("/admin", adminRoutes);
 app.use('/dashboard', dashboardRoute);
+app.use('/category', categoryRoutes);
 
 
 // Route สำหรับการรับข้อมูล Contact Form
@@ -235,13 +260,87 @@ app.get("/admin-account", (req, res) => {
 });
 
 // category-backend
-app.get("/admin/category-backend", (req, res) => {
+app.get("/admin/category-backend", async (req, res) => {
     if (!req.session.admin) {
         return res.redirect("/login");
     }
-    res.render("category-backend", { admin: req.session.admin });
+
+    try {
+        // ดึงคำค้นหาจาก query parameter (ถ้ามี)
+        const search = req.query.search || '';
+
+        // ดึงข้อมูลหน้าที่ต้องการแสดงจาก query parameter
+        const page = parseInt(req.query.page) || 1;
+        const itemsPerPage = 6; // จำนวนรายการต่อหน้า
+        const offset = (page - 1) * itemsPerPage;
+
+        let categories, totalCategories;
+
+        // ถ้ามีการค้นหา
+        if (search) {
+            // ดึงข้อมูลหมวดหมู่ที่ตรงกับคำค้นหา
+            categories = await Category.searchCategories(search, itemsPerPage, offset);
+            totalCategories = await Category.countSearchCategories(search);
+        } else {
+            // ดึงข้อมูลหมวดหมู่ทั้งหมด
+            categories = await Category.getCategoriesWithPagination(itemsPerPage, offset);
+            totalCategories = await Category.countAllCategories();
+        }
+
+        const totalPages = Math.ceil(totalCategories / itemsPerPage);
+
+        // แสดงข้อมูล debug
+        console.log(`Retrieved ${categories.length} categories, page ${page}/${totalPages}`);
+
+        // ส่งข้อมูลไปยังเทมเพลต
+        res.render("category-backend", {
+            admin: req.session.admin,
+            categories: categories,
+            currentPage: page,
+            totalPages: totalPages,
+            search: search
+        });
+    } catch (error) {
+        console.error("Error fetching categories:", error);
+        res.status(500).send("Internal Server Error");
+    }
 });
 
+// เพิ่มเส้นทางรูปภาพทั้งหมดที่เป็นไปได้
+app.use("/images", express.static(path.join(__dirname, "images")));
+app.use("/public/images", express.static(path.join(__dirname, "public/images")));
+app.use("/categorypage/images", express.static(path.join(__dirname, "public/categorypage/images")));
+
+// API สำหรับลบหมวดหมู่
+app.delete("/api/categories/:id", async (req, res) => {
+    if (!req.session.admin) {
+        return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    try {
+        const categoryId = req.params.id;
+
+        // ตรวจสอบว่ามีสินค้าในหมวดหมู่นี้หรือไม่
+        const hasProducts = await Product.hasProductsInCategory(categoryId);
+
+        if (hasProducts) {
+            return res.status(400).json({
+                error: "Cannot delete category that has associated products"
+            });
+        }
+
+        const result = await Category.deleteCategory(categoryId);
+
+        if (result) {
+            res.json({ success: true });
+        } else {
+            res.status(404).json({ error: "Category not found" });
+        }
+    } catch (error) {
+        console.error("Error deleting category:", error);
+        res.status(500).json({ error: error.message || "Internal Server Error" });
+    }
+});
 
 // product-backend
 app.get("/admin/product-backend", (req, res) => {
@@ -281,17 +380,27 @@ app.get('/category/:categoryId', async (req, res) => {
 });
 
 app.get('/category', async (req, res) => {
-    // Fetch category and product data based on the request
-    // Render the product page using your templating engine
-    // Example:
-    const products = await fetchProductsFromDatabase(); // your function to get products
-    const category = await fetchCategoryFromDatabase(); // your function to get category
-    const currentPage = parseInt(req.query.page) || 1; // get the current page from the query string
-    const totalProducts = await getTotalProductsFromDatabase(); //get the total number of products
-    const productsPerPage = 12; // example number of products per page
-    const totalPages = Math.ceil(totalProducts / productsPerPage);
+    try {
+        const categories = await Category.getAllCategories();
+        const page = parseInt(req.query.page) || 1;
+        const limit = 12; // จำนวนสินค้าต่อหน้า
+        const offset = (page - 1) * limit;
 
-    res.render('your-product-page', { products, category, currentPage, totalPages, user: req.session.user || null }); //render the page
+        const products = await Product.findWithPagination(limit, offset);
+        const totalProducts = await Product.countAll();
+        const totalPages = Math.ceil(totalProducts / limit);
+
+        res.render('category', {
+            products: products,
+            categories: categories,
+            currentPage: page,
+            totalPages: totalPages,
+            user: req.session.user || null
+        });
+    } catch (error) {
+        console.error('Error fetching categories:', error);
+        res.status(500).send('Internal Server Error: ' + error.message);
+    }
 });
 
 app.get('/product', async (req, res) => {
@@ -432,6 +541,51 @@ app.post("/address", async (req, res) => {
         return res.status(500).send("Internal Server Error");
     }
 });
+
+// เส้นทางสำหรับเพิ่มหมวดหมู่ใหม่
+app.get('/category/add', (req, res) => {
+    if (!req.session.admin) {
+        return res.redirect('/login');
+    }
+    res.render('add-category', { admin: req.session.admin });
+});
+
+// เส้นทางสำหรับแก้ไขหมวดหมู่
+app.get('/category/edit/:id', async (req, res) => {
+    if (!req.session.admin) {
+        console.log('Debug: No admin session, redirecting to login');
+        return res.redirect('/login');
+    }
+
+    try {
+        const categoryId = req.params.id;
+        console.log(`Debug: Attempting to edit category with ID: ${categoryId}`);
+
+        // ตรวจสอบความถูกต้องของ categoryId
+        if (!categoryId || categoryId === 'undefined') {
+            console.error('Debug: Invalid category ID');
+            return res.status(400).send('Invalid Category ID');
+        }
+
+        const category = await Category.getCategoryById(categoryId);
+
+        if (!category) {
+            console.log(`Debug: Category with ID ${categoryId} not found`);
+            return res.status(404).send('Category not found');
+        }
+
+        console.log('Debug: Category found, rendering edit page');
+        res.render('edit-category', {
+            admin: req.session.admin,
+            category: category,
+            error: null
+        });
+    } catch (error) {
+        console.error('Error fetching category for edit:', error);
+        res.status(500).send('Internal Server Error: ' + error.message);
+    }
+});
+
 // เริ่มต้นเซิร์ฟเวอร์
 const PORT = 3000;
 app.listen(PORT, () => {

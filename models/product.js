@@ -164,6 +164,22 @@ class Product {
             throw error;
         }
     }
+
+    // Add this new method to check if a category has any products
+    static async hasProductsInCategory(categoryId) {
+        try {
+            const [rows] = await db.query(
+                'SELECT COUNT(*) AS product_count FROM products WHERE category_id = ?', 
+                [categoryId]
+            );
+            
+            // Return true if there are any products in the category, false otherwise
+            return rows[0].product_count > 0;
+        } catch (error) {
+            console.error('Error checking products in category:', error);
+            throw error;
+        }
+    }
 }
 
 module.exports = Product;
