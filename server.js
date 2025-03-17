@@ -5,6 +5,14 @@ const bcrypt = require("bcrypt"); // ใช้สำหรับเข้าร�
 const db = require("./config/db"); // ดึงไฟล์เชื่อมต่อฐานข้อมูล
 const app = express();
 
+// ตั้งค่า Middleware ป้องกันการแคช
+app.use((req, res, next) => {
+    res.header('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+    res.header('Expires', '-1');
+    res.header('Pragma', 'no-cache');
+    next();
+});
+
 // ตั้งค่า Middleware ทั้งหมดก่อน
 app.use(express.json()); // Middleware เพื่ออ่าน JSON จาก Request Body
 app.use(express.urlencoded({ extended: true })); // URL encoded
@@ -33,6 +41,7 @@ const Admin = require("./models/admin");
 // นำเข้า Controllers
 const userController = require("./controllers/userController");
 const adminController = require("./controllers/adminController");
+const contactController = require("./controllers/contactController");
 
 // นำเข้า Routes
 const productRoutes = require("./routes/productRoutes");
@@ -44,6 +53,9 @@ app.use("/products", productRoutes);
 app.use("/admin", adminRoutes);
 app.use('/dashboard', dashboardRoute);
 
+
+// Route สำหรับการรับข้อมูล Contact Form
+app.post('/submit-contact', contactController.submitContact);
 
 // หน้าแรก
 app.get("/", async (req, res) => {

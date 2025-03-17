@@ -24,40 +24,43 @@
     <main class="contact-page">
       <section class="contact-form-container">
         <div class="contact-form-wrapper">
-          <form class="contact-form">
+          <form class="contact-form" method="POST" action="/submit-contact">
             <h1 class="form-title">Contact Us</h1>
-
+        
             <div class="form-group">
-              <label for="name" class="form-label">Name</label>
-              <input
-                type="text"
-                id="name"
-                placeholder="enter your name"
-                class="form-input"
-              />
+                <label for="name" class="form-label">Name</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="enter your name"
+                    class="form-input"
+                />
             </div>
-
+        
             <div class="form-group">
-              <label for="email" class="form-label">Email</label>
-              <input
-                type="email"
-                id="email"
-                placeholder="example@gmail.com"
-                class="form-input"
-              />
+                <label for="email" class="form-label">Email</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="example@gmail.com"
+                    class="form-input"
+                />
             </div>
-
+        
             <div class="form-group">
-              <label for="message" class="form-label">How we can help?</label>
-              <textarea
-                id="message"
-                placeholder="message"
-                class="form-textarea"
-              ></textarea>
+                <label for="message" class="form-label">How we can help?</label>
+                <textarea
+                    id="message"
+                    name="message"
+                    placeholder="message"
+                    class="form-textarea"
+                ></textarea>
             </div>
-
+        
             <button type="submit" class="submit-button">Submit</button>
-          </form>
+        </form>
         </div>
       </section>
 
@@ -105,5 +108,46 @@
         });
       }
     </script>
+    <script>
+      document.querySelector('.contact-form').addEventListener('submit', async (event) => {
+          const nameInput = document.getElementById('name');
+          const emailInput = document.getElementById('email');
+          const messageInput = document.getElementById('message');
+
+          if (!nameInput.value || !emailInput.value || !messageInput.value) {
+              event.preventDefault(); // Prevent form submission
+              alert('Please fill in all the fields.');
+              return;
+          }
+
+          event.preventDefault(); // Prevent the default form submission
+
+          const name = nameInput.value;
+          const email = emailInput.value;
+          const message = messageInput.value;
+
+          try {
+              const response = await fetch('/submit-contact', {
+                  method: 'POST',
+                  headers: {
+                      'Content-Type': 'application/json'
+                  },
+                  body: JSON.stringify({ name, email, message })
+              });
+
+              if (response.ok) {
+                  const data = await response.text(); // Or response.json() if your server sends JSON
+                  alert(data); // Show a success message
+                  document.querySelector('.contact-form').reset(); // Clear the form
+              } else {
+                  const errorData = await response.text(); // Or response.json()
+                  alert('Error submitting form: ' + errorData);
+              }
+          } catch (error) {
+              console.error('Fetch error:', error);
+              alert('An unexpected error occurred.');
+          }
+      });
+  </script>
   </body>
 </html>

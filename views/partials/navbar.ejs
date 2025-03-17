@@ -99,91 +99,95 @@
 </header>
 
 <script>
-      document.addEventListener("DOMContentLoaded", function () {
-    const user = <%- JSON.stringify(user) %>;
-    console.log('User object from template:', user);
+        document.addEventListener("DOMContentLoaded", function () {
+      const user = <%- JSON.stringify(user) %>;
+      console.log('User object from template:', user);
 
-    // Category Dropdown
-    const categoryToggle = document.getElementById("category-toggle");
-    const categoryDropdown = document.getElementById("categoryDropdown");
+      // Category Dropdown
+      const categoryToggle = document.getElementById("category-toggle");
+      const categoryDropdown = document.getElementById("categoryDropdown");
 
-    categoryToggle.addEventListener("click", function (e) {
-      e.preventDefault();
-      categoryDropdown.classList.toggle("active");
-    });
-
-    categoryDropdown.addEventListener("wheel", function () {
-        categoryDropdown.classList.remove("active");
-      });
-
-    categoryDropdown.addEventListener("mouseleave", function () {
-      categoryDropdown.classList.remove("active");
-    });
-
-    // User Dropdown
-    const userToggle = document.querySelector(".nav-right .user-account .user-toggle");
-    const userDropdownElement = document.getElementById("userDropdown");
-
-    userToggle.addEventListener("click", function (e) {
-      e.preventDefault();
-      console.log('User toggle clicked!');
-      console.log('User object in click:', user);
-      if (user && Object.keys(user).length > 0) {
-        console.log('User is logged in, toggling dropdown');
-        userDropdownElement.classList.toggle("active");
-      } else {
-        console.log('User is NOT logged in');
-        window.location.href = "/login";
-      }
-    });
-
-    userDropdownElement.addEventListener("mouseleave", function () {
-      userDropdownElement.classList.remove("active");
-    });
-
-    // Close dropdown when clicking outside (fallback for usability)
-    document.addEventListener("click", function (event) {
-      if (
-        categoryDropdown.classList.contains("active") &&
-        !categoryToggle.contains(event.target) &&
-        !categoryDropdown.contains(event.target)
-      ) {
-        categoryDropdown.classList.remove("active");
-      }
-
-      if (
-        userDropdownElement.classList.contains("active") &&
-        !userToggle.contains(event.target) &&
-        !userDropdownElement.contains(event.target)
-      ) {
-        userDropdownElement.classList.remove("active");
-      }
-    });
-
-    // Logout functionality
-    const logoutLink = document.querySelector("#userDropdown a[href='/logout']");
-    if (logoutLink) {
-      logoutLink.addEventListener("click", function (e) {
+      categoryToggle.addEventListener("click", function (e) {
         e.preventDefault();
-
-        fetch("/logout", {
-          method: "POST",
-        })
-          .then((response) => response.json())
-          .then((data) => {
-            if (data.success && data.redirect) {
-              window.location.href = data.redirect;
-              alert("Logged out successfully!");
-            } else {
-              console.error("Logout failed:", data.message);
-              alert("Logout failed.");
-            }
-          })
-          .catch((error) => {
-            console.error("Error during logout:", error);
-            alert("Logout failed due to an error.");
-          });
+        categoryDropdown.classList.toggle("active");
       });
-    }
-  });
+
+      categoryDropdown.addEventListener("wheel", function () {
+          categoryDropdown.classList.remove("active");
+        });
+
+      categoryDropdown.addEventListener("mouseleave", function () {
+        categoryDropdown.classList.remove("active");
+      });
+
+      // User Dropdown
+      const userToggle = document.querySelector(".nav-right .user-account .user-toggle");
+      const userDropdownElement = document.getElementById("userDropdown");
+
+      userToggle.addEventListener("click", function (e) {
+        e.preventDefault();
+        console.log('User toggle clicked!');
+        console.log('User object in click:', user);
+        if (user && Object.keys(user).length > 0) {
+          console.log('User is logged in, toggling dropdown');
+          userDropdownElement.classList.toggle("active");
+        } else {
+          console.log('User is NOT logged in');
+          window.location.href = "/login";
+        }
+      });
+
+      userDropdownElement.addEventListener("mouseleave", function () {
+        userDropdownElement.classList.remove("active");
+      });
+
+      // Close dropdown when clicking outside (fallback for usability)
+      document.addEventListener("click", function (event) {
+        if (
+          categoryDropdown.classList.contains("active") &&
+          !categoryToggle.contains(event.target) &&
+          !categoryDropdown.contains(event.target)
+        ) {
+          categoryDropdown.classList.remove("active");
+        }
+
+        if (
+          userDropdownElement.classList.contains("active") &&
+          !userToggle.contains(event.target) &&
+          !userDropdownElement.contains(event.target)
+        ) {
+          userDropdownElement.classList.remove("active");
+        }
+      });
+
+      // Logout functionality
+      const logoutLink = document.querySelector("#userDropdown a[href='/logout']");
+      if (logoutLink) {
+        logoutLink.addEventListener("click", function (e) {
+          e.preventDefault();
+
+          fetch("/logout", {
+            method: "POST",
+          })
+            .then((response) => response.json())
+            .then((data) => {
+      if (data.success && data.redirect) {
+          window.location.href = data.redirect;
+          alert("Logged out successfully!");
+          // เพิ่มโค้ดนี้เพื่อบังคับให้โหลดหน้าใหม่
+          setTimeout(() => {
+              window.location.reload(true);
+          }, 100);
+      } else {
+          console.error("Logout failed:", data.message);
+          alert("Logout failed.");
+      }
+  })
+            .catch((error) => {
+              console.error("Error during logout:", error);
+              alert("Logout failed due to an error.");
+            });
+        });
+      }
+    });
 </script>
