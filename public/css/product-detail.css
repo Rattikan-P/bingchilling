@@ -180,6 +180,12 @@
     cursor: default;
 }
 
+.variation-btn:hover,
+.variation-btn.selected {
+    border-color: #800080;
+    background-color: #f9f0ff;
+}
+
 
 /* Updated Quantity Selector */
 .quantity-selector {
@@ -331,8 +337,6 @@
 .quantity-btn.increase {
     border-radius: 0 4px 4px 0;
 }
-
-
 
 .quantity-label {
     margin-right: 10px;

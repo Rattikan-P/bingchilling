@@ -159,21 +159,24 @@
     }
 
     // ถ้ามี Variations
-    // ถ้าไม่มี Variations
-if (variationButtons.length === 0) {
-    // ปิดการใช้งานทุกอย่าง
-    quantityInput.disabled = true;
-    increaseBtn.disabled = true;
-    decreaseBtn.disabled = true;
-    addToCartBtn.disabled = true;
-    addToCartBtn.classList.add('disabled');
-    
-} else {
-    // ถ้ามี Variations ทำการเปิดใช้งานตามปกติ
-    addToCartBtn.disabled = false;
-    addToCartBtn.classList.remove('disabled');
-}
-
+    if (variationButtons.length > 0) {
+        // เปิดใช้งานปุ่ม Add to Cart เมื่อเลือก Variation
+        variationButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                variationButtons.forEach(btn => btn.classList.remove('selected'));
+                this.classList.add('selected');
+                const stock = parseInt(this.dataset.stock);
+                updateStockDisplay(stock);
+                quantityInput.value = 1;
+                updateQuantityControls();
+            });
+        });
+        variationButtons[0].click();
+    } else {
+        // ถ้าไม่มี Variations ให้ปิดใช้งานปุ่ม Add to Cart
+        addToCartBtn.disabled = true;
+        addToCartBtn.classList.add('disabled');
+    }
 
     increaseBtn.addEventListener('click', function () {
         if (this.disabled) return;
@@ -281,7 +284,6 @@ if (variationButtons.length === 0) {
             });
     });
 });
-
                 </script>
 </body>
 
