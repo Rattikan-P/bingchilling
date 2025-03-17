@@ -46,7 +46,7 @@ const registerUser = async (req, res) => {
     req.session.user = result;
     console.log("🛠 Session Set:", req.session.user);
 
-    // ส่ง response กลับไปให้ client เพื่อให้ redirect ไปหน้า home
+    // ส่ง response กลับไปให้ client เพื่อให้ redirect ไปหน้า login
     return res
       .status(200)
       .json({ message: "Registration successful", redirect: "/login" });

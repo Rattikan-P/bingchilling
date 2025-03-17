@@ -13,8 +13,8 @@
 
     <!-- Import Iconify -->
     <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
-
   </head>
+
   <body>
     <header class="navbar">
       <div class="navbar-logo">
@@ -23,28 +23,34 @@
       </div>
 
       <nav class="navbar-menu">
-        <a href="/dashboard" ">HOME</a>
+        <a href="/dashboard">HOME</a>
         <a href="/admin/category-backend" class="active">CATEGORY</a>
         <a href="/admin/product-backend">PRODUCT</a>
-    </nav>
+      </nav>
 
       <div class="navbar-profile">
         <% if (admin) { %>
-          <a href="/admin/admin-account">
-            <span
+        <a href="/admin/admin-account">
+          <span
             class="iconify"
             data-icon="mdi:account-outline"
             data-width="22"
             data-height="22"
-            style="cursor: pointer "
-        ></span>
-          </a>
-          <span>Hi! <%= admin.first_name %> <%= admin.last_name %></span>
-      <% } else { %>
-          <a href="/login">
-              <span class="iconify" data-icon="mdi:login" data-width="22" data-height="22" style="cursor: pointer;"></span>
-          </a>
-      <% } %>
+            style="cursor: pointer"
+          ></span>
+        </a>
+        <span>Hi! <%= admin.first_name %> <%= admin.last_name %></span>
+        <% } else { %>
+        <a href="/login">
+          <span
+            class="iconify"
+            data-icon="mdi:login"
+            data-width="22"
+            data-height="22"
+            style="cursor: pointer"
+          ></span>
+        </a>
+        <% } %>
         <span
           class="iconify"
           data-icon="mdi:power"
@@ -86,14 +92,117 @@
       <div class="menu-divider"></div>
       <h2>Menu</h2>
       <ul>
-        <li><a href="/dashboard" >DASHBOARD</a></li>
-        <li><a href="/admin/category-backend" class="active">CATEGORY MANAGEMENT</a></li>
+        <li><a href="/dashboard">DASHBOARD</a></li>
+        <li>
+          <a href="/admin/category-backend" class="active"
+            >CATEGORY MANAGEMENT</a
+          >
+        </li>
         <li><a href="/admin/product-backend">PRODUCT</a></li>
       </ul>
     </div>
 
-  <script>
+    <!-- Category Management Section -->
+    <main class="category-container">
+      <h1>Category Management</h1>
+      <p>Home > Category Management</p>
 
+      <!-- Search & Add Category -->
+      <div class="category-controls">
+        <div class="search-wrapper">
+          <input
+            type="text"
+            placeholder="Search Category"
+            class="search-bar"
+            id="search-bar"
+          />
+          <span class="iconify search-icon" data-icon="mdi:magnify"></span>
+        </div>
+        <button
+          class="add-category-btn"
+          onclick="window.location.href='/category/add'"
+        >
+          <span class="iconify" data-icon="mdi:plus-circle-outline"></span> ADD
+          NEW CATEGORY
+        </button>
+      </div>
+
+      <!-- Category Sorting -->
+      <div class="category-sorting">
+        <div class="sorting-left">
+          <span class="iconify" data-icon="mdi:view-list"></span>
+          <span id="sort-toggle">Category name sorting ▼</span>
+        </div>
+        <div class="sorting-right">
+          <span>Showing name A-Z</span>
+        </div>
+      </div>
+
+      <!-- Category Table -->
+      <table class="category-table" id="category-table">
+        <thead>
+          <tr>
+            <th>Category Logo</th>
+            <th>Category Name</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="category-tbody">
+          <% categories.forEach(category=> { %>
+          <tr>
+            <td>
+              <% if (category.category_images) { %>
+                <% if (category.category_images.startsWith('/')) { %>
+                  <!-- ถ้าเส้นทางขึ้นต้นด้วย / ให้ใช้เส้นทางนั้นเลย -->
+                  <img src="<%= category.category_images %>" alt="<%= category.category_name %>" 
+                       onerror="this.onerror=null; this.src='/public/images/default-category.png';" />
+                <% } else if (category.category_images.includes('/')) { %>
+                  <!-- ถ้ามี / แสดงว่าอาจเป็นเส้นทางเต็ม -->
+                  <img src="<%= category.category_images %>" alt="<%= category.category_name %>" 
+                       onerror="this.onerror=null; this.src='/public/images/default-category.png';" />
+                <% } else { %>
+                  <!-- ลองหาในหลายโฟลเดอร์ (ใช้ onError เพื่อลองเส้นทางอื่นหากไม่พบ) -->
+                  <img src="/images/<%= category.category_images %>" alt="<%= category.category_name %>" 
+                       onerror="this.onerror=null; this.src='/public/images/<%= category.category_images %>'; this.onerror=null;" />
+                <% } %>
+              <% } else { %>
+                <img src="/public/images/default-category.png" alt="<%= category.category_name %>" />
+              <% } %>
+            </td>
+            <td><%= category.category_name %></td>
+            <td>
+              <button
+                class="icon-button edit-button"
+                data-id="<%= category.category_id %>"
+              >
+                <span class="iconify" data-icon="mdi:pencil"></span>
+              </button>
+              <button
+                class="icon-button delete-button"
+                data-id="<%= category.category_id %>"
+              >
+                <span class="iconify" data-icon="mdi:delete"></span>
+              </button>
+            </td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div class="pagination" id="pagination">
+        <% for(let i=1; i <=totalPages; i++) { %>
+        <span
+          class="page-number <%= currentPage == i ? 'active' : '' %>"
+          data-page="<%= i %>"
+        >
+          <%= i %>
+        </span>
+        <% } %>
+      </div>
+    </main>
+
+    <script>
       function toggleMenu() {
         const menu = document.getElementById("mobileMenu");
         menu.classList.toggle("active");
@@ -103,6 +212,77 @@
           ? "hidden"
           : "auto";
       }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        // Attach event listeners to edit buttons
+        document.querySelectorAll(".edit-button").forEach((button) => {
+          button.addEventListener("click", function () {
+            const categoryId = this.getAttribute("data-id");
+            window.location.href = `/category/edit/${categoryId}`;
+          });
+        });
+
+        // Attach event listeners to delete buttons
+        document.querySelectorAll(".delete-button").forEach((button) => {
+          button.addEventListener("click", function () {
+            const categoryId = this.getAttribute("data-id");
+            if (confirm("คุณแน่ใจหรือไม่ที่จะลบหมวดหมู่นี้?")) {
+              // Send DELETE request to server
+              fetch(`/api/categories/${categoryId}`, {
+                method: "DELETE",
+              })
+                .then((response) => {
+                  if (response.ok) {
+                    // Reload the page to reflect changes
+                    window.location.reload();
+                  } else {
+                    return response.json().then(data => {
+                      throw new Error(data.error || "Failed to delete category");
+                    });
+                  }
+                })
+                .then(() => {
+                  alert("Category deleted successfully");
+                })
+                .catch((error) => {
+                  console.error("Error:", error);
+                  alert(error.message || "An error occurred while deleting the category");
+                });
+            }
+          });
+        });
+
+        // Search functionality
+        document
+          .getElementById("search-bar")
+          .addEventListener("input", function () {
+            const searchQuery = this.value.trim();
+            if (searchQuery.length > 0) {
+              window.location.href = `/admin/category-backend?search=${encodeURIComponent(
+                searchQuery
+              )}`;
+            } else {
+              window.location.href = "/admin/category-backend";
+            }
+          });
+
+        // Page number click handlers
+        document.querySelectorAll(".page-number").forEach((pageBtn) => {
+          pageBtn.addEventListener("click", function () {
+            const page = this.getAttribute("data-page");
+            // Preserve search if exists
+            const urlParams = new URLSearchParams(window.location.search);
+            const search = urlParams.get("search");
+
+            let url = `/admin/category-backend?page=${page}`;
+            if (search) {
+              url += `&search=${encodeURIComponent(search)}`;
+            }
+
+            window.location.href = url;
+          });
+        });
+      });
 
       function logout() {
         fetch("/logout", { method: "POST" })
@@ -115,8 +295,6 @@
             }
           });
       }
-  
     </script>
-
-</body>
+  </body>
 </html>
