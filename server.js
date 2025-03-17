@@ -61,6 +61,7 @@ const Category = require("./models/category");
 const User = require("./models/user");
 const Admin = require("./models/admin");
 
+
 // นำเข้า Controllers
 const userController = require("./controllers/userController");
 const adminController = require("./controllers/adminController");
@@ -71,6 +72,7 @@ const productRoutes = require("./routes/productRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const dashboardRoute = require('./routes/dashboard');
 const categoryRoutes = require('./routes/categoryRoutes');
+const cartRoutes = require('./routes/cartRoutes');
 
 // กำหนด Routes
 app.use("/products", productRoutes);
@@ -304,6 +306,7 @@ app.get("/admin/category-backend", async (req, res) => {
         console.error("Error fetching categories:", error);
         res.status(500).send("Internal Server Error");
     }
+  
 });
 
 // เพิ่มเส้นทางรูปภาพทั้งหมดที่เป็นไปได้
@@ -585,6 +588,416 @@ app.get('/category/edit/:id', async (req, res) => {
         res.status(500).send('Internal Server Error: ' + error.message);
     }
 });
+
+// API endpoint สำหรับการอัปเดตจำนวนสินค้าในตะกร้า
+app.get('/cart', async (req, res) => {
+    try {
+        if (!req.session.user) {
+            return res.redirect('/login');
+        }
+
+        const userId = req.session.user.user_id;
+
+        // ดึงข้อมูลตะกร้าพร้อมรายละเอียดสินค้าและ variations
+        const [cartItems] = await db.query(`
+            SELECT 
+                sc.cart_id,
+                sc.user_id,
+                sc.product_id,
+                sc.quantity,
+                sc.variation_id,
+                sc.added_at,
+                p.category_id,
+                p.product_name,
+                p.product_normal_price,
+                p.product_price_promotion,
+                p.product_images,
+                p.product_description,
+                pv.variation_id AS pv_variation_id,
+                pv.variation_value,
+                pv.stock_quantity,
+                pv.price,
+                pv.discount_percentage,
+                pv.discount_price
+            FROM 
+                shopping_cart sc
+            JOIN 
+                products p ON sc.product_id = p.product_id
+            LEFT JOIN 
+                product_variation pv ON sc.product_id = pv.product_id 
+                         AND sc.variation_id = pv.variation_id
+            WHERE 
+                sc.user_id = ?
+            `, [userId]);
+
+        // กรณีไม่มีสินค้าในตะกร้า
+        if (!cartItems || cartItems.length === 0) {
+            const categories = await getAllCategories();
+            return res.render('shopping-cart', {
+                cart: { items: [], subtotal: 0, discount: 0, total: 0, totalItems: 0 },
+                config: { /* ... */ },
+                user: req.session.user,
+                navigation: { /* ... */ },
+                searchPlaceholder: 'Search...',
+                categories: categories,
+            });
+        }
+
+        // ประมวลผลผลลัพธ์
+        const processedItems = cartItems.map(item => ({
+            cart_id: item.cart_id,
+            user_id: item.user_id,
+            product_id: item.product_id,
+            quantity: item.quantity,
+            variation_id: item.variation_id,
+            variation_value: item.variation_value,
+            stock_quantity: item.stock_quantity || 0,
+            added_at: item.added_at,
+            product: {
+                product_id: item.product_id,
+                product_name: item.product_name,
+                product_normal_price: item.product_normal_price,
+                product_price_promotion: item.product_price_promotion,
+                product_images: item.product_images,
+                product_description: item.product_description,
+            },
+            price: item.variation_id ? item.price : (item.product_price_promotion || item.product_normal_price),
+            discountPrice: item.variation_id ? item.discount_price : null,
+            variations: [] // เก็บ variations ของสินค้านี้
+        }));
+
+        // ดึงข้อมูล variations ของสินค้าแต่ละรายการ
+        for (let item of processedItems) {
+            const [variations] = await db.query(`
+                SELECT 
+                    variation_id, 
+                    variation_value, 
+                    price, 
+                    discount_price, 
+                    stock_quantity
+                FROM 
+                    product_variation
+                WHERE 
+                    product_id = ?
+            `, [item.product_id]);
+
+            item.variations = variations;
+        }
+
+        // คำนวณยอดรวม
+        let subtotal = processedItems.reduce((sum, item) => {
+            let itemPrice = item.variation_id && item.discountPrice ? item.discountPrice :
+                item.variation_id ? item.price :
+                    item.product.product_price_promotion || item.product.product_normal_price;
+            return sum + (itemPrice * item.quantity);
+        }, 0);
+
+        const discount = 0; // เพิ่ม logic ส่วนลดหากต้องการ
+        const total = subtotal - discount;
+
+        // ดึงข้อมูลหมวดหมู่
+        const categories = await getAllCategories();
+
+        res.render('shopping-cart', {
+            cart: {
+                items: processedItems,
+                subtotal: subtotal,
+                discount: discount,
+                total: total,
+                totalItems: processedItems.length,
+            },
+            config: { /* ... */ },
+            user: req.session.user,
+            navigation: { /* ... */ },
+            searchPlaceholder: 'Search...',
+            categories: categories,
+        });
+    } catch (error) {
+        console.error("Error in /cart route:", error);
+        res.status(500).render('error', {
+            message: 'Could not load shopping cart',
+            error: process.env.NODE_ENV === 'development' ? error : {}
+        });
+    }
+});
+
+app.post('/cart/add-to-cart', async (req, res) => {
+    try {
+        const { user_id, product_id, quantity, variation_id } = req.body;
+
+        // เพิ่มข้อมูลลงในฐานข้อมูล
+        const result = await db.query(
+            'INSERT INTO shopping_cart (user_id, product_id, quantity, variation_id, added_at) VALUES (?, ?, ?, ?, NOW())',
+            [user_id, product_id, quantity, variation_id]
+        );
+
+        res.json({ message: 'เพิ่มสินค้าลงตะกร้าสำเร็จ!' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'เกิดข้อผิดพลาดในการเพิ่มสินค้า' });
+    }
+});
+
+// API endpoint สำหรับการอัปเดตจำนวนสินค้าในตะกร้า
+app.post('/api/cart/update', async (req, res) => {
+    try {
+        // ตรวจสอบว่าผู้ใช้เข้าสู่ระบบหรือไม่
+        if (!req.session.user) {
+            return res.status(401).json({ success: false, message: 'Please login to update cart' });
+        }
+
+        const userId = req.session.user.user_id;
+        const { cart_id, action } = req.body;
+
+        // ตรวจสอบว่ามี cart_id และ action หรือไม่
+        if (!cart_id || !action) {
+            return res.status(400).json({ success: false, message: 'Missing required parameters' });
+        }
+
+        // ดึงข้อมูลตะกร้าพร้อมกับข้อมูลสต็อกของสินค้า
+        const [cartItemWithStock] = await db.query(`
+            SELECT 
+                sc.*,
+                COALESCE(pv.stock_quantity, 999999) as stock_quantity
+            FROM 
+                shopping_cart sc
+            LEFT JOIN 
+                product_variation pv ON sc.product_id = pv.product_id AND sc.variation_id = pv.variation_id
+            WHERE 
+                sc.cart_id = ? AND sc.user_id = ?
+        `, [cart_id, userId]);
+
+        if (!cartItemWithStock || cartItemWithStock.length === 0) {
+            return res.status(404).json({ success: false, message: 'Cart item not found' });
+        }
+
+        const cartItem = cartItemWithStock[0];
+        let newQuantity = cartItem.quantity;
+        const stockQuantity = cartItem.stock_quantity;
+
+        if (action === 'increase') {
+            // ตรวจสอบสต็อกก่อนเพิ่มจำนวน
+            if (newQuantity < stockQuantity) {
+                newQuantity += 1;
+            } else {
+            }
+        } else if (action === 'decrease' && newQuantity > 1) {
+            newQuantity -= 1;
+        }
+
+        // อัพเดทจำนวนสินค้าในตะกร้า
+        await db.query('UPDATE shopping_cart SET quantity = ? WHERE cart_id = ?', [newQuantity, cart_id]);
+
+        // ดึงข้อมูลตะกร้าทั้งหมดหลังจากอัพเดท
+        const [updatedCartItems] = await db.query(`
+            SELECT 
+                sc.cart_id,
+                sc.product_id,
+                sc.quantity,
+                sc.variation_id,
+                p.product_name,
+                p.product_normal_price,
+                p.product_price_promotion,
+                pv.price,
+                pv.discount_price
+            FROM 
+                shopping_cart sc
+            JOIN 
+                products p ON sc.product_id = p.product_id
+            LEFT JOIN 
+                product_variation pv ON sc.variation_id = pv.variation_id AND sc.product_id = pv.product_id
+            WHERE 
+                sc.user_id = ?
+        `, [userId]);
+
+        // คำนวณยอดรวมใหม่
+        let subtotal = updatedCartItems.reduce((sum, item) => {
+            let itemPrice = 0;
+            if (item.variation_id && item.discount_price) {
+                itemPrice = item.discount_price;
+            } else if (item.variation_id && item.price) {
+                itemPrice = item.price;
+            } else if (item.product_price_promotion) {
+                itemPrice = item.product_price_promotion;
+            } else {
+                itemPrice = item.product_normal_price;
+            }
+            return sum + (itemPrice * item.quantity);
+        }, 0);
+
+        const discount = 0; // เพิ่ม logic ส่วนลดหากต้องการ
+        const total = subtotal - discount;
+
+        // ส่งข้อมูลกลับไปยังไคลเอนต์
+        res.json({
+            success: true,
+            cartItem: {
+                cart_id,
+                quantity: newQuantity,
+                stock_quantity: stockQuantity, // เพิ่ม stock_quantity
+                product_name: cartItem.product_name,
+            },
+            cart: {
+                subtotal,
+                discount,
+                total,
+                itemCount: updatedCartItems.length
+            }
+        });
+    } catch (error) {
+        console.error("Error updating cart:", error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to update cart',
+            error: process.env.NODE_ENV === 'development' ? error.message : 'Server error'
+        });
+    }
+});
+
+app.get('/api/variations/:variationId', async (req, res) => {
+    try {
+        const { variationId } = req.params;
+        const [variationData] = await pool.query('SELECT price, discount_price FROM product_variation WHERE _id = ?', [variationId]);
+
+        if (variationData.length === 0) {
+            return res.status(404).json({ message: 'Variation not found' });
+        }
+
+        res.json(variationData[0]);
+    } catch (error) {
+        console.error('Error fetching variation:', error);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
+app.post('/api/cart/update-variation', async (req, res) => {
+    const { cart_id, variation_id } = req.body;
+    console.log('Received cart_id:', cart_id, 'and variation_id:', variation_id);
+    try {
+        
+        if (!cart_id || !variation_id) {
+            return res.status(400).json({ message: 'Missing required fields' });
+        }
+
+        const [variationData] = await pool.query('SELECT price, discount_price FROM product_variation WHERE _id = ?', [variation_id]);
+
+        if (variationData.length === 0) {
+            return res.status(400).json({ message: 'Invalid variation ID' });
+        }
+
+        const price = variationData[0].price;
+        const discountPrice = variationData[0].discount_price;
+
+        const updateQuery = 'UPDATE shopping_cart SET variation_id = ?, price = ?, discountPrice = ? WHERE _id = ?';
+        const updateValues = [variation_id, price, discountPrice, cart_id];
+
+        console.log('Update Query:', updateQuery, 'Values:', updateValues); // ตรวจสอบ query และ values
+
+        await pool.query(updateQuery, updateValues);
+
+        res.json({ message: 'Cart item updated' });
+    } catch (error) {
+        console.error('Error updating cart item:', error);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+});
+
+// API endpoint สำหรับการลบสินค้าออกจากตะกร้า
+app.post('/api/cart/remove', async (req, res) => {
+    try {
+        // ตรวจสอบว่าผู้ใช้เข้าสู่ระบบหรือไม่
+        if (!req.session.user) {
+            return res.status(401).json({ success: false, message: 'Please login to remove item from cart' });
+        }
+
+        const userId = req.session.user.user_id;
+        const { cart_id } = req.body;
+
+        // ตรวจสอบว่ามี cart_id หรือไม่
+        if (!cart_id) {
+            return res.status(400).json({ success: false, message: 'Missing cart_id parameter' });
+        }
+
+        // ตรวจสอบว่า cart_id นี้เป็นของผู้ใช้นี้หรือไม่
+        const [cartItem] = await db.query('SELECT * FROM shopping_cart WHERE cart_id = ? AND user_id = ?', [cart_id, userId]);
+
+        if (!cartItem || cartItem.length === 0) {
+            return res.status(404).json({ success: false, message: 'Cart item not found' });
+        }
+
+        // ลบสินค้าออกจากตะกร้า
+        await db.query('DELETE FROM shopping_cart WHERE cart_id = ?', [cart_id]);
+
+        // ดึงข้อมูลตะกร้าทั้งหมดหลังจากลบ
+        const [updatedCartItems] = await db.query(`
+            SELECT 
+                sc.cart_id,
+                sc.product_id,
+                sc.quantity,
+                sc.variation_id,
+                p.product_name,
+                p.product_normal_price,
+                p.product_price_promotion,
+                pv.price,
+                pv.discount_price
+            FROM 
+                shopping_cart sc
+            JOIN 
+                products p ON sc.product_id = p.product_id
+            LEFT JOIN 
+                product_variation pv ON sc.variation_id = pv.variation_id AND sc.product_id = pv.product_id
+            WHERE 
+                sc.user_id = ?
+        `, [userId]);
+
+        // คำนวณยอดรวมใหม่
+        let subtotal = updatedCartItems.reduce((sum, item) => {
+            let itemPrice = 0;
+            if (item.variation_id && item.discount_price) {
+                itemPrice = item.discount_price;
+            } else if (item.variation_id && item.price) {
+                itemPrice = item.price;
+            } else if (item.product_price_promotion) {
+                itemPrice = item.product_price_promotion;
+            } else {
+                itemPrice = item.product_normal_price;
+            }
+            return sum + (itemPrice * item.quantity);
+        }, 0);
+
+        const discount = 0; // เพิ่ม logic ส่วนลดหากต้องการ
+        const total = subtotal - discount;
+
+        // ส่งข้อมูลกลับไปยังไคลเอนต์
+        res.json({
+            success: true,
+            cart: {
+                subtotal,
+                discount,
+                total,
+                itemCount: updatedCartItems.length
+            }
+        });
+    } catch (error) {
+        console.error("Error removing item from cart:", error);
+        res.status(500).json({
+            success: false,
+            message: 'Failed to remove item from cart',
+            error: process.env.NODE_ENV === 'development' ? error.message : 'Server error'
+        });
+    }
+});
+
+// ฟังก์ชั่นสำหรับดึงข้อมูลหมวดหมู่
+async function getAllCategories() {
+    try {
+        const [categories] = await db.query('SELECT * FROM categories WHERE category_status = 1');
+        return categories;
+    } catch (error) {
+        console.error("Error fetching categories:", error);
+        return [];
+    }
+}
 
 // เริ่มต้นเซิร์ฟเวอร์
 const PORT = 3000;
