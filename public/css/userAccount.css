@@ -34,7 +34,7 @@ body .main-content {
   border-radius: 4px;
   padding: 22px;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 22px;
   max-width: 600px;
 }
@@ -48,28 +48,30 @@ body .main-content {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-evenly;
-  height: 110px;
+  justify-content: center;
+  height: auto;
 }
 
 .user-name {
   color: #595959;
   font-size: 24px;
   font-weight: 600;
-  margin-bottom: 0;
+  margin-top: 3px;
+  margin-bottom: 3px;
 }
 
 .user-email {
   color: #959595;
   font-size: 20px;
-  margin-top: 10px;
-  margin-bottom: 10px;
+  margin-top: 3px;
+  margin-bottom: 3px;
 }
 
 .user-id {
   color: #b6b6b6;
   font-size: 20px;
-  margin-top: 1px;
+  margin-top: 3px;
+  margin-bottom: 3px;
 }
 
 .address-card {
@@ -77,7 +79,7 @@ body .main-content {
   border-radius: 4px;
   padding: 22px;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 22px;
   box-shadow: 0px 4px 35.6px 0px rgba(0, 0, 0, 0.05);
   max-width: 600px;
@@ -87,26 +89,30 @@ body .main-content {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-evenly;
-  height: 110px;
+  justify-content: center;
+  height: auto;
 }
 
 .address-title {
   color: #000;
   font-size: 20px;
   font-weight: 700;
-  margin-bottom: 0;
+  margin-bottom: 5px;
 }
 
 .address-contact {
   color: #595959;
   font-size: 18px;
-  margin-top: 16px;
+  margin-top: 3px;
+  margin-bottom: 3px;
 }
 
 .address-location {
   color: #898989;
   font-size: 16px;
+  margin-top: 3px;
+  margin-bottom: 3px;
+  line-height: 1.4;
 }
 
 .pin-img {
@@ -115,8 +121,6 @@ body .main-content {
 
 .next-img {
   height: 25px;
-  margin-top: auto;
-  margin-bottom: auto;
   margin-right: 15px;
 }
 
@@ -208,12 +212,12 @@ body .main-content {
 
 /* In your userAccount.css or <style> block */
 .order-item hr {
-    margin-top: 20px; /* Adjust top margin as needed */
-    margin-bottom: 20px; /* Adjust bottom margin as needed */
-    border: 1px solid #ddd; /* Keep the same border style */
-    width: 100%; /* Adjust the width as a percentage of the order-item */
-    margin-left: auto; /* Center the hr element */
-    margin-right: auto; /* Center the hr element */
+  margin-top: 20px; /* Adjust top margin as needed */
+  margin-bottom: 20px; /* Adjust bottom margin as needed */
+  border: 1px solid #ddd; /* Keep the same border style */
+  width: 100%; /* Adjust the width as a percentage of the order-item */
+  margin-left: auto; /* Center the hr element */
+  margin-right: auto; /* Center the hr element */
 }
 
 @media (max-width: 991px) {

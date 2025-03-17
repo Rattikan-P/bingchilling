@@ -49,7 +49,7 @@ const registerUser = async (req, res) => {
     // ส่ง response กลับไปให้ client เพื่อให้ redirect ไปหน้า home
     return res
       .status(200)
-      .json({ message: "Registration successful", redirect: "/home" });
+      .json({ message: "Registration successful", redirect: "/login" });
   } catch (err) {
     console.error("❌ Error registering user:", err);
     return res.status(500).json({ message: "Error registering user" });

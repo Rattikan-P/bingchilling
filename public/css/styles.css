@@ -253,10 +253,10 @@
 
 .product-image {
   aspect-ratio: 1;
-  width: 100%; /* หรือขนาดที่คุณต้องการ */
-  height: 100%; /* หรือขนาดที่คุณต้องการ ให้เท่ากับ width */
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  object-position: center; /* จัดให้ส่วนกลางของภาพอยู่ตรงกลาง */
+  object-position: center;
 }
 
 .product-title {
@@ -377,8 +377,10 @@
 #priceDownCarousel .carousel-control-prev,
 #priceDownCarousel .carousel-control-next,
 .carousel-category .carousel-control-prev,
-.carousel-category .carousel-control-next {
-  background-color: rgba(83, 83, 83, 0.294);
+.carousel-category .carousel-control-next,
+.product-section .carousel-control-prev,
+.product-section .carousel-control-next {
+  background-color: rgba(121, 121, 121, 0.294);
   width: 40px;
   height: 40px;
   border-radius: 30%;
@@ -393,19 +395,23 @@
 #priceDownCarousel .carousel-control-prev:hover,
 #priceDownCarousel .carousel-control-next:hover,
 .carousel-category .carousel-control-prev:hover,
-.carousel-category .carousel-control-next:hover {
+.carousel-category .carousel-control-next:hover,
+.product-section .carousel-control-prev:hover,
+.product-section .carousel-control-next:hover {
   opacity: 0.9;
 }
 
 #newArrivalsCarousel .carousel-control-prev,
 #priceDownCarousel .carousel-control-prev,
-.carousel-category .carousel-control-prev {
+.carousel-category .carousel-control-prev,
+.product-section .carousel-control-prev {
   left: -70px;
 }
 
 #newArrivalsCarousel .carousel-control-next,
 #priceDownCarousel .carousel-control-next,
-.carousel-category .carousel-control-next {
+.carousel-category .carousel-control-next,
+.product-section .carousel-control-next {
   right: -50px;
 }
 

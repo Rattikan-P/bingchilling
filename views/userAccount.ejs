@@ -40,17 +40,26 @@
           </section>
 
           <section class="address-card" id="addressCard">
-            <img class="pin-img" src="/public/images/pin.png" />
+            <img class="pin-img" src="/public/images/pin.png" alt="Pin icon">
             <div class="address-details">
-              <h3 class="address-title">Shipping Address</h3>
-              <p class="address-contact">
-                <%= user.first_name %> <%= user.last_name %> | <%=
-                user.phone_number %>
-              </p>
-              <p class="address-location"><%= user.address %></p>
+                <h3 class="address-title">Shipping Address</h3>
+                <p class="address-contact">
+                    <% if (user && user.first_name && user.last_name && user.phone_number) { %>
+                        <%= user.first_name %> <%= user.last_name %> | <%= user.phone_number %>
+                    <% } else { %>
+                      <%= user.first_name %> <%= user.last_name %> | (+66) xx xxx xxxx
+                    <% } %>
+                </p>
+                <p class="address-location">
+                    <% if (user && user.address) { %>
+                        <%= user.address %>
+                    <% } else { %>
+                        Address, City, Province, Postal code
+                    <% } %>
+                </p>
             </div>
-            <img class="next-img" src="/public/images/next.png" />
-          </section>
+            <img class="next-img" src="/public/images/next.png" alt="Next icon">
+        </section>
         </div>
 
         <section class="orders-section">

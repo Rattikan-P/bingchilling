@@ -4,7 +4,7 @@ const mysql = require('mysql2/promise'); // Using mysql2/promise for async/await
 const db = mysql.createPool({
   host: 'localhost',            // Database host address
   user: 'root',                 // Username
-  password: 'root',             // User's password
+  password: '1234',             // User's password
   database: 'webstore_db',      // Database name
   waitForConnections: true,
   connectionLimit: 10,

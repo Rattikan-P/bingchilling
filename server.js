@@ -37,12 +37,12 @@ const adminController = require("./controllers/adminController");
 // นำเข้า Routes
 const productRoutes = require("./routes/productRoutes");
 const adminRoutes = require("./routes/adminRoutes");
-const dashboardRoute = require('./routes/dashboard'); 
+const dashboardRoute = require('./routes/dashboard');
 
 // กำหนด Routes
 app.use("/products", productRoutes);
 app.use("/admin", adminRoutes);
-app.use('/dashboard', dashboardRoute); 
+app.use('/dashboard', dashboardRoute);
 
 
 // หน้าแรก
@@ -215,28 +215,28 @@ app.get("/dashboard", (req, res) => {
 
 // admin-account
 app.get("/admin-account", (req, res) => {
-  if (!req.session.admin) {
-      return res.redirect("/login");
-  }
-  console.log("✅ Admin Session:", req.session.admin);
-  res.render("admin-account", { admin: req.session.admin });
+    if (!req.session.admin) {
+        return res.redirect("/login");
+    }
+    console.log("✅ Admin Session:", req.session.admin);
+    res.render("admin-account", { admin: req.session.admin });
 });
 
 // category-backend
 app.get("/admin/category-backend", (req, res) => {
-  if (!req.session.admin) {
-      return res.redirect("/login");
-  }
-  res.render("category-backend", { admin: req.session.admin });
+    if (!req.session.admin) {
+        return res.redirect("/login");
+    }
+    res.render("category-backend", { admin: req.session.admin });
 });
 
 
 // product-backend
 app.get("/admin/product-backend", (req, res) => {
-  if (!req.session.admin) {
-      return res.redirect("/login");
-  }
-  res.render("product-backend", { admin: req.session.admin });
+    if (!req.session.admin) {
+        return res.redirect("/login");
+    }
+    res.render("product-backend", { admin: req.session.admin });
 });
 
 app.get('/category/:categoryId', async (req, res) => {
@@ -317,22 +317,24 @@ app.get('/product', async (req, res) => {
     }
 });
 
+const ProductImages = require("./models/productImages"); // Import ProductImages model
 app.get('/product_detail/:productId', async (req, res) => {
     try {
         const productId = req.params.productId;
         const product = await Product.findById(productId);
         const productVariations = await Product.findVariationByProductId(productId);
         const categories = await Category.getAllCategories(); // เพิ่มการดึง categories
-
+        const productImages = await ProductImages.findByProductId(productId); // Fetch product images
         if (!product) {
             return res.status(404).send('Product not found');
         }
 
-        res.render('product_detail', { 
-            product, 
-            productVariations, 
+        res.render('product_detail', {
+            product,
+            productVariations,
             categories, // เพิ่ม categories
-            user: req.session.user || null 
+            productImages, // Pass productImages to the view
+            user: req.session.user || null
         });
     } catch (error) {
         console.error('Error fetching product details:', error);

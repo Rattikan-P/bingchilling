@@ -5,7 +5,7 @@ class ProductImage {
     static async findByProductId(productId) {
         try {
             const [images] = await db.query(
-                "SELECT * FROM product_images WHERE product_id = ? ORDER BY image_order ASC",
+                "SELECT * FROM product_images WHERE product_id = ?",
                 [productId]
             );
             return images;
@@ -16,4 +16,4 @@ class ProductImage {
     }
 };
 
-module.exports = ProductImages;
+module.exports = ProductImage;
