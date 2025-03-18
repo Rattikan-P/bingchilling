@@ -186,8 +186,10 @@
   }
 }
 
+.product-page
 .product-card-inner {
   background-color: rgba(246, 247, 248, 1);
+  min-height: 450px;
   display: flex;
   flex-grow: 1;
   padding: 28px;

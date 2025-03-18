@@ -30,7 +30,7 @@
                                     <div class="product-price">
                                         <% if (product.product_price_promotion) { %>
                                             <span>฿ <%= product.product_price_promotion %></span>
-                                            <span>฿ <%= product.product_normal_price %></span>
+                                            <span class="strikethrough">฿ <%= product.product_normal_price %></span>
                                         <% } else { %>
                                             <span>฿ <%= product.product_normal_price %></span>
                                         <% } %>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/css/category-nav.css" />
+    <link rel="stylesheet" href="/css/checkout.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+  </head>
+  <body>
+    <%- include('partials/navbar') %>
+
+    <div class="page-container">
+      <main class="checkout-content">
+        <div class="checkout-left">
+          <section class="address-card" id="addressCard">
+            <img class="pin-img" src="/public/images/pin.png" alt="Pin icon" />
+            <div class="address-details">
+              <h3 class="address-title">Shipping Address</h3>
+              <p class="address-contact">
+                <% if (user) { %> <% if (user.first_name && user.last_name &&
+                user.phone_number) { %> <%= user.first_name %> <%=
+                user.last_name %> | <%= user.phone_number %> <% } else if
+                (user.first_name && user.last_name) { %> <%= user.first_name %>
+                <%= user.last_name %> | (+66) xx xxx xxxx <% } else { %> Name |
+                (+66) xx xxx xxxx <% } %> <% } else { %> Name | (+66) xx xxx
+                xxxx <% } %>
+              </p>
+
+              <p class="address-location">
+                <% if (user) { %> <% if (user.address) { %> <%= user.address %>
+                <% } else { %> Address, City, Province, Postal code <% } %> <% }
+                else { %> Address, City, Province, Postal code <% } %>
+              </p>
+            </div>
+            <img
+              class="next-img"
+              src="/public/images/next.png"
+              alt="Next icon"
+            />
+          </section>
+
+          <div class="payment-box">
+            <h2 class="payment-title">Payment</h2>
+            <div class="payment-options">
+              <div class="payment-option selected">
+                <img src="/public/images/scanner.png" class="payment-icon" />
+                <span class="payment-label">QR Code Payment</span>
+                <span class="selection-circle"></span>
+              </div>
+              <div class="payment-option">
+                <img
+                  src="/public/images/transaction.png"
+                  class="payment-icon"
+                />
+                <span class="payment-label">Bank Transfer</span>
+                <span class="selection-circle"></span>
+              </div>
+              <div class="payment-option">
+                <img
+                  src="/public/images/credit-card.png"
+                  class="payment-icon"
+                />
+                <span class="payment-label">Credit/Debit Card</span>
+                <span class="selection-circle"></span>
+              </div>
+              <div class="payment-option">
+                <img src="/public/images/wallet.png" class="payment-icon" />
+                <span class="payment-label">Cash on Delivery</span>
+                <span class="selection-circle"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="payment-info-box">
+            <h3 class="payment-info-title">Payment Information</h3>
+            <div class="payment-info-row">
+              <span class="payment-info-label">Order summary</span>
+              <span class="payment-info-value">฿ 0</span>
+            </div>
+            <div class="payment-info-row">
+              <span class="payment-info-label">Shipping</span>
+              <span class="payment-info-value">฿ 0</span>
+            </div>
+            <div class="payment-info-total">
+              <span class="payment-info-label">Total payment</span>
+              <span class="payment-info-value">฿ 0</span>
+            </div>
+          </div>
+
+          <form action="/order-completed" method="GET">
+            <button class="purchase-button" type="submit">PURCHASE</button>
+        </form>        </div>
+
+        <div class="checkout-right">
+          <div class="order-items">
+            <div class="order-item">
+              <img
+                src="https://cdn.builder.io/api/v1/image/assets/TEMP/015a5bf5a514e9362b29bff90c566b3e237cc46435660c37b0125ea68e14caec?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
+                alt="Product"
+                class="order-item-image"
+              />
+              <div class="order-item-details">
+                <h3 class="order-item-title">
+                  Finding Unicorn RiCO Happy Friends Together Series Blind Box
+                </h3>
+                <p class="order-item-variant">variations</p>
+                <p class="order-item-quantity">Quantity: 1</p>
+              </div>
+              <span class="order-item-price">฿ 500</span>
+            </div>
+
+            <div class="order-item">
+              <div class="order-item-placeholder"></div>
+              <div class="order-item-details">
+                <h3 class="order-item-title">Name</h3>
+                <p class="order-item-variant">variations</p>
+                <p class="order-item-quantity">Quantity</p>
+              </div>
+              <span class="order-item-price">Price</span>
+            </div>
+
+            <div class="delivery-section">
+              <h3 class="delivery-title">Delivery Method</h3>
+              <div class="delivery-options">
+                <div class="delivery-option selected">Standard</div>
+                <div class="delivery-option">Express</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="order-summary">
+            <span class="order-total-items">Total ... item(s)</span>
+            <span class="order-total-price">Total Price</span>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // Payment option selection
+        const paymentOptions = document.querySelectorAll(".payment-option");
+
+        paymentOptions.forEach((option) => {
+          option.addEventListener("click", function () {
+            // Remove selected class from all payment options
+            paymentOptions.forEach((opt) => {
+              opt.classList.remove("selected");
+            });
+
+            // Add selected class to clicked option
+            this.classList.add("selected");
+          });
+        });
+
+        // Delivery option selection
+        const deliveryOptions = document.querySelectorAll(".delivery-option");
+
+        deliveryOptions.forEach((option) => {
+          option.addEventListener("click", function () {
+            // Remove selected class from all delivery options
+            deliveryOptions.forEach((opt) => {
+              opt.classList.remove("selected");
+            });
+
+            // Add selected class to clicked option
+            this.classList.add("selected");
+          });
+        });
+      });
+    </script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const addressCard = document.getElementById("addressCard");
+        if (addressCard) {
+          addressCard.style.cursor = "pointer";
+          addressCard.addEventListener("click", function () {
+            window.location.href = "/address";
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

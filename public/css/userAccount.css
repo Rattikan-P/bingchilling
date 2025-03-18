@@ -40,8 +40,8 @@ body .main-content {
 }
 
 .user-avatar {
-  width: 42px;
-  height: 42px;
+  width: 24px;
+  margin-bottom: 68px;
 }
 
 .user-details {
@@ -116,7 +116,8 @@ body .main-content {
 }
 
 .pin-img {
-  height: 50px;
+  height: 30px;
+  margin-bottom: 80px;
 }
 
 .next-img {

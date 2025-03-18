@@ -306,7 +306,7 @@ app.get("/admin/category-backend", async (req, res) => {
         console.error("Error fetching categories:", error);
         res.status(500).send("Internal Server Error");
     }
-  
+
 });
 
 // เพิ่มเส้นทางรูปภาพทั้งหมดที่เป็นไปได้
@@ -503,11 +503,17 @@ app.get("/useraccount", async (req, res) => {
 });
 
 // Address
-app.get("/address", (req, res) => {
+app.get("/address", async (req, res) => {
     if (!req.session.user) {
         return res.redirect("/login");
     }
-    res.render("address", { user: req.session.user, categories: [] });
+    try {
+        const categories = await Category.getAllCategories();
+        res.render("address", { user: req.session.user, categories: categories });
+    } catch (error) {
+        console.error("❌ Error fetching categories for address page:", error);
+        res.status(500).send("Internal Server Error");
+    }
 });
 
 app.post("/address", async (req, res) => {
@@ -874,7 +880,7 @@ app.post('/api/cart/update-variation', async (req, res) => {
     const { cart_id, variation_id } = req.body;
     console.log('Received cart_id:', cart_id, 'and variation_id:', variation_id);
     try {
-        
+
         if (!cart_id || !variation_id) {
             return res.status(400).json({ message: 'Missing required fields' });
         }
@@ -991,13 +997,49 @@ app.post('/api/cart/remove', async (req, res) => {
 // ฟังก์ชั่นสำหรับดึงข้อมูลหมวดหมู่
 async function getAllCategories() {
     try {
-        const [categories] = await db.query('SELECT * FROM categories WHERE category_status = 1');
+        const [categories] = await db.query('SELECT * FROM categories');
         return categories;
     } catch (error) {
         console.error("Error fetching categories:", error);
         return [];
     }
 }
+
+// Checkout Route - GET request to display the checkout page
+// app.get('/checkout', async (req, res) => {
+//     if (!req.session.cart || req.session.cart.length === 0) {
+//         return res.redirect('/product'); // Redirect to product page if cart is empty
+//     }
+//     try {
+//         const categories = await Category.getAllCategories();
+//         res.render('checkout', { cart: req.session.cart, user: req.session.user || null, categories: categories });
+//     } catch (error) {
+//         console.error('Error fetching categories for checkout:', error);
+//         res.status(500).send('Internal Server Error: ' + error.message);
+//     }
+// });
+
+// Checkout
+app.get('/checkout', async (req, res) => {
+    try {
+        const categories = await Category.getAllCategories();
+        res.render('checkout', { cart: req.session.cart || [], user: req.session.user || null, categories: categories });
+    } catch (error) {
+        console.error('Error fetching categories for checkout:', error);
+        res.status(500).send('Internal Server Error: ' + error.message);
+    }
+});
+
+// order Completed
+app.get('/order-completed', async (req, res) => {
+    try {
+        const categories = await Category.getAllCategories();
+        res.render('order-completion', { user: req.session.user || null, categories: categories });
+    } catch (error) {
+        console.error('Error loading order completion page:', error);
+        res.status(500).send('Internal Server Error');
+    }
+});
 
 // เริ่มต้นเซิร์ฟเวอร์
 const PORT = 3000;
