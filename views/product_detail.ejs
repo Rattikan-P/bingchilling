@@ -236,7 +236,7 @@
                             const variationButtons = document.querySelectorAll('.variation-btn');
 
                             if (!selectedVariation && variationButtons.length > 0) {
-                                alert('กรุณาเลือกตัวเลือกสินค้า');
+                                alert('Please select a product option');
                                 return;
                             }
 
@@ -251,12 +251,12 @@
                             const userId = "<%= user ? user.user_id : null %>";
 
                             if (quantity < 1) {
-                                alert('จำนวนสินค้าต้องมากกว่า 0');
+                                alert('The quantity of the product must be greater than 0');
                                 return;
                             }
 
                             if (quantity > stock) {
-                                alert('จำนวนสินค้าที่สั่งเกินกว่าจำนวนที่มีในสต็อก');
+                                alert('The quantity ordered exceeds the available stock');
                                 quantityInput.value = stock;
                                 updateQuantityControls();
                                 return;
@@ -277,13 +277,27 @@
                                 headers: { "Content-Type": "application/json" },
                                 body: JSON.stringify(payload)
                             })
-                                .then((response) => response.json())
+                                .then((response) => {
+                                    if (!response.ok) {
+                                        return response.json().then(data => {
+                                            // ตรวจสอบว่ามีการแจ้งให้ redirect หรือไม่
+                                            if (data.redirect) {
+                                                window.location.href = data.redirect;
+                                                return;
+                                            }
+                                            throw new Error(data.message || 'An error occurred');
+                                        });
+                                    }
+                                    return response.json();
+                                })
                                 .then((data) => {
-                                    alert("เพิ่มสินค้าลงตะกร้าสำเร็จ!");
+                                    if (data) {
+                                        alert(data.message || "Product successfully added to the cart 🩵");
+                                    }
                                 })
                                 .catch((error) => {
-                                    console.error("เกิดข้อผิดพลาด:", error);
-                                    alert("เกิดข้อผิดพลาดในการเพิ่มสินค้า: " + error.message);
+                                    console.error("An error occurred:", error);
+                                    alert("An error occurred while adding the product: " + error.message);
                                 });
                         });
                     });

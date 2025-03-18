@@ -723,20 +723,40 @@ app.get('/cart', async (req, res) => {
 
 app.post('/cart/add-to-cart', async (req, res) => {
     try {
-        const { user_id, product_id, quantity, variation_id } = req.body;
+        // เช็คว่ามี req.session และ req.session.user หรือไม่
+        console.log("Session data:", req.session);
+        
+        if (!req.session || !req.session.user) {
+            console.log("User not logged in");
+            // ส่งข้อมูล JSON แทนการ redirect
+            return res.status(401).json({ message: 'Please log in before adding products to the cart', redirect: '/login' });
+        }
 
-        // เพิ่มข้อมูลลงในฐานข้อมูล
+        // ดึงข้อมูลจาก request body
+        const { user_id, product_id, quantity, variation_id } = req.body;
+        
+        // เพิ่ม log เพื่อตรวจสอบข้อมูลที่ได้รับ
+        console.log("Received data:", { user_id, product_id, quantity, variation_id });
+
+        // ตรวจสอบข้อมูลที่จำเป็น
+        if (!user_id || !product_id || !quantity) {
+            return res.status(400).json({ message: 'Incomplete information' });
+        }
+
+        // บันทึกข้อมูลลงฐานข้อมูล
         const result = await db.query(
             'INSERT INTO shopping_cart (user_id, product_id, quantity, variation_id, added_at) VALUES (?, ?, ?, ?, NOW())',
             [user_id, product_id, quantity, variation_id]
         );
 
-        res.json({ message: 'เพิ่มสินค้าลงตะกร้าสำเร็จ!' });
+        // ส่งข้อความสำเร็จ
+        res.json({ message: 'Product successfully added to the cart 🩵' });
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: 'เกิดข้อผิดพลาดในการเพิ่มสินค้า' });
+        console.error("Add to cart error:", error);
+        res.status(500).json({ message: 'An error occurred while adding the product' });
     }
 });
+
 
 // API endpoint สำหรับการอัปเดตจำนวนสินค้าในตะกร้า
 app.post('/api/cart/update', async (req, res) => {
