@@ -127,6 +127,7 @@
     
     <script>
    document.addEventListener('DOMContentLoaded', function() {
+    // นำโค้ดจากไฟล์แรกมาแทนที่ตรงส่วนนี้
     document.querySelectorAll('.quantity-btn').forEach(button => {
         button.addEventListener('click', function() {
             const cartId = this.getAttribute('data-cart-id');
@@ -139,24 +140,61 @@
             const increaseButton = this.parentElement.querySelector('.increase');
             
             if (action === 'increase' && currentQuantity < maxQuantity) {
-                currentQuantity++;
+                // Don't update UI until server confirms
+                updateCartQuantity(cartId, action)
+                    .then(response => {
+                        if (response.success) {
+                            currentQuantity++;
+                            quantityElement.textContent = currentQuantity;
+                            productItem.setAttribute('data-quantity', currentQuantity);
+                            
+                            // Update any price displays if needed
+                            const unitPrice = parseFloat(productItem.getAttribute('data-price'));
+                            if (productItem.querySelector('.total-price')) {
+                                productItem.querySelector('.total-price').textContent = `฿ ${ (unitPrice * currentQuantity).toFixed(2) }`;
+                            }
+                            
+                            // Update button states
+                            increaseButton.disabled = currentQuantity >= maxQuantity;
+                            decreaseButton.disabled = currentQuantity <= 1;
+                            
+                            if (productItem.querySelector('.product-checkbox').checked) {
+                                calculateSelectedTotal();
+                            }
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        alert(err.message || 'Error updating cart');
+                    });
             } else if (action === 'decrease' && currentQuantity > 1) {
-                currentQuantity--;
+                updateCartQuantity(cartId, action)
+                    .then(response => {
+                        if (response.success) {
+                            currentQuantity--;
+                            quantityElement.textContent = currentQuantity;
+                            productItem.setAttribute('data-quantity', currentQuantity);
+                            
+                            // Update any price displays if needed
+                            const unitPrice = parseFloat(productItem.getAttribute('data-price'));
+                            if (productItem.querySelector('.total-price')) {
+                                productItem.querySelector('.total-price').textContent = `฿ ${ (unitPrice * currentQuantity).toFixed(2) }`;
+                            }
+                            
+                            // Update button states
+                            increaseButton.disabled = currentQuantity >= maxQuantity;
+                            decreaseButton.disabled = currentQuantity <= 1;
+                            
+                            if (productItem.querySelector('.product-checkbox').checked) {
+                                calculateSelectedTotal();
+                            }
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        alert(err.message || 'Error updating cart');
+                    });
             }
-            
-            quantityElement.textContent = currentQuantity;
-            productItem.setAttribute('data-quantity', currentQuantity);
-            
-            const unitPrice = parseFloat(productItem.getAttribute('data-price'));
-            productItem.querySelector('.total-price').textContent = `฿ ${ (unitPrice * currentQuantity).toFixed(2) }`;
-            
-            increaseButton.disabled = currentQuantity >= maxQuantity;
-            decreaseButton.disabled = currentQuantity <= 1;
-            
-            if (productItem.querySelector('.product-checkbox').checked) {
-                calculateSelectedTotal();
-            }
-            updateCartQuantity(cartId, action);
         });
     });
     
@@ -264,36 +302,41 @@
     
     // Function to calculate total based on selected items
     function calculateSelectedTotal() {
-        const selectedItems = document.querySelectorAll('.product-checkbox:checked');
-        let originalSubtotal = 0;
-        let finalSubtotal = 0;
-        let discount = 0;
+    const selectedItems = document.querySelectorAll('.product-checkbox:checked');
+    let originalSubtotal = 0;
+    let finalSubtotal = 0;
+    let discount = 0;
+    let totalQuantity = 0; // To hold the total quantity of selected items
+    
+    selectedItems.forEach(checkbox => {
+        const productItem = checkbox.closest('.product-item');
+        const currentPrice = parseFloat(productItem.getAttribute('data-price'));
+        const originalPrice = parseFloat(productItem.getAttribute('data-original-price'));
+        const quantity = parseInt(productItem.getAttribute('data-quantity'));
         
-        selectedItems.forEach(checkbox => {
-            const productItem = checkbox.closest('.product-item');
-            const currentPrice = parseFloat(productItem.getAttribute('data-price'));
-            const originalPrice = parseFloat(productItem.getAttribute('data-original-price'));
-            const quantity = parseInt(productItem.getAttribute('data-quantity'));
-            
-            // Calculate based on original price and discounted price
-            originalSubtotal += originalPrice * quantity;
-            finalSubtotal += currentPrice * quantity;
-        });
+        // Calculate based on original price and discounted price
+        originalSubtotal += originalPrice * quantity;
+        finalSubtotal += currentPrice * quantity;
         
-        // Calculate discount
-        discount = originalSubtotal - finalSubtotal;
-        
-        // Update the summary display
-        document.getElementById('subtotal').textContent = originalSubtotal.toFixed(2);
-        document.getElementById('discount').textContent = discount.toFixed(2);
-        document.getElementById('total').textContent = finalSubtotal.toFixed(2);
-        
-        // Update total text to show number of items
-        const itemText = document.querySelector('.total-label');
-        if (itemText) {
-            itemText.textContent = `Total (${selectedItems.length} Item${selectedItems.length !== 1 ? 's' : ''})`;
-        }
+        // Add to total quantity
+        totalQuantity += quantity;
+    });
+    
+    // Calculate discount
+    discount = originalSubtotal - finalSubtotal;
+    
+    // Update the summary display
+    document.getElementById('subtotal').textContent = originalSubtotal.toFixed(2);
+    document.getElementById('discount').textContent = discount.toFixed(2);
+    document.getElementById('total').textContent = finalSubtotal.toFixed(2);
+    
+    // Update total text to show total quantity of selected items
+    const itemText = document.querySelector('.total-label');
+    if (itemText) {
+        itemText.textContent = `Total (${totalQuantity} Item${totalQuantity !== 1 ? 's' : ''})`;
     }
+}
+
     function updateCheckoutButtonState() {
         const outOfStockItems = document.querySelectorAll('.out-of-stock');
         const checkoutButton = document.querySelector('.payment-btn');
@@ -304,7 +347,8 @@
             checkoutButton.disabled = false;
         }
     }
-    // Functions to interact with backend
+    
+    // นำฟังก์ชัน updateCartQuantity จากไฟล์แรกมาใช้แทนที่
     async function updateCartQuantity(cartId, action) {
         try {
             const response = await fetch('/api/cart/update', {
@@ -318,17 +362,16 @@
                 })
             });
             
+            const data = await response.json();
+            
             if (!response.ok) {
-                const errorData = await response.json();
-                alert('Error updating cart: ' + errorData.message);
-                // Revert UI changes if server update fails
-                location.reload();
+                throw new Error(data.message || 'Error updating cart');
             }
+            
+            return data;
         } catch (error) {
             console.error('Error updating cart:', error);
-            alert('An unexpected error occurred.');
-            // Revert UI changes if server update fails
-            location.reload();
+            throw error;
         }
     }
     
@@ -383,6 +426,5 @@
 });
     </script>
     
-
 </body>
 </html>

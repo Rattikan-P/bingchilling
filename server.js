@@ -507,6 +507,7 @@ app.get("/address", async (req, res) => {
     if (!req.session.user) {
         return res.redirect("/login");
     }
+    
     try {
         const categories = await Category.getAllCategories();
         res.render("address", { user: req.session.user, categories: categories });
@@ -537,7 +538,13 @@ app.post("/address", async (req, res) => {
                 "SELECT * FROM users WHERE user_id = ?",
                 [userId]
             );
-            req.session.user = updatedUserResult[0];
+            
+            // Keep the existing session data and only update the phone and address
+            req.session.user = {
+                ...req.session.user,
+                phone_number: phone_number,
+                address: address
+            };
 
             // Redirect back to the user account page with a success message
             return res.redirect("/useraccount?message=address_updated");
@@ -729,33 +736,73 @@ app.get('/cart', async (req, res) => {
 
 app.post('/cart/add-to-cart', async (req, res) => {
     try {
-        // เช็คว่ามี req.session และ req.session.user หรือไม่
+        // Check if user is logged in
         console.log("Session data:", req.session);
         
         if (!req.session || !req.session.user) {
             console.log("User not logged in");
-            // ส่งข้อมูล JSON แทนการ redirect
             return res.status(401).json({ message: 'Please log in before adding products to the cart', redirect: '/login' });
         }
 
-        // ดึงข้อมูลจาก request body
+        // Get data from request body
         const { user_id, product_id, quantity, variation_id } = req.body;
         
-        // เพิ่ม log เพื่อตรวจสอบข้อมูลที่ได้รับ
         console.log("Received data:", { user_id, product_id, quantity, variation_id });
 
-        // ตรวจสอบข้อมูลที่จำเป็น
+        // Validate required data
         if (!user_id || !product_id || !quantity) {
             return res.status(400).json({ message: 'Incomplete information' });
         }
 
-        // บันทึกข้อมูลลงฐานข้อมูล
+        // Check for existing item in cart with same user_id, product_id, and variation_id
+        const [existingCartItem] = await db.query(
+            'SELECT cart_id, quantity FROM shopping_cart WHERE user_id = ? AND product_id = ? AND variation_id = ?',
+            [user_id, product_id, variation_id]
+        );
+
+        // Get stock quantity for validation
+        let stockQuantity = 999999; // Default high value if no variation
+        if (variation_id) {
+            const [stockResult] = await db.query(
+                'SELECT stock_quantity FROM product_variation WHERE product_id = ? AND variation_id = ?',
+                [product_id, variation_id]
+            );
+            if (stockResult && stockResult.length > 0) {
+                stockQuantity = stockResult[0].stock_quantity;
+            }
+        }
+
+        // If item exists, update quantity instead of inserting new row
+        if (existingCartItem && existingCartItem.length > 0) {
+            const newQuantity = parseInt(existingCartItem[0].quantity) + parseInt(quantity);
+            
+            // Check if total quantity exceeds stock
+            if (newQuantity > stockQuantity) {
+                return res.status(400).json({ 
+                    message: `Cannot add ${quantity} more items. You already have ${existingCartItem[0].quantity} in your cart and only ${stockQuantity} are available in stock.` 
+                });
+            }
+            
+            await db.query(
+                'UPDATE shopping_cart SET quantity = ? WHERE cart_id = ?',
+                [newQuantity, existingCartItem[0].cart_id]
+            );
+            return res.json({ message: 'Product quantity updated in cart 🩵' });
+        }
+        
+        // For new items, check if requested quantity exceeds stock
+        if (parseInt(quantity) > stockQuantity) {
+            return res.status(400).json({ 
+                message: `Cannot add ${quantity} items. Only ${stockQuantity} are available in stock.` 
+            });
+        }
+
+        // Insert new cart item
         const result = await db.query(
             'INSERT INTO shopping_cart (user_id, product_id, quantity, variation_id, added_at) VALUES (?, ?, ?, ?, NOW())',
             [user_id, product_id, quantity, variation_id]
         );
 
-        // ส่งข้อความสำเร็จ
         res.json({ message: 'Product successfully added to the cart 🩵' });
     } catch (error) {
         console.error("Add to cart error:", error);
@@ -763,11 +810,10 @@ app.post('/cart/add-to-cart', async (req, res) => {
     }
 });
 
-
 // API endpoint สำหรับการอัปเดตจำนวนสินค้าในตะกร้า
 app.post('/api/cart/update', async (req, res) => {
     try {
-        // ตรวจสอบว่าผู้ใช้เข้าสู่ระบบหรือไม่
+        // Check if user is logged in
         if (!req.session.user) {
             return res.status(401).json({ success: false, message: 'Please login to update cart' });
         }
@@ -775,12 +821,12 @@ app.post('/api/cart/update', async (req, res) => {
         const userId = req.session.user.user_id;
         const { cart_id, action } = req.body;
 
-        // ตรวจสอบว่ามี cart_id และ action หรือไม่
+        // Validate required parameters
         if (!cart_id || !action) {
             return res.status(400).json({ success: false, message: 'Missing required parameters' });
         }
 
-        // ดึงข้อมูลตะกร้าพร้อมกับข้อมูลสต็อกของสินค้า
+        // Get cart item with stock information
         const [cartItemWithStock] = await db.query(`
             SELECT 
                 sc.*,
@@ -802,19 +848,23 @@ app.post('/api/cart/update', async (req, res) => {
         const stockQuantity = cartItem.stock_quantity;
 
         if (action === 'increase') {
-            // ตรวจสอบสต็อกก่อนเพิ่มจำนวน
+            // Check stock before increasing quantity
             if (newQuantity < stockQuantity) {
                 newQuantity += 1;
             } else {
+                return res.status(400).json({ 
+                    success: false, 
+                    message: `Cannot add more items. Maximum available stock is ${stockQuantity}.` 
+                });
             }
         } else if (action === 'decrease' && newQuantity > 1) {
             newQuantity -= 1;
         }
 
-        // อัพเดทจำนวนสินค้าในตะกร้า
+        // Update cart quantity
         await db.query('UPDATE shopping_cart SET quantity = ? WHERE cart_id = ?', [newQuantity, cart_id]);
 
-        // ดึงข้อมูลตะกร้าทั้งหมดหลังจากอัพเดท
+        // Get updated cart items
         const [updatedCartItems] = await db.query(`
             SELECT 
                 sc.cart_id,
@@ -836,7 +886,7 @@ app.post('/api/cart/update', async (req, res) => {
                 sc.user_id = ?
         `, [userId]);
 
-        // คำนวณยอดรวมใหม่
+        // Calculate total
         let subtotal = updatedCartItems.reduce((sum, item) => {
             let itemPrice = 0;
             if (item.variation_id && item.discount_price) {
@@ -851,16 +901,16 @@ app.post('/api/cart/update', async (req, res) => {
             return sum + (itemPrice * item.quantity);
         }, 0);
 
-        const discount = 0; // เพิ่ม logic ส่วนลดหากต้องการ
+        const discount = 0; // Add discount logic if needed
         const total = subtotal - discount;
 
-        // ส่งข้อมูลกลับไปยังไคลเอนต์
+        // Send response to client
         res.json({
             success: true,
             cartItem: {
                 cart_id,
                 quantity: newQuantity,
-                stock_quantity: stockQuantity, // เพิ่ม stock_quantity
+                stock_quantity: stockQuantity,
                 product_name: cartItem.product_name,
             },
             cart: {
@@ -1060,6 +1110,9 @@ app.get('/order-completed', async (req, res) => {
         res.status(500).send('Internal Server Error');
     }
 });
+
+
+  
 
 // เริ่มต้นเซิร์ฟเวอร์
 const PORT = 3000;

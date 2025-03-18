@@ -158,13 +158,11 @@ body {
   background-color: #f7f7f7;
   color: #555;
   transition: all 0.2s;
-  cursor: pointer;
   max-width: fit-content;
 }
 
 .variations-btn:hover {
-  background-color: #f0f0f0;
-  border-color: #d0d0d0;
+  cursor: default;
 }
 
 .expand-icon {
