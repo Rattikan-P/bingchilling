@@ -29,7 +29,7 @@ CREATE TABLE `products` (
   `product_description` varchar(255) DEFAULT NULL,
   `product_normal_price` decimal(10,2) DEFAULT NULL,
   `product_price_promotion` decimal(10,2) DEFAULT NULL,
-  `product_images` varchar(255) DEFAULT NULL,
+  `product_images` varchar(1000) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`product_id`),
   KEY `products_ibfk_1` (`category_id`),
@@ -56,4 +56,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-03-16 21:47:24
+-- Dump completed on 2025-03-19  1:26:07

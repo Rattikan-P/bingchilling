@@ -10,24 +10,24 @@
       href="https://fonts.googleapis.com/css?family=Inter&display=swap"
       rel="stylesheet"
     />
-
+ 
     <!-- Import Iconify -->
     <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
   </head>
-
+ 
   <body>
     <header class="navbar">
       <div class="navbar-logo">
         <img src="/images/PictureLogo.PNG" alt="Logo1" />
         <img src="/images/LetterLogo.PNG" alt="Logo2" />
       </div>
-
+ 
       <nav class="navbar-menu">
         <a href="/dashboard">HOME</a>
         <a href="/admin/category-backend" class="active">CATEGORY</a>
         <a href="/admin/product-backend">PRODUCT</a>
       </nav>
-
+ 
       <div class="navbar-profile">
         <% if (admin) { %>
         <a href="/admin/admin-account">
@@ -60,7 +60,7 @@
           onclick="logout()"
         >
         </span>
-
+ 
         <button class="menu-toggle" onclick="toggleMenu()">
           <span
             class="iconify"
@@ -71,8 +71,8 @@
         </button>
       </div>
     </header>
-
-    <!-- เมนูใน Mobile -->
+ 
+    <!-- Mobile Menu -->
     <div class="mobile-menu" id="mobileMenu">
       <button class="close-menu" onclick="toggleMenu()">
         <span
@@ -82,13 +82,13 @@
           data-height="24"
         ></span>
       </button>
-
-      <!-- ส่วนของโลโก้ -->
+ 
+      <!-- Logo Section -->
       <div class="menu-logo">
         <img src="/images/LetterLogo.PNG" alt="Logo" />
       </div>
-
-      <!-- เส้นกั้นด้านล่าง -->
+ 
+      <!-- Divider -->
       <div class="menu-divider"></div>
       <h2>Menu</h2>
       <ul>
@@ -101,12 +101,12 @@
         <li><a href="/admin/product-backend">PRODUCT</a></li>
       </ul>
     </div>
-
+ 
     <!-- Category Management Section -->
     <main class="category-container">
       <h1>Category Management</h1>
       <p>Home > Category Management</p>
-
+ 
       <!-- Search & Add Category -->
       <div class="category-controls">
         <div class="search-wrapper">
@@ -126,7 +126,7 @@
           NEW CATEGORY
         </button>
       </div>
-
+ 
       <!-- Category Sorting -->
       <div class="category-sorting">
         <div class="sorting-left">
@@ -137,7 +137,7 @@
           <span>Showing name A-Z</span>
         </div>
       </div>
-
+ 
       <!-- Category Table -->
       <table class="category-table" id="category-table">
         <thead>
@@ -153,16 +153,16 @@
             <td>
               <% if (category.category_images) { %>
                 <% if (category.category_images.startsWith('/')) { %>
-                  <!-- ถ้าเส้นทางขึ้นต้นด้วย / ให้ใช้เส้นทางนั้นเลย -->
-                  <img src="<%= category.category_images %>" alt="<%= category.category_name %>" 
+                  <!-- If path starts with /, use that path directly -->
+                  <img src="<%= category.category_images %>" alt="<%= category.category_name %>"
                        onerror="this.onerror=null; this.src='/public/images/default-category.png';" />
                 <% } else if (category.category_images.includes('/')) { %>
-                  <!-- ถ้ามี / แสดงว่าอาจเป็นเส้นทางเต็ม -->
-                  <img src="<%= category.category_images %>" alt="<%= category.category_name %>" 
+                  <!-- If contains /, might be full path -->
+                  <img src="<%= category.category_images %>" alt="<%= category.category_name %>"
                        onerror="this.onerror=null; this.src='/public/images/default-category.png';" />
                 <% } else { %>
-                  <!-- ลองหาในหลายโฟลเดอร์ (ใช้ onError เพื่อลองเส้นทางอื่นหากไม่พบ) -->
-                  <img src="/images/<%= category.category_images %>" alt="<%= category.category_name %>" 
+                  <!-- Try multiple folders -->
+                  <img src="/images/<%= category.category_images %>" alt="<%= category.category_name %>"
                        onerror="this.onerror=null; this.src='/public/images/<%= category.category_images %>'; this.onerror=null;" />
                 <% } %>
               <% } else { %>
@@ -188,7 +188,7 @@
           <% }); %>
         </tbody>
       </table>
-
+ 
       <!-- Pagination -->
       <div class="pagination" id="pagination">
         <% for(let i=1; i <=totalPages; i++) { %>
@@ -201,19 +201,66 @@
         <% } %>
       </div>
     </main>
-
+ 
     <script>
       function toggleMenu() {
         const menu = document.getElementById("mobileMenu");
         menu.classList.toggle("active");
-
-        // ป้องกันการเลื่อนหน้าจอเมื่อเปิดเมนู
+ 
+        // Prevent screen scrolling when menu is open
         document.body.style.overflow = menu.classList.contains("active")
           ? "hidden"
           : "auto";
       }
-
+ 
       document.addEventListener("DOMContentLoaded", function () {
+        const searchBar = document.getElementById("search-bar");
+        const categoryTable = document.getElementById("category-table");
+        const categoryRows = categoryTable.querySelectorAll("tbody tr");
+        
+        // Debounce function to limit search frequency
+        function debounce(func, delay) {
+          let timeoutId;
+          return function (...args) {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(() => func.apply(this, args), delay);
+          };
+        }
+ 
+        // Enhanced search functionality
+        const performSearch = debounce(function() {
+          const searchQuery = this.value.trim().toLowerCase();
+          
+          let visibleRowsCount = 0;
+          categoryRows.forEach(row => {
+            const categoryName = row.querySelector("td:nth-child(2)").textContent.toLowerCase();
+            
+            // More flexible search: partial match, case-insensitive
+            if (categoryName.includes(searchQuery)) {
+              row.style.display = "";
+              visibleRowsCount++;
+            } else {
+              row.style.display = "none";
+            }
+          });
+ 
+          // Add or remove no results row
+          const noResultsRow = document.getElementById("no-results-row");
+          if (visibleRowsCount === 0) {
+            if (!noResultsRow) {
+              const emptyRow = document.createElement("tr");
+              emptyRow.id = "no-results-row";
+              emptyRow.innerHTML = `<td colspan="3" class="text-center">No categories found</td>`;
+              categoryTable.querySelector("tbody").appendChild(emptyRow);
+            }
+          } else if (noResultsRow) {
+            noResultsRow.remove();
+          }
+        }, 300);
+ 
+        // Add event listeners for search
+        searchBar.addEventListener("input", performSearch);
+ 
         // Attach event listeners to edit buttons
         document.querySelectorAll(".edit-button").forEach((button) => {
           button.addEventListener("click", function () {
@@ -221,12 +268,12 @@
             window.location.href = `/category/edit/${categoryId}`;
           });
         });
-
+ 
         // Attach event listeners to delete buttons
         document.querySelectorAll(".delete-button").forEach((button) => {
           button.addEventListener("click", function () {
             const categoryId = this.getAttribute("data-id");
-            if (confirm("คุณแน่ใจหรือไม่ที่จะลบหมวดหมู่นี้?")) {
+            if (confirm("Are you sure you want to delete this category?")) {
               // Send DELETE request to server
               fetch(`/api/categories/${categoryId}`, {
                 method: "DELETE",
@@ -251,21 +298,7 @@
             }
           });
         });
-
-        // Search functionality
-        document
-          .getElementById("search-bar")
-          .addEventListener("input", function () {
-            const searchQuery = this.value.trim();
-            if (searchQuery.length > 0) {
-              window.location.href = `/admin/category-backend?search=${encodeURIComponent(
-                searchQuery
-              )}`;
-            } else {
-              window.location.href = "/admin/category-backend";
-            }
-          });
-
+ 
         // Page number click handlers
         document.querySelectorAll(".page-number").forEach((pageBtn) => {
           pageBtn.addEventListener("click", function () {
@@ -273,23 +306,23 @@
             // Preserve search if exists
             const urlParams = new URLSearchParams(window.location.search);
             const search = urlParams.get("search");
-
+ 
             let url = `/admin/category-backend?page=${page}`;
             if (search) {
               url += `&search=${encodeURIComponent(search)}`;
             }
-
+ 
             window.location.href = url;
           });
         });
       });
-
+ 
       function logout() {
         fetch("/logout", { method: "POST" })
           .then((response) => response.json())
           .then((data) => {
             if (data.success) {
-              window.location.href = data.redirect; // ✅ ส่งไปหน้าแรก ("/")
+              window.location.href = data.redirect; // Redirect to home page
             } else {
               alert("Logout failed.");
             }

@@ -25,7 +25,7 @@ DROP TABLE IF EXISTS `product_images`;
 CREATE TABLE `product_images` (
   `product_img_id` int NOT NULL AUTO_INCREMENT,
   `product_id` int DEFAULT NULL,
-  `product_img_list` varchar(255) DEFAULT NULL,
+  `product_img_list` varchar(1000) DEFAULT NULL,
   PRIMARY KEY (`product_img_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -49,4 +49,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-03-16 21:47:23
+-- Dump completed on 2025-03-19  1:26:06

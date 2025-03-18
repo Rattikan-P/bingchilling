@@ -32,7 +32,7 @@ CREATE TABLE `product_variation` (
   `discount_price` decimal(10,2) DEFAULT NULL,
   PRIMARY KEY (`variation_id`),
   KEY `product_variation_ibfk_1` (`product_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -41,7 +41,7 @@ CREATE TABLE `product_variation` (
 
 LOCK TABLES `product_variation` WRITE;
 /*!40000 ALTER TABLE `product_variation` DISABLE KEYS */;
-INSERT INTO `product_variation` VALUES (1,69,'Single Box 1Pc',0,4400.00,'10',3960.00),(2,69,'Whole set 9Pcs',9,500.00,'10',450.00);
+INSERT INTO `product_variation` VALUES (1,69,'Single Box 1Pc',10,500.00,'10',450.00),(2,69,'Whole set 9Pcs',0,4400.00,'10',3960.00),(3,69,'KANCHO with VASE',0,550.00,'10',495.00),(4,69,'PUPPY with RICO',11,550.00,'10',495.00),(5,69,'HAM with RICO',5,550.00,'10',495.00),(6,69,'CELEBRATION with RICO',9,550.00,'10',495.00);
 /*!40000 ALTER TABLE `product_variation` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -54,4 +54,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-03-16 21:47:25
+-- Dump completed on 2025-03-19  1:26:07

@@ -27,12 +27,12 @@ CREATE TABLE `shopping_cart` (
   `user_id` int DEFAULT NULL,
   `product_id` int DEFAULT NULL,
   `quantity` int NOT NULL,
-  `variation` varchar(255) NOT NULL,
+  `variation_id` varchar(255) NOT NULL,
   `added_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`cart_id`),
   KEY `user_id` (`user_id`),
   KEY `shopping_cart_ibfk_2` (`product_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=72 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -41,7 +41,7 @@ CREATE TABLE `shopping_cart` (
 
 LOCK TABLES `shopping_cart` WRITE;
 /*!40000 ALTER TABLE `shopping_cart` DISABLE KEYS */;
-INSERT INTO `shopping_cart` VALUES (1,1,3,2,'Single Box','2025-03-14 11:02:45'),(2,1,3,1,'Whole set 12PCs','2025-03-14 11:02:45');
+INSERT INTO `shopping_cart` VALUES (67,1,69,7,'1','2025-03-18 17:46:12'),(69,1,69,9,'6','2025-03-18 17:51:16'),(70,1,69,1,'4','2025-03-18 18:03:09');
 /*!40000 ALTER TABLE `shopping_cart` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -54,4 +54,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-03-16 21:47:24
+-- Dump completed on 2025-03-19  1:26:06

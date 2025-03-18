@@ -38,7 +38,7 @@ CREATE TABLE `shipping_methods` (
 
 LOCK TABLES `shipping_methods` WRITE;
 /*!40000 ALTER TABLE `shipping_methods` DISABLE KEYS */;
-INSERT INTO `shipping_methods` VALUES (1,'Standard',40.00),(2,'Express',60.00);
+INSERT INTO `shipping_methods` VALUES (1,'Standard',0.00),(2,'Express',0.00);
 /*!40000 ALTER TABLE `shipping_methods` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -51,4 +51,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-03-16 21:47:24
+-- Dump completed on 2025-03-19  1:26:07

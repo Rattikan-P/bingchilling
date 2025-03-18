@@ -30,7 +30,7 @@ CREATE TABLE `admins` (
   `phone_number` varchar(15) DEFAULT NULL,
   PRIMARY KEY (`admin_id`),
   UNIQUE KEY `email` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -39,7 +39,7 @@ CREATE TABLE `admins` (
 
 LOCK TABLES `admins` WRITE;
 /*!40000 ALTER TABLE `admins` DISABLE KEYS */;
-INSERT INTO `admins` VALUES (1,'Nuanwan','Wongrat','Nuanwan@bingChilling.com','0855555555');
+INSERT INTO `admins` VALUES (1,'Nuanwan','Wongrat','kmj@bingChilling.com','0855555555'),(2,'Rattikan','Muangmoon','ploy@bingChilling.com','0822222222'),(3,'Chonticha','Kummayom','foam@bingChilling.com','0877777777'),(4,'Thanathorn','Teekawong','smp@bingChilling.com','0899999999');
 /*!40000 ALTER TABLE `admins` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -52,4 +52,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-03-16 21:47:25
+-- Dump completed on 2025-03-19  1:26:06
