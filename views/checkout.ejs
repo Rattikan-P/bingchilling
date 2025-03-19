@@ -19,8 +19,7 @@
     />
   </head>
   <body>
-    <%- include('partials/navbar') %>
-
+    <%- include('partials/navbar', { categories: categories }) %>
     <div class="page-container">
       <main class="checkout-content">
         <div class="checkout-left">
@@ -87,49 +86,97 @@
             <h3 class="payment-info-title">Payment Information</h3>
             <div class="payment-info-row">
               <span class="payment-info-label">Order summary</span>
-              <span class="payment-info-value">฿ 0</span>
+              <span class="payment-info-value">฿ <%= totalPrice %></span>
             </div>
             <div class="payment-info-row">
               <span class="payment-info-label">Shipping</span>
-              <span class="payment-info-value">฿ 0</span>
+              <span class="payment-info-value">
+                <% if (originalShippingPrice > 0) { %>
+                <span class="strikethrough"
+                  >฿ <%= parseFloat(originalShippingPrice).toFixed(2) %></span
+                >
+                <% } %> <span id="shipping-price">0.00</span>
+              </span>
             </div>
+            <% if (totalDiscount > 0) { %>
+            <div class="payment-info-row">
+              <span class="payment-info-label">Discount</span>
+              <span class="payment-info-value">- ฿ <%= totalDiscount %></span>
+            </div>
+            <% } %>
+
             <div class="payment-info-total">
               <span class="payment-info-label">Total payment</span>
-              <span class="payment-info-value">฿ 0</span>
+              <span class="payment-info-value"
+                >฿ <%= parseFloat(totalPrice).toFixed(2) %></span
+              >
             </div>
           </div>
 
-          <form action="/order-completed" method="GET">
+          <form action="/order-completed" method="POST">
+            <% if (cartItems && cartItems.length > 0) { %> <%
+            cartItems.forEach(item => { %>
+            <input
+              type="hidden"
+              name="cartItemIds[]"
+              value="<%= item.cartId %>"
+            />
+            <% }); %> <% } %>
+
             <button class="purchase-button" type="submit">PURCHASE</button>
-        </form>        </div>
+          </form>
+        </div>
 
         <div class="checkout-right">
           <div class="order-items">
+            <% if (cartItems && cartItems.length > 0) { %> <%
+            cartItems.forEach(item => { %>
             <div class="order-item">
+              <% if (item.product && item.product.product_images) { %>
               <img
-                src="https://cdn.builder.io/api/v1/image/assets/TEMP/015a5bf5a514e9362b29bff90c566b3e237cc46435660c37b0125ea68e14caec?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
-                alt="Product"
+                src="<%= item.product.product_images %>"
+                alt="<%= item.product.product_name %>"
                 class="order-item-image"
               />
+              <% } %>
               <div class="order-item-details">
                 <h3 class="order-item-title">
-                  Finding Unicorn RiCO Happy Friends Together Series Blind Box
+                  <%= item.product ? item.product.product_name : 'Name' %>
                 </h3>
-                <p class="order-item-variant">variations</p>
-                <p class="order-item-quantity">Quantity: 1</p>
+                <% if (item.variation_name) { %>
+                <p class="order-item-variant"><%= item.variation_name %></p>
+                <% } %>
+                <p class="order-item-quantity">
+                  Quantity: <%= item.quantity %>
+                </p>
               </div>
-              <span class="order-item-price">฿ 500</span>
+              <span class="order-item-price">
+                <% if (item.price) { %>
+                <div class="price-container">
+                  <span class="price-current">
+                    ฿ <%= parseFloat(item.price).toFixed(2) %>
+                  </span>
+                  <% if (item.variation_original_price && parseFloat(item.price)
+                  < parseFloat(item.variation_original_price)) { %>
+                  <span class="price-original strikethrough">
+                    ฿ <%= parseFloat(item.variation_original_price).toFixed(2)
+                    %>
+                  </span>
+                  <% } else if (item.variation_original_price) { %>
+                  <span class="price-original">
+                    ฿ <%= parseFloat(item.variation_original_price).toFixed(2)
+                    %>
+                  </span>
+                  <% } %>
+                </div>
+                <% } else { %>
+                <span>฿ 0.00</span>
+                <% } %>
+              </span>
             </div>
-
-            <div class="order-item">
-              <div class="order-item-placeholder"></div>
-              <div class="order-item-details">
-                <h3 class="order-item-title">Name</h3>
-                <p class="order-item-variant">variations</p>
-                <p class="order-item-quantity">Quantity</p>
-              </div>
-              <span class="order-item-price">Price</span>
-            </div>
+            <% }); %> <% } else { %>
+            <p>Your cart is empty.</p>
+            <% } %>
 
             <div class="delivery-section">
               <h3 class="delivery-title">Delivery Method</h3>
@@ -141,8 +188,13 @@
           </div>
 
           <div class="order-summary">
-            <span class="order-total-items">Total ... item(s)</span>
-            <span class="order-total-price">Total Price</span>
+            <span class="order-total-items"
+              >Total <%= cartItems ? cartItems.reduce((sum, item) => sum +
+              item.quantity, 0) : 0 %> item(s)</span
+            >
+            <span class="order-total-price"
+              >Total Price: ฿ <%= totalPrice %></span
+            >
           </div>
         </div>
       </main>
@@ -150,44 +202,196 @@
 
     <script>
       document.addEventListener("DOMContentLoaded", function () {
-        // Payment option selection
-        const paymentOptions = document.querySelectorAll(".payment-option");
-
-        paymentOptions.forEach((option) => {
-          option.addEventListener("click", function () {
-            // Remove selected class from all payment options
-            paymentOptions.forEach((opt) => {
-              opt.classList.remove("selected");
-            });
-
-            // Add selected class to clicked option
-            this.classList.add("selected");
-          });
-        });
-
-        // Delivery option selection
-        const deliveryOptions = document.querySelectorAll(".delivery-option");
-
-        deliveryOptions.forEach((option) => {
-          option.addEventListener("click", function () {
-            // Remove selected class from all delivery options
-            deliveryOptions.forEach((opt) => {
-              opt.classList.remove("selected");
-            });
-
-            // Add selected class to clicked option
-            this.classList.add("selected");
-          });
-        });
-      });
-    </script>
-    <script>
-      document.addEventListener("DOMContentLoaded", function () {
+        // Address card click handler
         const addressCard = document.getElementById("addressCard");
         if (addressCard) {
           addressCard.style.cursor = "pointer";
           addressCard.addEventListener("click", function () {
             window.location.href = "/address";
+          });
+        }
+      });
+
+      // Payment option selection
+      const paymentOptions = document.querySelectorAll(".payment-option");
+      paymentOptions.forEach((option) => {
+        option.addEventListener("click", function () {
+          paymentOptions.forEach((opt) => opt.classList.remove("selected"));
+          this.classList.add("selected");
+        });
+      });
+
+      let selectedDeliveryMethod = "Standard";
+
+      // Delivery option selection
+      const deliveryOptions = document.querySelectorAll(".delivery-option");
+      deliveryOptions.forEach((option) => {
+        option.addEventListener("click", function () {
+          deliveryOptions.forEach((opt) => opt.classList.remove("selected"));
+          this.classList.add("selected");
+          selectedDeliveryMethod = this.textContent.trim();
+          updateShippingPrice(selectedDeliveryMethod);
+        });
+      });
+
+      function updateShippingPrice(method) {
+        const shippingPriceElement = document.getElementById("shipping-price");
+        const totalPaymentElement = document.querySelector(
+          ".payment-info-total .payment-info-value"
+        );
+
+        if (!shippingPriceElement || !totalPaymentElement) {
+          console.error(
+            "Could not find shipping price or total payment elements"
+          );
+          return;
+        }
+
+        // Show loading state (optional)
+        // shippingPriceElement.textContent = "Loading...";
+
+        fetch("/api/get-shipping-price", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ deliveryMethod: method }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            console.log("API response:", data);
+
+            if (data.success) {
+              const fetchedShippingPrice = parseFloat(data.shippingPrice);
+              const originalShippingPriceText =
+                shippingPriceElement.textContent;
+
+              // แสดงค่าส่งที่ดึงมาได้ก่อน
+              shippingPriceElement.textContent =
+                fetchedShippingPrice.toFixed(2);
+
+              // จากนั้นทำการขีดฆ่าค่าที่แสดงอยู่เดิมและแทนที่ด้วย 0
+              if (!isNaN(parseFloat(originalShippingPriceText))) {
+                shippingPriceElement.innerHTML = `<span class="strikethrough">฿ ${parseFloat(
+                  originalShippingPriceText
+                ).toFixed(2)}</span> ฿ 0.00`;
+              } else {
+                shippingPriceElement.innerHTML = `<span class="strikethrough">฿ ${fetchedShippingPrice.toFixed(
+                  2
+                )}</span> ฿ 0.00`;
+              }
+
+              const orderPriceElement = document.querySelector(
+                ".payment-info-row .payment-info-value"
+              );
+              const orderPrice = parseFloat(
+                orderPriceElement.textContent.replace("฿ ", "")
+              );
+
+              const totalPrice = orderPrice + 0;
+              totalPaymentElement.textContent = `฿ ${totalPrice.toFixed(2)}`;
+
+              console.log(
+                `Updated via API for ${method}: Fetched Shipping = ฿${fetchedShippingPrice.toFixed(
+                  2
+                )}, Displayed Shipping = ฿ 0.00 (Strikethrough: ฿ ${parseFloat(
+                  originalShippingPriceText
+                ).toFixed(2)}), Total = ฿${totalPrice.toFixed(2)}`
+              );
+            } else {
+              console.error("API error:", data.message);
+              shippingPriceElement.textContent = "Error";
+            }
+          })
+          .catch((error) => {
+            console.error("Fetch error:", error);
+            shippingPriceElement.textContent = "Error";
+          });
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        // Address card click handler
+        const addressCard = document.getElementById("addressCard");
+        if (addressCard) {
+          addressCard.style.cursor = "pointer";
+          addressCard.addEventListener("click", function () {
+            window.location.href = "/address";
+          });
+        }
+
+        // Payment option selection
+        const paymentOptions = document.querySelectorAll(".payment-option");
+        paymentOptions.forEach((option) => {
+          option.addEventListener("click", function () {
+            paymentOptions.forEach((opt) => opt.classList.remove("selected"));
+            this.classList.add("selected");
+          });
+        });
+
+        let selectedDeliveryMethod = "Standard";
+
+        // Delivery option selection
+        const deliveryOptions = document.querySelectorAll(".delivery-option");
+        deliveryOptions.forEach((option) => {
+          option.addEventListener("click", function () {
+            deliveryOptions.forEach((opt) => opt.classList.remove("selected"));
+            this.classList.add("selected");
+            selectedDeliveryMethod = this.textContent.trim();
+            updateShippingPrice(selectedDeliveryMethod); // เรียก updateShippingPrice เมื่อเลือกวิธีส่ง
+          });
+        });
+
+        const shippingPriceElement = document.getElementById("shipping-price");
+        if (shippingPriceElement) {
+          // ตั้งค่าเริ่มต้นให้แสดงค่าส่งของ Standard
+          shippingPriceElement.textContent = "40.00";
+        }
+
+        // เรียก updateShippingPrice ด้วยค่าเริ่มต้นทันที
+        updateShippingPrice(selectedDeliveryMethod);
+
+        // Purchase button handler
+        const purchaseButton = document.querySelector(".purchase-button");
+        if (purchaseButton) {
+          purchaseButton.addEventListener("click", function (event) {
+            event.preventDefault();
+
+            const totalPaymentElement = document.querySelector(
+              ".payment-info-total .payment-info-value"
+            );
+            const currentTotalPrice = parseFloat(
+              totalPaymentElement.textContent.replace("฿ ", "")
+            );
+            const selectedPaymentMethod = document.querySelector(
+              ".payment-option.selected .payment-label"
+            ).textContent;
+
+            const deliveryMethodToSend = selectedDeliveryMethod;
+
+            const form = document.querySelector(
+              'form[action="/order-completed"]'
+            );
+            if (form) {
+              const methodInput = document.createElement("input");
+              methodInput.type = "hidden";
+              methodInput.name = "deliveryMethod";
+              methodInput.value = deliveryMethodToSend;
+              form.appendChild(methodInput);
+
+              const priceInput = document.createElement("input");
+              priceInput.type = "hidden";
+              priceInput.name = "totalPrice";
+              priceInput.value = currentTotalPrice;
+              form.appendChild(priceInput);
+
+              const paymentInput = document.createElement("input");
+              paymentInput.type = "hidden";
+              paymentInput.name = "paymentMethod";
+              paymentInput.value = selectedPaymentMethod;
+              form.appendChild(paymentInput);
+
+              form.submit();
+            } else {
+              console.error("Form with action '/order-completed' not found.");
+            }
           });
         }
       });

@@ -248,7 +248,7 @@
   color: #646464;
   font-size: 18px;
   font-weight: 600;
-  margin: 0 0 6px 0;
+  margin: 0 0 9px 0;
 }
 
 .order-item-variant {
@@ -266,6 +266,16 @@
 .order-item-price {
   color: #989ea9;
   font-size: 16px;
+}
+
+.price-container {
+  display: flex;
+  gap: 5px;
+}
+
+.price-current {
+  color: #373737;
+  font-weight: 500;
 }
 
 .delivery-section {

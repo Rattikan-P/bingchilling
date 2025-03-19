@@ -309,7 +309,151 @@
                             window.location.href = data.redirect;
                             return;
                         }
-                        throw new Error(data.message || 'An error occurred');
+
+                        function updateQuantityControls() {
+                            const selectedVariation = document.querySelector('.variation-btn.selected');
+                            if (!selectedVariation) return;
+
+                            const stock = parseInt(selectedVariation.dataset.stock);
+                            const currentQuantity = parseInt(quantityInput.value);
+
+                            if (stock <= 0) {
+                                increaseBtn.disabled = true;
+                                decreaseBtn.disabled = true;
+                                return;
+                            }
+
+                            increaseBtn.disabled = currentQuantity >= stock;
+                            decreaseBtn.disabled = currentQuantity <= 1;
+                        }
+
+                        // ถ้ามี Variations
+                        if (variationButtons.length > 0) {
+                            // เปิดใช้งานปุ่ม Add to Cart เมื่อเลือก Variation
+                            variationButtons.forEach(button => {
+                                button.addEventListener('click', function () {
+                                    variationButtons.forEach(btn => btn.classList.remove('selected'));
+                                    this.classList.add('selected');
+                                    const stock = parseInt(this.dataset.stock);
+                                    updateStockDisplay(stock);
+                                    quantityInput.value = 1;
+                                    updateQuantityControls();
+                                });
+                            });
+                            variationButtons[0].click();
+                        } else {
+                            // ถ้าไม่มี Variations ให้ปิดใช้งานปุ่ม Add to Cart
+                            addToCartBtn.disabled = true;
+                            addToCartBtn.classList.add('disabled');
+                        }
+
+                        increaseBtn.addEventListener('click', function () {
+                            if (this.disabled) return;
+                            const selectedVariation = document.querySelector('.variation-btn.selected');
+                            if (!selectedVariation) return;
+                            const stock = parseInt(selectedVariation.dataset.stock);
+                            const currentQuantity = parseInt(quantityInput.value);
+                            if (currentQuantity < stock) {
+                                quantityInput.value = currentQuantity + 1;
+                                updateQuantityControls();
+                            }
+                        });
+
+                        decreaseBtn.addEventListener('click', function () {
+                            if (this.disabled) return;
+                            const currentQuantity = parseInt(quantityInput.value);
+                            if (currentQuantity > 1) {
+                                quantityInput.value = currentQuantity - 1;
+                                updateQuantityControls();
+                            }
+                        });
+
+                        quantityInput.addEventListener('input', function () {
+                            const selectedVariation = document.querySelector('.variation-btn.selected');
+                            if (!selectedVariation) return;
+
+                            const stock = parseInt(selectedVariation.dataset.stock);
+                            let value = parseInt(this.value) || 0;
+
+                            this.value = this.value.replace(/[^0-9]/g, '');
+
+                            if (value < 1) {
+                                this.value = 1;
+                            }
+
+                            if (value > stock) {
+                                this.value = stock;
+                            }
+
+                            updateQuantityControls();
+                        });
+
+                        quantityInput.addEventListener('blur', function () {
+                            if (this.value === '' || parseInt(this.value) < 1) {
+                                this.value = 1;
+                                updateQuantityControls();
+                            }
+                        });
+
+                        addToCartBtn.addEventListener('click', function () {
+                            if (this.disabled) return;
+
+                            const selectedVariation = document.querySelector('.variation-btn.selected');
+                            const variationButtons = document.querySelectorAll('.variation-btn');
+
+                            if (!selectedVariation && variationButtons.length > 0) {
+                                alert('กรุณาเลือกตัวเลือกสินค้า');
+                                return;
+                            }
+
+                            let variationId = null;
+                            if (selectedVariation) {
+                                variationId = selectedVariation.dataset.variationId;
+                            }
+
+                            const stock = selectedVariation ? parseInt(selectedVariation.dataset.stock) : Infinity;
+                            const quantity = parseInt(quantityInput.value);
+                            const productId = "<%= product.product_id %>";
+                            const userId = "<%= user ? user.user_id : null %>";
+
+                            if (quantity < 1) {
+                                alert('จำนวนสินค้าต้องมากกว่า 0');
+                                return;
+                            }
+
+                            if (quantity > stock) {
+                                alert('จำนวนสินค้าที่สั่งเกินกว่าจำนวนที่มีในสต็อก');
+                                quantityInput.value = stock;
+                                updateQuantityControls();
+                                return;
+                            }
+
+                            const payload = {
+                                user_id: userId,
+                                product_id: productId,
+                                quantity: quantity
+                            };
+
+                            if (variationId) {
+                                payload.variation_id = variationId;
+                            }
+
+                            fetch("/cart/add-to-cart", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify(payload)
+                            })
+                                .then((response) => response.json())
+                                .then((data) => {
+                                    alert("เพิ่มสินค้าลงตะกร้าสำเร็จ!");
+                                    loadCartItemCount();
+
+                                })
+                                .catch((error) => {
+                                    console.error("เกิดข้อผิดพลาด:", error);
+                                    alert("เกิดข้อผิดพลาดในการเพิ่มสินค้า: " + error.message);
+                                });
+                        });
                     });
                 }
                 return response.json();
@@ -317,6 +461,7 @@
             .then((data) => {
                 if (data) {
                     alert(data.message || "Product successfully added to the cart 🩵");
+                    loadCartItemCount();
                 }
             })
             .catch((error) => {
@@ -326,13 +471,13 @@
     });
 });
 
-// สคริปต์ส่วนของ carousel ที่มีอยู่เดิม
+// carousel
 document.addEventListener("DOMContentLoaded", function () {
     const productCarousel = document.getElementById("productCarousel");
     const thumbnailItems = document.querySelectorAll(".thumbnail-item");
 
     if (productCarousel && thumbnailItems.length > 0) {
-        const bsCarousel = new bootstrap.Carousel(productCarousel); // สร้าง Instance ของ Bootstrap Carousel
+        const bsCarousel = new bootstrap.Carousel(productCarousel);
 
         productCarousel.addEventListener("slid.bs.carousel", (event) => {
             const carouselActiveIndex = event.to;
@@ -362,10 +507,11 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 });
-                </script>
-                <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-                    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-                    crossorigin="anonymous"></script>
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+     crossorigin="anonymous"></script>
+    <script src="/js/cart-utils.js"></script>
 </body>
 
 </html>
