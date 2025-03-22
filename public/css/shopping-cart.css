@@ -7,16 +7,15 @@
   font-family: Inter, -apple-system, Roboto, Helvetica, sans-serif;
   min-height: 100vh;
   position: relative;
-  margin-bottom: 0px;
+  margin-bottom: 0;
 }
 
 .cart-content {
   display: flex;
-  gap: 30px;
-  margin: 60px 120px;
+  gap: 15px;
+  margin: 30px 120px;
   overflow: visible; 
 }
-
 
 /* Cart Badge */
 .cart-count {
@@ -41,9 +40,8 @@
   flex: 2;
   background-color: #fff;
   border-radius: 12px;
-  padding: 25px;
+  padding: 20px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  
 }
 
 /* Select All Checkbox */
@@ -104,6 +102,7 @@
   padding: 20px 0;
   border-bottom: 1px solid #eee;
   transition: all 0.3s ease;
+  position: relative;
 }
 
 .product-item:hover {
@@ -285,16 +284,16 @@
 .order-summary {
   flex: 1;
   position: sticky;
-  top: 20px;
+  top: 10px;
   align-self: flex-start;
-  height: fit-content; /* เพิ่มบรรทัดนี้ */
-  z-index: 10; /* เพิ่มบรรทัดนี้เพื่อป้องกันการทับซ้อนกับ elements อื่น */
+  height: fit-content;
+  z-index: 10;
 }
 
 .summary-content {
   background-color: #f5f5f5;
   border-radius: 5px;
-  padding: 25px;
+  padding: 20px;
 }
 
 .summary-title {
@@ -338,7 +337,7 @@
   font-weight: 600;
 }
 
-/* Payment and Shopping Buttons - KEEPING ORIGINAL STYLES */
+/* Payment and Shopping Buttons */
 .payment-btn,
 .shopping-btn {
   width: 100%;
@@ -401,64 +400,6 @@
   margin-top: 5px;
 }
 
-/* Responsive Styles */
-@media (max-width: 991px) {
-  .cart-content {
-    flex-direction: column;
-  }
-
-  .order-summary {
-    margin-top: 30px;
-  }
-}
-
-@media (max-width: 768px) {
-  .product-item {
-    flex-wrap: wrap;
-    gap: 15px;
-  }
-
-  .product-img-cart {
-    width: 100px;
-    height: 100px;
-  }
-
-  .delete-btn {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-  }
-
-  .product-details {
-    width: calc(100% - 120px);
-  }
-
-  .checkbox-container {
-    margin-right: 10px;
-  }
-}
-
-@media (max-width: 480px) {
-  .cart-page {
-    padding: 10px;
-  }
-
-  .products-section,
-  .summary-content {
-    padding: 15px;
-  }
-
-  .product-name {
-    font-size: 14px;
-  }
-
-  .unit-price,
-  .quantity-value,
-  .stock-quantity {
-    font-size: 13px;
-  }
-}
-
 .quantity-container {
   display: flex;
   align-items: center;
@@ -469,7 +410,379 @@
 .stock-quantity {
   font-size: 14px;
   color: #777;
-  margin-top: 5px; /* Remove the top margin */
+  margin-top: 5px;
 }
 
+/* Responsive Styles - ปรับปรุงใหม่สำหรับมือถือ */
+@media (max-width: 991px) {
+  .cart-content {
+    flex-direction: column;
+    margin: 15px;
+    gap: 10px;
+  }
 
+  .order-summary {
+    margin-top: 10px;
+    position: static;
+  }
+}
+
+/* Medium screens */
+@media (max-width: 768px) {
+  .cart-content {
+    margin: 10px;
+  }
+
+  .order-summary {
+    margin-top: 10px;
+  }
+  
+  .products-section {
+    padding: 10px;
+    border-radius: 8px;
+  }
+  
+  .product-item {
+    padding: 15px 0;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  
+  .checkbox-container {
+    align-self: flex-start;
+    margin-top: 10px;
+  }
+  
+  .product-img-cart {
+    width: 80px;
+    height: 80px;
+  }
+  
+  .product-details {
+    width: calc(100% - 130px);
+  }
+  
+  .delete-btn {
+    position: absolute;
+    top: 10px;
+    right: 0;
+    margin: 0;
+    font-size: 16px;
+    padding: 5px;
+  }
+  
+  .summary-content {
+    padding: 10px;
+  }
+}
+
+/* Mobile Styles - แก้ไขและปรับปรุงให้ดีขึ้น */
+@media (max-width: 480px) {
+  /* ทำให้ navbar ไม่ถูกบังโดย order-summary */
+  nav {
+    position: relative !important;
+    z-index: 999 !important; /* ค่าสูงสุด */
+  }
+  
+  .cart-page {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  
+  .cart-content {
+    margin: 0;
+    gap: 0;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    position: relative;
+    padding-bottom: 210px; /* เพิ่ม padding ด้านล่างเพื่อให้มีพื้นที่สำหรับ order-summary */
+  }
+  
+  .products-section {
+    padding: 10px;
+    box-shadow: none;
+    border-radius: 0;
+    flex: 1;
+    overflow-y: auto;
+  }
+  
+  .select-all-container {
+    padding: 10px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid #eee;
+    position: sticky;
+    top: 0;
+    background-color: #fff;
+    z-index: 5;
+  }
+  
+  .product-item {
+    padding: 15px 10px;
+    border-bottom: 1px solid #eee;
+    position: relative;
+    gap: 10px;
+  }
+  
+  /* ปรับแต่ง checkbox ให้เหมาะสมกับมือถือ */
+  .select-all-checkbox, 
+  .product-checkbox {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .checkbox-container {
+    gap: 5px;
+  }
+  
+  .checkbox-label {
+    font-size: 14px;
+  }
+  
+  /* ปรับขนาดรูปสินค้า */
+  .product-img-cart {
+    width: 80px;
+    height: 80px;
+    border-radius: 5px;
+  }
+  
+  /* ปรับแต่งชื่อสินค้า */
+  .product-name {
+    font-size: 14px;
+    line-height: 1.3;
+    margin-right: 20px; /* เพื่อไม่ให้ทับกับปุ่มลบ */
+  }
+  
+  /* ปรับแต่งปุ่ม variation */
+  .variations-btn {
+    padding: 4px 10px;
+    font-size: 12px;
+    margin-top: 3px;
+  }
+  
+  /* ปรับแต่งราคา */
+  .unit-price {
+    margin: 5px 0;
+    font-size: 14px;
+  }
+  
+  /* ปรับแต่งส่วนควบคุมจำนวน */
+  .quantity-control {
+    height: 28px;
+  }
+  
+  .quantity-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+  
+  .quantity-value {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  
+  .quantity-container {
+    gap: 10px;
+  }
+  
+  .stock-quantity {
+    font-size: 12px;
+  }
+  
+  /* ปรับแต่งปุ่มลบ */
+  .delete-btn {
+    font-size: 16px;
+    height: auto;
+    width: auto;
+    padding: 5px;
+    top: 10px;
+    right: 5px;
+  }
+  
+  /* ปรับปรุงส่วนสรุปคำสั่งซื้อใหม่ - แก้ไขให้อยู่ด้านล่างเท่านั้น */
+  .order-summary {
+    position: fixed; /* กำหนดเป็น fixed แทน sticky */
+    bottom: 0; /* ติดกับด้านล่างของหน้าจอ */
+    top: auto !important; /* ให้มั่นใจว่าไม่ไปอยู่ด้านบน */
+    left: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    z-index: 50; /* ค่าต่ำกว่า navbar */
+    background-color: transparent;
+    transition: transform 0.3s ease;
+  }
+  
+  /* สำหรับการซ่อน order-summary เมื่อเลื่อนลง */
+  .order-summary.scroll-down {
+    transform: translateY(100%);
+  }
+  
+  .summary-content {
+    border-radius: 15px 15px 0 0; /* เพิ่มความโค้งมนด้านบน */
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    padding: 15px;
+    width: 100%;
+    margin: 0 auto;
+    background-color: white; /* เปลี่ยนเป็นสีขาวเพื่อความสว่าง */
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.1); /* เพิ่ม shadow effect */
+  }
+  
+  /* เพิ่ม animation เมื่อเลือกสินค้า */
+  .order-summary.highlight .summary-content {
+    animation: highlight-summary 1s ease;
+  }
+  
+  @keyframes highlight-summary {
+    0%, 100% { background-color: white; }
+    50% { background-color: #f9f9f9; }
+  }
+  
+  .summary-title {
+    font-size: 16px;
+    margin-bottom: 15px;
+    text-align: center; /* จัดชื่อให้อยู่ตรงกลาง */
+    color: #444;
+    position: relative;
+  }
+  
+  .summary-row {
+    margin-bottom: 10px;
+    padding: 0 5px; /* เพิ่ม padding ด้านข้าง */
+  }
+  
+  /* เพิ่มสไตล์พิเศษสำหรับแถวแสดงยอดรวม */
+  .total-row {
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px solid #eee;
+  }
+  
+  .subtotal-label,
+  .discount-label,
+  .total-label,
+  .amount,
+  .total-amount {
+    font-size: 14px;
+  }
+  
+  .total-label,
+  .total-amount {
+    font-size: 16px; /* เพิ่มขนาดตัวอักษรสำหรับยอดรวม */
+    font-weight: 700; /* เพิ่มความหนาตัวอักษร */
+    color: #333;
+  }
+  
+  /* ปรับแต่งปุ่มชำระเงินและช้อปต่อ */
+  .payment-btn, 
+  .shopping-btn {
+    padding: 14px; /* เพิ่มความสูงของปุ่ม */
+    font-size: 15px;
+    margin-top: 15px;
+    border-radius: 8px; /* เพิ่มความโค้งมน */
+    max-width: 100%;
+    font-weight: 700;
+    letter-spacing: 0.5px; /* เพิ่มระยะห่างตัวอักษร */
+  }
+  
+  .payment-btn {
+    background-color: #606060;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); /* เพิ่ม shadow effect */
+  }
+  
+  .payment-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+  
+  .shopping-btn {
+    background-color: #f5f5f5;
+    color: #444;
+    margin-bottom: 0;
+    border: 1px solid #e0e0e0; /* เพิ่มเส้นขอบ */
+  }
+  
+  /* ปรับแต่งสำหรับกรณีที่ตะกร้าว่าง */
+  .empty-cart-message {
+    padding: 40px 20px;
+    font-size: 15px;
+    color: #666;
+    background-color: #fafafa;
+    border-radius: 8px;
+    margin: 30px 15px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    text-align: center;
+  }
+}
+
+/* ปรับเพิ่มเติมสำหรับหน้าจอเล็กมาก */
+@media (max-width: 360px) {
+  .product-img-cart {
+    width: 70px;
+    height: 70px;
+  }
+  
+  .product-details {
+    width: calc(100% - 100px);
+  }
+  
+  .product-name {
+    font-size: 13px;
+  }
+  
+  .unit-price {
+    font-size: 13px;
+  }
+  
+  .variations-btn {
+    font-size: 11px;
+  }
+  
+  .quantity-btn {
+    width: 25px;
+    height: 25px;
+  }
+  
+  .quantity-control {
+    height: 25px;
+  }
+  
+  .summary-title {
+    font-size: 15px;
+  }
+  
+  .subtotal-label,
+  .discount-label,
+  .total-label,
+  .amount,
+  .total-amount {
+    font-size: 13px;
+  }
+  
+  .total-label,
+  .total-amount {
+    font-size: 15px;
+  }
+  
+  .payment-btn, 
+  .shopping-btn {
+    padding: 12px;
+    font-size: 14px;
+  }
+  
+  /* ปรับรูปแบบสำหรับจอเล็กมาก */
+  .cart-content {
+    padding-bottom: 200px; /* ปรับ padding ให้เล็กลงเล็กน้อย */
+  }
+}
+
+/* ปรับแต่ง footer ให้แสดงผลถูกต้องกับ order-summary */
+footer, .simple-footer, .footer {
+  margin-top: 0;
+  position: relative;
+  z-index: 40; /* ค่า z-index น้อยกว่า order-summary */
+}
