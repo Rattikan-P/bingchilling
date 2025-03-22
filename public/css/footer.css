@@ -1,129 +1,327 @@
 .simple-footer {
-    background-color: #333;
-    color: #fff;
-    padding: 20px 0;
-    font-family: 'Arial', sans-serif;
-    margin-top: 30px;
+  background-color: #333;
+  color: #fff;
+  padding: 15px 0 0 0; /* ลดพื้นที่ด้านบนลงมาก */
+  font-family: 'Arial', sans-serif;
+  margin-top: 20px; /* ลดระยะห่างจากเนื้อหาด้านบน */
+}
+
+.footer-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.footer-logo {
+  margin-bottom: 15px;
+}
+
+.footer-logo h3 {
+  margin: 0 0 5px 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.footer-logo p {
+  margin: 0;
+  font-size: 12px;
+  color: #ccc;
+}
+
+.footer-links {
+  display: flex;
+  gap: 25px;
+  margin: 10px 0;
+  align-items: center;
+}
+
+.footer-links a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 30px;
+  transition: color 0.3s ease;
+  position: relative;
+}
+
+.footer-links a:not(.logo-link)::after {
+  content: '';
+  position: absolute;
+  width: 10;
+  height: 10px;
+  bottom: -4px;
+  left: 0;
+  background-color: #c36f66;
+  transition: width 0.3s ease;
+}
+
+.footer-links a:not(.logo-link):hover::after {
+  width: 100%;
+}
+
+.footer-links a:hover {
+  color: #c36f66;
+}
+
+.logo-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-image {
+  height: 65px;
+  width: auto;
+  transition: transform 0.3s ease;
+}
+
+.logo-image:hover {
+  transform: scale(1.1);
+}
+
+.footer-team {
+  margin-bottom: 15px;
+}
+
+.footer-team h4 {
+  margin: 0 0 10px 0;
+  font-size: 16px;
+  position: relative;
+  padding-bottom: 6px;
+}
+
+.footer-team h4::after {
+  content: '';
+  position: absolute;
+  width: 30px;
+  height: 2px;
+  bottom: 0;
+  left: 0;
+  background-color: #c36f66;
+}
+
+.team-members {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.team-member {
+  text-align: center;
+  transition: transform 0.3s ease;
+}
+
+.team-member:hover {
+  transform: translateY(-3px);
+}
+
+.member-image-container {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid #fff;
+  margin: 0 auto;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.team-member img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.team-member:hover img {
+  transform: scale(1.1);
+}
+
+.team-member p {
+  margin: 5px 0 0 0;
+  font-size: 12px;
+  color: #ddd;
+  font-weight: 500;
+}
+
+.footer-bottom {
+  background-color: #222;
+  padding: 8px 0; /* ลดช่องว่างบนล่าง */
+  text-align: center;
+  margin-top: 10px; /* ลดช่องว่างด้านบน */
+}
+
+.footer-bottom p {
+  margin: 0;
+  font-size: 12px;
+  color: #aaa;
+}
+
+/* Responsive styles for tablets */
+@media (max-width: 900px) {
+  .footer-container {
+    gap: 20px;
+  }
+  
+  .footer-logo, .footer-links, .footer-team {
+    flex-basis: 30%;
+  }
+  
+  .team-members {
+    gap: 12px;
+  }
+}
+
+/* Responsive styles for mobile */
+@media (max-width: 767px) {
+  .simple-footer {
+    padding-top: 12px; /* ลดช่องว่างด้านบนมากขึ้น */
   }
   
   .footer-container {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 0 15px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px; /* ลดช่องว่างระหว่างส่วนต่างๆ */
+  }
+  
+  .footer-logo, .footer-team, .footer-links {
+    width: 100%;
+    text-align: center;
   }
   
   .footer-logo h3 {
-    margin: 0 0 5px 0;
     font-size: 18px;
   }
   
   .footer-logo p {
-    margin: 0;
-    font-size: 14px;
-    color: #ccc;
-  }
-  
-  .footer-links {
-    display: flex;
-    gap: 20px;
-    margin-top: 10px;
-  }
-  
-  .footer-links a {
-    color: #fff;
-    text-decoration: none;
-    font-size: 14px;
-  }
-  
-  .footer-links a:hover {
-    text-decoration: none;
-    color: #c36f66;
+    font-size: 11px;
   }
   
   .footer-team h4 {
-    margin: 0 0 10px 0;
-    font-size: 16px;
+    font-size: 15px;
+    margin-bottom: 8px;
+  }
+  
+  .footer-team h4::after {
+    left: 50%;
+    transform: translateX(-50%);
+    width: 25px;
+  }
+  
+  /* Change order for mobile */
+  .footer-logo {
+    order: 1;
+    margin-bottom: 8px; /* ลดระยะห่าง */
+  }
+  
+  .footer-team {
+    order: 2;
+    margin-bottom: 8px; /* ลดระยะห่าง */
+  }
+  
+  .footer-links {
+    order: 3;
+    justify-content: center;
+    margin: 8px 0; /* เพิ่มระยะห่างเล็กน้อย */
+    gap: 20px; /* เพิ่มช่องว่างระหว่างลิงก์ */
+  }
+  
+  .footer-links a {
+    font-size: 14px; /* เพิ่มขนาดฟอนต์ */
   }
   
   .team-members {
-    display: flex;
-    gap: 10px;
+    justify-content: center;
+    gap: 10px; /* ลดช่องว่างระหว่างสมาชิก */
+  }
+  
+  .logo-image {
+    height: 30px; /* เพิ่มขนาดโลโก้ */
+  }
+
+  .footer-bottom {
+    margin-top: 8px;
+    padding: 6px 0;
+  }
+  
+  .footer-bottom p {
+    font-size: 11px;
+  }
+}
+
+/* Extra small devices */
+@media (max-width: 480px) {
+  .footer-links {
+    gap: 15px; /* เพิ่มช่องว่าง */
+    flex-wrap: wrap;
+  }
+  
+  .footer-links a {
+    font-size: 18px; /* เพิ่มขนาดฟอนต์ */
+  }
+  
+  .logo-image {
+    height: 30px; /* เพิ่มขนาดโลโก้ */
+  }
+  
+  .team-members {
+    gap: 8px;
   }
   
   .team-member {
-    text-align: center;
+    width: calc(25% - 6px); /* 4 คนในแถวเดียว */
+    margin-bottom: 6px;
   }
   
-  .team-member img {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid #fff;
+  .member-image-container {
+    width: 40px;
+    height: 40px;
   }
   
   .team-member p {
-    margin: 5px 0 0 0;
-    font-size: 12px;
-    color: #ccc;
+    font-size: 10px;
+    margin-top: 3px;
+  }
+}
+
+/* Very small mobile devices - ตามภาพตัวอย่างใหม่ */
+@media (max-width: 350px) {
+  .simple-footer {
+    padding-top: 10px;
   }
   
-  /* Responsive styles for tablets */
-  @media (max-width: 900px) {
-    .team-members {
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-    
-    .team-member {
-      margin-bottom: 10px;
-    }
+  .footer-links {
+    flex-direction: row; /* เปลี่ยนเป็นแนวนอนตามภาพ */
+    justify-content: center;
+    gap: 15px; /* เพิ่มช่องว่าง */
+    margin: 10px 0; /* เพิ่มระยะห่าง */
   }
   
-  /* Responsive styles for mobile */
-  @media (max-width: 767px) {
-    .footer-container {
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 20px;
-    }
-    
-    .footer-logo, .footer-team, .footer-links {
-      width: 100%;
-      text-align: center;
-    }
-    
-    /* Change order for mobile */
-    .footer-logo {
-      order: 1;
-    }
-    
-    .footer-team {
-      order: 2;
-    }
-    
-    .footer-links {
-      order: 3;
-      justify-content: center;
-    }
-    
-    .team-members {
-      justify-content: center;
-    }
+  .footer-links a {
+    font-size: 14px; /* เพิ่มขนาดฟอนต์ */
   }
   
-  /* Extra small devices */
-  @media (max-width: 480px) {
-    .team-members {
-      flex-wrap: wrap;
-    }
-    
-    .team-member {
-      width: 40%;
-      margin-bottom: 15px;
-    }
+  .logo-image {
+    height: 26px; /* เพิ่มขนาดโลโก้ */
   }
+  
+  .team-member {
+    width: 70px; /* กำหนดความกว้างแบบตายตัว */
+  }
+  
+  .member-image-container {
+    width: 35px; /* คงขนาดรูปภาพ */
+    height: 35px;
+  }
+  
+  .team-members {
+    justify-content: space-around; /* กระจายสมาชิกอย่างเท่าเทียม */
+  }
+  
+  .footer-team h4 {
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+}
