@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>bingChilling</title>
+    <link rel="icon" href="/public/images/favicon.ico" type="image/png" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/css/category-nav.css" />
+    <link rel="stylesheet" href="/css/search-nav.css" />
+    <link rel="stylesheet" href="/css/footer.css" />
+    <link rel="stylesheet" href="/public/css/popnow.css">
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+  </head>
+  <body>
+    <div class="home-page">
+      <%- include('./partials/navbar') %>
+
+      <div class="popmart-container">
+        <header class="popmart-header">
+          <h1>🎁 Arttoy Random Box</h1>
+          <p>Choose a box to see what mystery item you'll get!</p>
+        </header>
+
+        <main>
+          <div class="box-grid" id="boxContainer"></div>
+          <div class="button-container">
+            <button id="resetBtn" class="reset-btn">🔄 Reset All Boxes</button>
+          </div>
+        </main>
+
+        <div class="modal" id="modal">
+          <div class="modal-content">
+            <div class="box-animation" id="boxAnimation">📦</div>
+            <div class="unboxing-sequence" id="unboxingSequence">
+              <div class="shaking-box">📦</div>
+              <div class="progress-bar">
+                <div class="progress-fill"></div>
+              </div>
+              <div class="unboxing-text">Opening box...</div>
+            </div>
+            <div class="result-card" id="resultCard"></div>
+            <button id="closeModal" class="close-btn">Close</button>
+          </div>
+        </div>
+
+        <div class="rarity-info">
+          <div class="info-icon">ℹ️</div>
+          <div class="info-content">
+            <h3>Item Rarity Information</h3>
+            <ul>
+              <li>
+                <span class="rarity-badge common">Common</span> - 30% chance
+              </li>
+              <li>
+                <span class="rarity-badge secret">Secret</span> - 5% chance
+              </li>
+              <li>
+                <span class="rarity-badge hidden-secret">Hidden Secret</span> -
+                2% chance
+              </li>
+            </ul>
+            <p>Open all 6 boxes to collect the complete set!</p>
+          </div>
+        </div>
+
+        <canvas id="confettiCanvas"></canvas>
+      </div>
+
+      <script>
+        // Toy collection data with probability weights
+        const toys = [
+          {
+            name: "A HAPPY DUCK",
+            rarity: "Common",
+            image: "public/images/popnow/AHAPPYDUCK.png",
+            weight: 30, // higher weight = more common
+          },
+          {
+            name: "RAINBOW UMBRELLA",
+            rarity: "Common",
+            image: "public/images/popnow/RAINBOWUMBRELLA.png",
+            weight: 30,
+          },
+          {
+            name: "SUMMER TRIP",
+            rarity: "Common",
+            image: "public/images/popnow/SUMMERTRIP.png",
+            weight: 30,
+          },
+          {
+            name: "ANICESCULPTURE",
+            rarity: "Secret",
+            image: "public/images/popnow/ANICESCULPTURE.png",
+            weight: 5,
+          },
+          {
+            name: "A RESONABLEFISH",
+            rarity: "Secret",
+            image: "public/images/popnow/ARESONABLEFISH.png",
+            weight: 5,
+          },
+          {
+            name: "SEAELF",
+            rarity: "Hidden Secret",
+            image: "public/images/popnow/SEAELF.png",
+            weight: 2,
+          },
+        ];
+
+        // Keep track of toys that have been drawn
+        let drawnToys = [];
+
+        // Keep track of remaining toys for display
+        let remainingToys = [...toys.map((toy) => toy.name)];
+
+        // Suspense messages during unboxing
+        const unboxingMessages = [
+          "Opening box...",
+          "Something's inside...",
+          "What could it be?",
+          "Looks interesting...",
+          "Almost there...",
+          "So exciting!",
+        ];
+
+        // Additional exciting messages for rare items
+        const excitingMessages = [
+          "Something special!",
+          "This feels different...",
+          "Something's glowing!",
+          "Never seen this before!",
+          "Wow! What is that?!",
+        ];
+
+        // Dramatic moment messages
+        const dramaticMessages = [
+          "Wait a minute!",
+          "Oh my goodness!",
+          "Is that what I think it is?!",
+          "No way!",
+          "Incredible!",
+        ];
+
+        // Enhanced random selection with dynamic probability adjustment
+        function getRandomToy() {
+          // Filter out toys that have already been drawn
+          const availableToys = toys.filter(
+            (toy) => !drawnToys.includes(toy.name)
+          );
+
+          // If all toys have been drawn, use all toys (shouldn't happen normally)
+          if (availableToys.length === 0) {
+            return toys[Math.floor(Math.random() * toys.length)];
+          }
+
+          // Special case: If there's only one toy left, return it
+          if (availableToys.length === 1) {
+            const lastToy = availableToys[0];
+            drawnToys.push(lastToy.name);
+            remainingToys = remainingToys.filter(
+              (name) => name !== lastToy.name
+            );
+            return lastToy;
+          }
+
+          // Check if we're missing any rare types
+          const missingHiddenSecret =
+            !drawnToys.includes("SEAELF") &&
+            remainingToys.includes("SEAELF") &&
+            drawnToys.length >= 4;
+
+          const missingSecrets = availableToys.filter(
+            (toy) => toy.rarity === "Secret"
+          );
+          const missingSecret =
+            missingSecrets.length > 0 && drawnToys.length >= 3;
+
+          // Increase chance of getting missing types as you open more boxes
+          let selectedToy;
+
+          // Force hidden secret to appear if it's one of the last boxes
+          if (missingHiddenSecret && drawnToys.length >= 5) {
+            selectedToy = availableToys.find((toy) => toy.name === "SEAELF");
+          }
+          // Increase chance for secrets in later draws
+          else if (
+            missingSecret &&
+            Math.random() < 0.4 &&
+            drawnToys.length >= 4
+          ) {
+            selectedToy =
+              missingSecrets[Math.floor(Math.random() * missingSecrets.length)];
+          }
+          // Otherwise use weighted random selection
+          else {
+            // Calculate total weight of available toys
+            const totalWeight = availableToys.reduce(
+              (sum, toy) => sum + toy.weight,
+              0
+            );
+
+            // Get a random number between 0 and totalWeight
+            let random = Math.random() * totalWeight;
+
+            // Find the toy that corresponds to the random value
+            for (const toy of availableToys) {
+              random -= toy.weight;
+              if (random <= 0) {
+                selectedToy = toy;
+                break;
+              }
+            }
+
+            // If somehow we didn't select a toy, pick the first available one
+            if (!selectedToy) {
+              selectedToy = availableToys[0];
+            }
+          }
+
+          // Add the toy name to our drawn list
+          drawnToys.push(selectedToy.name);
+
+          // Remove from remaining toys
+          const index = remainingToys.indexOf(selectedToy.name);
+          if (index > -1) {
+            remainingToys.splice(index, 1);
+          }
+
+          return selectedToy;
+        }
+
+        // Create super large mystery boxes with number indicators
+        function createBoxes() {
+          const container = document.getElementById("boxContainer");
+          container.innerHTML = "";
+
+          for (let i = 0; i < 6; i++) {
+            const box = document.createElement("div");
+            box.className = "box";
+
+            // Add box number indicator
+            const boxNumber = document.createElement("div");
+            boxNumber.className = "box-number";
+            boxNumber.textContent = i + 1;
+
+            // Add box shine effect div
+            const boxShine = document.createElement("div");
+            boxShine.className = "box-shine";
+
+            const boxImg = document.createElement("img");
+            boxImg.src = "/public/images/popnow/box_actual.png";
+            boxImg.alt = "Mystery Box";
+            boxImg.loading = "lazy"; // Add lazy loading for better performance
+
+            box.appendChild(boxImg);
+            box.appendChild(boxNumber);
+            box.appendChild(boxShine);
+            box.addEventListener("click", () => handleBoxClick(box));
+            container.appendChild(box);
+
+            // Add quick animation to each box as they appear
+            setTimeout(() => {
+              box.classList.add("box-appear");
+            }, i * 100);
+          }
+
+          // Update box hover effects
+          document.querySelectorAll(".box").forEach((box) => {
+            box.addEventListener("mouseenter", () => {
+              box.classList.add("hover-effect");
+            });
+
+            box.addEventListener("mouseleave", () => {
+              box.classList.remove("hover-effect");
+            });
+          });
+        }
+
+        // Track opened boxes
+        let openedBoxes = new Set();
+
+        // Handle box click event
+        function handleBoxClick(box) {
+          // Get box index
+          const boxes = document.querySelectorAll(".box");
+          const boxIndex = Array.from(boxes).indexOf(box);
+
+          // Prevent opening the same box twice
+          if (openedBoxes.has(boxIndex)) {
+            showMessage(
+              "This box has already been opened! Please choose another box."
+            );
+            return;
+          }
+
+          // Mark box as opened
+          openedBoxes.add(boxIndex);
+
+          // Add visual indication that box is opened
+          box.classList.add("opened");
+          box.classList.remove("hover-effect");
+
+          const modal = document.getElementById("modal");
+          const resultCard = document.getElementById("resultCard");
+          const boxAnimation = document.getElementById("boxAnimation");
+          const unboxingSequence = document.getElementById("unboxingSequence");
+
+          // Reset and show modal
+          resultCard.style.display = "none";
+          boxAnimation.style.display = "none";
+          unboxingSequence.style.display = "flex"; // Changed to flex for better layout
+          modal.style.display = "flex";
+
+          // Enforce consistent modal styling
+          const modalContent = document.querySelector(".modal-content");
+          if (modalContent) {
+            modalContent.style.minHeight = "520px";
+            modalContent.style.display = "flex";
+            modalContent.style.flexDirection = "column";
+            modalContent.style.justifyContent = "space-between";
+          }
+
+          // Update progress bar color based on what's left
+          updateProgressBarColor();
+
+          // Play unboxing sound (if implemented)
+          playSound("unbox");
+
+          // Get random toy ahead of time (non-duplicate)
+          const randomToy = getRandomToy();
+
+          // Extended suspense sequence
+          startUnboxingSequence(randomToy);
+        }
+
+        // Update progress bar color based on what's available
+        function updateProgressBarColor() {
+          const progressFill = document.querySelector(".progress-fill");
+
+          // Check if any Hidden Secret items remain
+          if (remainingToys.includes("SEAELF")) {
+            progressFill.style.backgroundColor = "var(--progress-ultra-color)";
+          }
+          // Check if any Secret items remain
+          else if (
+            remainingToys.includes("ANICESCULPTURE") ||
+            remainingToys.includes("A RESONABLEFISH")
+          ) {
+            progressFill.style.backgroundColor = "var(--progress-rare-color)";
+          }
+          // Otherwise use default color
+          else {
+            progressFill.style.backgroundColor = "var(--progress-color)";
+          }
+        }
+
+        // Unboxing sequence with suspense
+        function startUnboxingSequence(toy) {
+          const unboxingText = document.querySelector(".unboxing-text");
+          const progressFill = document.querySelector(".progress-fill");
+          const shakingBox = document.querySelector(".shaking-box");
+          const unboxingSequence = document.getElementById("unboxingSequence");
+          const resultCard = document.getElementById("resultCard");
+
+          // Start with empty progress
+          progressFill.style.width = "0%";
+
+          // Get rarity factor - more suspense for rarer items
+          let suspenseFactor = 1;
+          if (toy.rarity === "Secret") {
+            suspenseFactor = 1.5;
+            // Change shaking box appearance for Secret items
+            shakingBox.classList.add("rare-box");
+          } else if (toy.rarity === "Hidden Secret") {
+            suspenseFactor = 2;
+            // Change shaking box appearance for Hidden Secret items
+            shakingBox.classList.add("ultra-rare-box");
+          }
+
+          // Total unboxing time based on rarity (2-4 seconds)
+          const totalTime = 2000 * suspenseFactor;
+          const steps = 7; // Increased number of steps for more drama
+          const timePerStep = totalTime / steps;
+
+          // Add shaking animation
+          shakingBox.classList.add("shake");
+
+          // Change text and progress in steps
+          let currentStep = 0;
+
+          const unboxInterval = setInterval(() => {
+            currentStep++;
+
+            // Update progress bar
+            const progress = (currentStep / steps) * 100;
+            progressFill.style.width = `${progress}%`;
+
+            // Change message
+            if (currentStep < steps) {
+              // For rare items, add more exciting messages
+              let messageIndex;
+
+              if (toy.rarity === "Hidden Secret") {
+                if (currentStep >= 4) {
+                  // Ultra rare gets dramatic messages
+                  unboxingText.classList.add("exciting");
+                  messageIndex = Math.floor(
+                    Math.random() * dramaticMessages.length
+                  );
+                  unboxingText.textContent = dramaticMessages[messageIndex];
+                } else if (currentStep >= 2) {
+                  // Earlier steps get exciting messages
+                  unboxingText.classList.add("exciting");
+                  messageIndex = Math.floor(
+                    Math.random() * excitingMessages.length
+                  );
+                  unboxingText.textContent = excitingMessages[messageIndex];
+                } else {
+                  messageIndex = Math.min(
+                    currentStep,
+                    unboxingMessages.length - 1
+                  );
+                  unboxingText.textContent = unboxingMessages[messageIndex];
+                }
+              } else if (toy.rarity === "Secret" && currentStep >= 3) {
+                unboxingText.classList.add("exciting");
+                messageIndex = Math.floor(
+                  Math.random() * excitingMessages.length
+                );
+                unboxingText.textContent = excitingMessages[messageIndex];
+              } else {
+                messageIndex = Math.min(
+                  currentStep,
+                  unboxingMessages.length - 1
+                );
+                unboxingText.textContent = unboxingMessages[messageIndex];
+              }
+
+              // Increase shake intensity for rarer items
+              if (currentStep >= 3 && toy.rarity !== "Common") {
+                shakingBox.classList.remove("shake");
+                shakingBox.classList.add("shake-intense");
+              }
+
+              // Extra dramatic pause for Hidden Secret items at 80%
+              if (
+                toy.rarity === "Hidden Secret" &&
+                currentStep === Math.floor(steps * 0.8)
+              ) {
+                clearInterval(unboxInterval);
+
+                // Dramatic pause
+                setTimeout(() => {
+                  unboxingText.textContent = "OH MY GOODNESS! WHAT IS THAT?!";
+                  unboxingText.classList.add("ultra-exciting");
+                  shakingBox.classList.add("glow-effect");
+
+                  // Add a dramatic flash effect
+                  const flash = document.createElement("div");
+                  flash.className = "flash-effect";
+                  document.querySelector(".modal-content").appendChild(flash);
+
+                  // Resume after pause
+                  setTimeout(() => {
+                    if (document.querySelector(".flash-effect")) {
+                      document.querySelector(".flash-effect").remove();
+                    }
+                    resumeUnboxingSequence();
+                  }, 1000);
+                }, 500);
+
+                return;
+              }
+            }
+
+            // Last step - reveal the toy
+            if (currentStep === steps) {
+              finishUnboxingSequence();
+            }
+
+            function resumeUnboxingSequence() {
+              // Continue with the interval
+              unboxInterval = setInterval(() => {
+                currentStep++;
+                const progress = (currentStep / steps) * 100;
+                progressFill.style.width = `${progress}%`;
+
+                if (currentStep === steps) {
+                  finishUnboxingSequence();
+                }
+              }, timePerStep);
+            }
+
+            function finishUnboxingSequence() {
+              clearInterval(unboxInterval);
+              shakingBox.classList.remove(
+                "shake",
+                "shake-intense",
+                "glow-effect",
+                "rare-box",
+                "ultra-rare-box"
+              );
+              unboxingText.classList.remove("exciting", "ultra-exciting");
+
+              // Format rarity class name (handle spaces for CSS)
+              const rarityClass = toy.rarity.toLowerCase().replace(/\s+/g, "-");
+
+              // Update result card with more dramatic presentation
+              resultCard.innerHTML = `
+          <div class="result-wrapper ${rarityClass}-result">
+            <div class="result-header">
+              <div class="rarity-tag rarity-${rarityClass}">${toy.rarity}</div>
+              <h2>You got: ${toy.name} 🎉</h2>
+            </div>
+            <div class="result-image-container">
+              <img src="${toy.image}" alt="${toy.name}" class="result-image">
+            </div>
+            <div class="collection-status">
+              <p>Collected: ${6 - remainingToys.length}/6 items</p>
+            </div>
+          </div>
+        `;
+
+              // Apply consistent styling to result wrapper after creation
+              const resultWrapper = resultCard.querySelector(".result-wrapper");
+              if (resultWrapper) {
+                resultWrapper.style.minHeight = "350px";
+                resultWrapper.style.display = "flex";
+                resultWrapper.style.flexDirection = "column";
+                resultWrapper.style.justifyContent = "space-between";
+                resultWrapper.style.padding = "1.5rem";
+              }
+
+              // Apply consistent styling to image container
+              const imageContainer = resultCard.querySelector(
+                ".result-image-container"
+              );
+              if (imageContainer) {
+                imageContainer.style.height = "200px";
+                imageContainer.style.display = "flex";
+                imageContainer.style.alignItems = "center";
+                imageContainer.style.justifyContent = "center";
+              }
+
+              // Apply consistent styling to result image
+              const resultImage = resultCard.querySelector(".result-image");
+              if (resultImage) {
+                resultImage.style.maxHeight = "180px";
+              }
+
+              // Hide unboxing sequence, show result
+              setTimeout(() => {
+                unboxingSequence.style.display = "none";
+                resultCard.style.display = "block";
+
+                // Play sound based on rarity
+                if (toy.rarity === "Hidden Secret") {
+                  playSound("ultra-rare");
+                  triggerExtendedConfetti();
+                } else if (toy.rarity === "Secret") {
+                  playSound("rare");
+                  triggerConfetti();
+                } else {
+                  playSound("common");
+                  triggerSmallConfetti();
+                }
+              }, 300);
+            }
+          }, timePerStep);
+        }
+
+        // Show a temporary message
+        function showMessage(text, duration = 2000) {
+          const message = document.createElement("div");
+          message.className = "message";
+          message.textContent = text;
+          document.body.appendChild(message);
+
+          setTimeout(() => {
+            message.classList.add("show");
+          }, 10);
+
+          setTimeout(() => {
+            message.classList.remove("show");
+            setTimeout(() => {
+              document.body.removeChild(message);
+            }, 300);
+          }, duration);
+        }
+
+        // Sound effects (placeholder function - implement if needed)
+        function playSound(type) {
+          // Placeholder for sound implementation
+          console.log(`Playing ${type} sound effect`);
+
+          // Uncomment and modify if you want to implement actual sounds
+          /*
+            const sounds = {
+            'unbox': 'sounds/unbox.mp3',
+            'common': 'sounds/common.mp3',
+            'rare': 'sounds/rare.mp3',
+            'ultra-rare': 'sounds/ultra-rare.mp3'
+            };
+    
+        const audio = new Audio(sounds[type]);
+        audio.play().catch(e => console.log('Sound play error:', e));
+        */
+        }
+
+        // Close modal when clicking close button
+        document.getElementById("closeModal").addEventListener("click", () => {
+          document.getElementById("modal").style.display = "none";
+          document
+            .querySelector(".unboxing-text")
+            .classList.remove("exciting", "ultra-exciting");
+
+          // Check if all boxes are opened
+          if (openedBoxes.size === 6) {
+            // Show completion message
+            showMessage(
+              "You have opened all boxes! Click reset to start again.",
+              3000
+            );
+          }
+        });
+
+        // Also close modal when clicking outside of modal content
+        document.getElementById("modal").addEventListener("click", (e) => {
+          if (e.target === document.getElementById("modal")) {
+            document.getElementById("modal").style.display = "none";
+            document
+              .querySelector(".unboxing-text")
+              .classList.remove("exciting", "ultra-exciting");
+          }
+        });
+
+        // Toggle rarity info panel
+        document.querySelector(".info-icon").addEventListener("click", () => {
+          document.querySelector(".rarity-info").classList.toggle("show-info");
+        });
+
+        // Reset boxes with animation and clear opened boxes
+        document.getElementById("resetBtn").addEventListener("click", () => {
+          const boxes = document.querySelectorAll(".box");
+
+          // Clear opened boxes tracking
+          openedBoxes.clear();
+
+          // Clear the drawn toys list to start fresh
+          drawnToys = [];
+
+          // Reset remaining toys
+          remainingToys = [...toys.map((toy) => toy.name)];
+
+          boxes.forEach((box) => {
+            box.classList.remove("reset-animate", "opened", "box-appear");
+            void box.offsetWidth; // Trigger reflow to restart animation
+            box.classList.add("reset-animate");
+          });
+
+          showMessage("Reset complete! Choose a box to start unboxing!");
+
+          setTimeout(() => {
+            createBoxes();
+          }, 300);
+        });
+
+        // Simple confetti effect for common items
+        function triggerSmallConfetti() {
+          const canvas = document.getElementById("confettiCanvas");
+          canvas.style.display = "block";
+
+          // Here you could add actual confetti animation
+
+          setTimeout(() => {
+            canvas.style.display = "none";
+          }, 1500);
+        }
+
+        // Medium confetti effect for secret items
+        function triggerConfetti() {
+          const canvas = document.getElementById("confettiCanvas");
+          canvas.style.display = "block";
+
+          // Here you could add actual confetti animation
+
+          setTimeout(() => {
+            canvas.style.display = "none";
+          }, 2500);
+        }
+
+        // More intense confetti for ultra-rare items
+        function triggerExtendedConfetti() {
+          const canvas = document.getElementById("confettiCanvas");
+          canvas.style.display = "block";
+
+          // Here you could add an enhanced confetti animation
+
+          setTimeout(() => {
+            canvas.style.display = "none";
+          }, 3500);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener("keydown", (e) => {
+          // Close modal with Escape key
+          if (
+            e.key === "Escape" &&
+            document.getElementById("modal").style.display === "flex"
+          ) {
+            document.getElementById("modal").style.display = "none";
+            document
+              .querySelector(".unboxing-text")
+              .classList.remove("exciting", "ultra-exciting");
+          }
+
+          // Reset with 'R' key
+          if (e.key === "r" || e.key === "R") {
+            document.getElementById("resetBtn").click();
+          }
+        });
+
+        // Function to ensure the modal has consistent styling
+        function ensureModalStyling() {
+          const modalContent = document.querySelector(".modal-content");
+          if (modalContent) {
+            modalContent.style.minHeight = "520px";
+            modalContent.style.display = "flex";
+            modalContent.style.flexDirection = "column";
+            modalContent.style.justifyContent = "space-between";
+          }
+        }
+
+        // Initialize boxes on page load
+        document.addEventListener("DOMContentLoaded", () => {
+          createBoxes();
+          // Show welcome message
+          setTimeout(() => {
+            showMessage("Choose a box to reveal your prize!", 3000);
+          }, 500);
+        });
+      </script>
+    </div>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+    <%- include('partials/footer') %>
+  </body>
+</html>
