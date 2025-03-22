@@ -207,6 +207,20 @@ app.post("/logout", (req, res) => {
     });
 });
 
+// เส้นทางสำหรับหน้า Popnow (Random Box)
+app.get('/popnow', async (req, res) => {
+    try {
+        const categories = await Category.getAllCategories(); // ดึงหมวดหมู่สำหรับแถบนำทาง
+        res.render('popnow', {
+            user: req.session.user || null,
+            categories: categories
+        });
+    } catch (error) {
+        console.error('Error loading popnow page:', error);
+        res.status(500).send('Internal Server Error: ' + error.message);
+    }
+});
+
 // หน้า Home สำหรับผู้ใช้ทั่วไปที่ต้องการข้อมูลสินค้า
 app.get("/home", async (req, res) => {
     if (!req.session.user) {
