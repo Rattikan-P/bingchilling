@@ -45,6 +45,7 @@
         />
       </div>
     </div>
+
     <div class="user-account">
       <div class="user-toggle">
         <% if (typeof user !== 'undefined' && user) { %>
@@ -82,15 +83,16 @@
         ></form>
       </div>
     </div>
+    
     <div class="cart-container">
       <a href="/cart">
         <img
-        src="https://cdn.builder.io/api/v1/image/assets/TEMP/605578348f4f2203d6ce50f9595aab1cec908410f32c263c4ee3e30df7da22b5?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
-        class="cart-icon"
-        alt="Cart"
-      />
+          src="https://cdn.builder.io/api/v1/image/assets/TEMP/605578348f4f2203d6ce50f9595aab1cec908410f32c263c4ee3e30df7da22b5?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
+          class="cart-icon"
+          alt="Cart"
+        />
+        <span class="cart-count" id="cart-item-count">0</span>
       </a>
-      
       <a href="/contact">
         <img
           src="https://cdn.builder.io/api/v1/image/assets/TEMP/2367a3bf7808956d79189b82cc5bf54abf605fc028046eddd325ef7c91522795?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
@@ -124,6 +126,128 @@ function initializeCategoryDropdown() {
     categoryToggle.addEventListener("click", function (e) {
       e.preventDefault();
       categoryDropdown.classList.toggle("active");
+      categoryToggle.addEventListener("click", function (e) {
+        e.preventDefault();
+        categoryDropdown.classList.toggle("active");
+      });
+
+      categoryDropdown.addEventListener("wheel", function () {
+          categoryDropdown.classList.remove("active");
+        });
+
+      categoryDropdown.addEventListener("mouseleave", function () {
+        categoryDropdown.classList.remove("active");
+      });
+
+      // User Dropdown
+      const userToggle = document.querySelector(".nav-right .user-account .user-toggle");
+      const userDropdownElement = document.getElementById("userDropdown");
+
+      userToggle.addEventListener("click", function (e) {
+        e.preventDefault();
+        console.log('User toggle clicked!');
+        console.log('User object in click:', user);
+        if (user && Object.keys(user).length > 0) {
+          console.log('User is logged in, toggling dropdown');
+          userDropdownElement.classList.toggle("active");
+        } else {
+          console.log('User is NOT logged in');
+          window.location.href = "/login";
+        }
+      });
+
+      userDropdownElement.addEventListener("mouseleave", function () {
+        userDropdownElement.classList.remove("active");
+      });
+
+      // Close dropdown when clicking outside (fallback for usability)
+      document.addEventListener("click", function (event) {
+        if (
+          categoryDropdown.classList.contains("active") &&
+          !categoryToggle.contains(event.target) &&
+          !categoryDropdown.contains(event.target)
+        ) {
+          categoryDropdown.classList.remove("active");
+        }
+
+        if (
+          userDropdownElement.classList.contains("active") &&
+          !userToggle.contains(event.target) &&
+          !userDropdownElement.contains(event.target)
+        ) {
+          userDropdownElement.classList.remove("active");
+        }
+      });
+
+      // Logout functionality
+      const logoutLink = document.querySelector("#userDropdown a[href='/logout']");
+      if (logoutLink) {
+        logoutLink.addEventListener("click", function (e) {
+          e.preventDefault();
+
+          fetch("/logout", {
+            method: "POST",
+          })
+            .then((response) => response.json())
+            .then((data) => {
+      if (data.success && data.redirect) {
+          window.location.href = data.redirect;
+          alert("Logged out successfully!");
+          // บังคับให้โหลดหน้าใหม่
+          setTimeout(() => {
+              window.location.reload(true);
+          }, 100);
+      } else {
+          console.error("Logout failed:", data.message);
+          alert("Logout failed.");
+      }
+  })
+            .catch((error) => {
+              console.error("Error during logout:", error);
+              alert("Logout failed due to an error.");
+            });
+        });
+      }
+      const searchBar = document.getElementById("search-bar");
+    const searchResults = document.getElementById("search-results");
+
+    function debounce(func, delay) {
+        let timeoutId;
+        return function (...args) {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(() => func.apply(this, args), delay);
+        };
+    }
+
+    const performSearch = debounce(function () {
+        const query = searchBar.value.trim();
+
+        if (query.length === 0) {
+            searchResults.innerHTML = "";
+            return;
+        }
+
+        fetch(`/search?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+                searchResults.innerHTML = ""; // เคลียร์ผลลัพธ์ก่อน
+
+                if (data.length === 0) {
+                    searchResults.innerHTML = "<p>No products found</p>";
+                    return;
+                }
+
+                data.forEach(product => {
+                    const item = document.createElement("div");
+                    item.classList.add("search-item");
+                    item.textContent = product;
+                    searchResults.appendChild(item);
+                });
+            })
+            .catch(error => console.error("Error fetching search results:", error));
+    }, 300);
+
+    searchBar.addEventListener("input", performSearch);
     });
   }
 
@@ -461,3 +585,81 @@ function debounce(func, delay) {
   };
 }
 </script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const addToCartButtons = document.querySelectorAll(".add-to-cart-btn");
+    const cartItemCountElement = document.getElementById("cart-item-count");
+
+    function updateCartCountUI(count) {
+      if (cartItemCountElement) {
+        cartItemCountElement.textContent = count;
+      }
+      // Dispatch Custom Event
+      window.dispatchEvent(
+        new CustomEvent("cartUpdated", { detail: { count: count } })
+      );
+    }
+
+    function loadCartItemCount(initialCount) {
+      if (cartItemCountElement) {
+        // ตั้งค่าเริ่มต้นจาก Server
+        if (initialCount !== undefined) {
+          cartItemCountElement.textContent = initialCount;
+        }
+        fetch("/cart/count")
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success) {
+              updateCartCountUI(data.cartItemCount);
+            } else {
+              console.error("Failed to load cart item count:", data.message);
+            }
+          })
+          .catch((error) => {
+            console.error("Error loading cart item count:", error);
+          });
+      } else {
+        console.error("Cart item count element not found.");
+      }
+    }
+
+    addToCartButtons.forEach((button) => {
+      button.addEventListener("click", function () {
+        const productId = this.dataset.productId;
+        const quantity = 1;
+        const userId = "<%= user ? user.user_id : null %>"; // ดึง user_id จาก Template
+
+        fetch("/cart/add-to-cart", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            user_id: userId,
+            productId: productId,
+            quantity: quantity,
+            variation_id: selectedVariationId,
+          }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.message === "Product added to cart successfully.!") {
+              alert(data.message);
+              loadCartItemCount(); // อัปเดตจำนวนสินค้า
+            } else {
+              console.error("Failed to add item to cart:", data.message);
+              alert("Failed to add item to cart.");
+            }
+          })
+          .catch((error) => {
+            console.error("Error adding item to cart:", error);
+            alert("Error adding item to cart.");
+          });
+      });
+    });
+
+    // เรียก loadCartItemCount เมื่อ DOM โหลดเสร็จ เพื่อตั้งค่าเริ่มต้น
+    loadCartItemCount("<%= locals.cartItemCount %>");
+  });
+</script>
+<script src="/js/cart-utils.js"></script>

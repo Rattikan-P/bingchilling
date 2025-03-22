@@ -320,16 +320,18 @@
             .then((data) => {
                 if (data) {
                     alert(data.message || "Product successfully added to the cart 🩵");
+                    loadCartItemCount();
                 }
             })
             .catch((error) => {
                 console.error("An error occurred:", error);
                 alert("An error occurred while adding the product: " + error.message);
             });
+            
     });
 });
 
-// สคริปต์ส่วนของ carousel ที่มีอยู่เดิม
+
 document.addEventListener("DOMContentLoaded", function () {
     const productCarousel = document.getElementById("productCarousel");
     const thumbnailItems = document.querySelectorAll(".thumbnail-item");
@@ -369,7 +371,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
                     integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
                     crossorigin="anonymous"></script>
-                    
+                <script src="/js/cart-utils.js"></script>
 </body>
 
 </html>

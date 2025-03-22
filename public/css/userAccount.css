@@ -148,61 +148,63 @@ body .main-content {
   text-align: center;
 }
 
-.order-table {
-  width: 100%;
+.order-details-table {
+  width: 100%; /* ให้ตารางปรับขนาดตาม container */
   border-collapse: collapse;
-  margin-top: 20px;
+  margin-top: 10px;
 }
 
 .order-details-table th,
 .order-details-table td {
   border: 1px solid #ddd;
   padding: 8px;
-  text-align: center;
+  text-align: left;
 }
 
-.order-details-table th:first-child,
 .order-details-table td:first-child {
   text-align: left;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis; /* ellipsis (...) */
-  max-width: 550px;
+  min-width: 595px;
+  max-width: 595px;
+}
+
+.order-details-table th {
+  text-align: center;
+}
+/* กำหนดความกว้างของแต่ละคอลัมน์ */
+.order-details-table th:nth-child(1),
+.order-details-table td:nth-child(1) {
+  width: 50%; /* ปรับความกว้างตามความเหมาะสมของคอลัมน์ Product */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .order-details-table th:nth-child(2),
-.order-details-table td:nth-child(2),
+.order-details-table td:nth-child(2) {
+  width: 15%; /* ปรับความกว้างตามความเหมาะสมของคอลัมน์ Variation */
+  text-align: center;
+}
+
 .order-details-table th:nth-child(3),
-.order-details-table td:nth-child(3),
+.order-details-table td:nth-child(3) {
+  width: 10%;
+  text-align: center;
+}
+
 .order-details-table th:nth-child(4),
 .order-details-table td:nth-child(4) {
+  width: 15%;
   text-align: center;
 }
 
-.order-table th {
-  background-color: #f2f2f2;
-}
-
-.order-details-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 10px;
-}
-.order-details-table th,
-.order-details-table td {
-  border: 1px solid #ddd;
-  padding: 8px;
-  text-align: left;
-}
-
-.variation,
-.quantity,
-.price {
-  text-align: center;
-}
 .order-details-table th {
   background-color: #f2f2f2;
+  font-weight: 500;
 }
+
 .product-image-small {
   width: 60px;
   height: 60px;
@@ -211,14 +213,13 @@ body .main-content {
   vertical-align: middle;
 }
 
-/* In your userAccount.css or <style> block */
 .order-item hr {
-  margin-top: 20px; /* Adjust top margin as needed */
-  margin-bottom: 20px; /* Adjust bottom margin as needed */
-  border: 1px solid #ddd; /* Keep the same border style */
-  width: 100%; /* Adjust the width as a percentage of the order-item */
-  margin-left: auto; /* Center the hr element */
-  margin-right: auto; /* Center the hr element */
+  margin-top: 20px;
+  margin-bottom: 20px;
+  border: 1px solid #ddd;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 @media (max-width: 991px) {

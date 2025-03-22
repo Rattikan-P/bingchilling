@@ -43,29 +43,29 @@
 .order-details {
   margin-top: 44px;
   width: 100%;
-  /* max-width: 1245px; หรือขนาดที่คุณต้องการ */
   display: flex;
   justify-content: center; /* จัดให้ content ตรงกลาง */
   align-items: flex-start; /* จัดให้ items เริ่มจากด้านบน */
 }
 
 .order-columns {
-    display: flex;
-    gap: 20px;
-    width: auto; /* เปลี่ยนเป็น auto เพื่อให้ปรับตามขนาด content */
-    max-width: none; /* ยกเลิก max-width ชั่วคราว */
-    justify-content: center; /* จัดให้ columns อยู่ตรงกลาง */
-  }
-  
-  .delivery-column {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    width: auto; /* ปรับความกว้างเป็น auto */
-  }
+  display: flex;
+  gap: 20px;
+  width: auto; /* เปลี่ยนเป็น auto เพื่อให้ปรับตามขนาด content */
+  max-width: none; /* ยกเลิก max-width ชั่วคราว */
+  justify-content: center; /* จัดให้ columns อยู่ตรงกลาง */
+}
+
+.delivery-column {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: auto; /* ปรับความกว้างเป็น auto */
+}
 .delivery-card {
   background-color: #fff;
   box-shadow: 0px 4px 36px 2px rgba(0, 0, 0, 0.05);
+  border-radius: 4px;
   border: 1px solid #f6f7f8;
   padding: 54px;
   width: 100%;
@@ -83,8 +83,20 @@
   margin-bottom: 36px;
 }
 
+.order-id-container {
+  display: flex;
+  color: #5b5b5b;
+  font-size: 20px;
+  margin-bottom: 36px;
+}
+
+.order-id-value {
+  margin-left: 10px;
+  color: #818387;
+}
+
 .delivery-label {
-  color: #959ba6;
+  color: #686868;
   font-size: 18px;
 }
 
@@ -101,8 +113,18 @@
   margin-top: 36px;
 }
 
+.payment-method-container {
+  margin-bottom: 30px;
+}
+
+.payment-method-value {
+  color: #959aa6;
+  font-size: 18px;
+  margin-top: 17px;
+}
+
 .delivery-note {
-  color: #858585;
+  color: #2452ae;
   font-size: 18px;
   margin-top: 21px;
 }
@@ -117,6 +139,7 @@
   margin-bottom: 30px;
 }
 
+.payment-method-label,
 .shipping-title {
   color: #707070;
   font-size: 20px;
@@ -148,11 +171,11 @@
 .delivery-method {
   color: #959aa6;
   font-size: 18px;
-  margin-top: 22px;
+  margin-top: 18px;
 }
 
 .tracking-container {
-  margin-top: -16px;
+  margin-top: -40px;
   display: flex;
   align-items: center;
   gap: 15px;
@@ -169,23 +192,24 @@
 }
 
 .summary-column {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    /* flex: 1; */ /* นำ flex: 1 ออกชั่วคราวเพื่อกำหนดความกว้าง */
-    width: 677px; /* กำหนดความกว้างให้เท่ากับ summary-card */
-    margin-left: auto; /* จัด summary-column ให้อยู่ตรงกลาง */
-    margin-right: auto; /* จัด summary-column ให้อยู่ตรงกลาง */
-  }
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 850px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .summary-card {
   background-color: #fff;
   box-shadow: 0px 4px 36px 2px rgba(0, 0, 0, 0.05);
   border: 1px solid #f6f7f8;
   margin-left: auto;
   margin-right: auto;
-  width: 677px;
+  width: 850px;
   padding: 51px 52px;
   font-family: "Inter", sans-serif;
+  border-radius: 4px;
 }
 
 .summary-header {
@@ -211,23 +235,26 @@
   display: flex;
   gap: 20px;
   align-items: flex-start;
-  position: relative; /* เพื่อให้ product-price สามารถจัดตำแหน่งแบบ absolute ได้ */
-  padding-bottom: 15px; /* เพิ่ม padding ด้านล่างเพื่อเว้นที่ให้กับราคาหากชื่อสินค้าขึ้นหลายบรรทัด */
+  position: relative;
+  padding-bottom: 15px;
 }
 
 .product-image-complete {
   border-radius: 7px;
   background-color: #d9d9d9;
-  width: 80px; /* ลดขนาดรูปภาพเล็กน้อยเผื่อพื้นที่ */
-  height: 80px; /* ลดขนาดรูปภาพเล็กน้อยเผื่อพื้นที่ */
-  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  aspect-ratio: 1;
+  object-fit: contain;
+  object-position: center;
 }
 
 .product-details {
   flex: 1;
   display: flex;
   flex-direction: column;
-  margin-right: 80px; /* เว้นที่สำหรับราคา */
+  margin-right: 80px;
+  max-width: 500px;
 }
 
 .product-name {
@@ -235,8 +262,6 @@
   font-size: 18px;
   font-weight: 600;
   line-height: 1.2;
-  /* width: 380px; */ /* นำ width ที่ fix ออกเพื่อให้ยืดหยุ่น */
-  /* height: 43px; */ /* นำ height ที่ fix ออกเพื่อให้แสดงได้หลายบรรทัด */
   display: -webkit-box;
   -webkit-line-clamp: 2; /* กำหนดให้แสดงได้สูงสุด 2 บรรทัด */
   -webkit-box-orient: vertical;
@@ -244,7 +269,7 @@
   text-overflow: ellipsis;
 }
 
-.product-quantity {
+.product-quantity, .product-variant{
   color: #989ea9;
   font-size: 16px;
   font-weight: 400;

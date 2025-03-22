@@ -71,7 +71,6 @@
   margin-right: 40px;
 }
 
-
 /* User & Cart Section */
 .user-account,
 .cart-container {
@@ -82,6 +81,23 @@
   font-weight: 600;
   color: #3e3e3e;
   white-space: nowrap;
+}
+
+.cart-container {
+  position: relative; /* ทำให้ cart-container เป็น container สำหรับ absolute positioning */
+}
+
+.cart-count {
+  position: absolute;
+  top: -8px; /* ปรับตำแหน่งแนวตั้ง */
+  right: 40px; /* ปรับตำแหน่งแนวนอน */
+  background-color: red; /* สีพื้นหลังของตัวเลข */
+  color: white; /* สีตัวอักษร */
+  font-size: 12px;
+  border-radius: 100%;
+  padding: 4px 6px;
+  min-width: 26px;
+  text-align: center;
 }
 
 .login-link {
