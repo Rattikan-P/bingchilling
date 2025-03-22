@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/css/styles.css" />
     <link rel="stylesheet" href="/css/category-nav.css" />
     <link rel="stylesheet" href="/css/search-nav.css" />
-    <link rel="stylesheet" href="/css/footer.css">
+    <link rel="stylesheet" href="/css/footer.css" />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
@@ -80,260 +80,251 @@
 
       <main class="main-content">
         <section class="product-section">
-          <h2 class="section-title">New Arrivals</h2>
-          <div
-            id="newArrivalsCarousel"
-            class="carousel slide"
-            data-bs-ride="carousel"
-          >
-            <div class="carousel-inner">
-              <% if (newArrivals && newArrivals.length > 0) { %> <%
-              newArrivals.forEach((product, index) => { %> <% if (index % 3 ===
-              0) { %>
-              <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
-                <div class="row">
-                  <% } %>
-
-                  <div class="col-md-4">
-                    <article class="product-card">
-                      <a
-                        href="/product_detail/<%= product.product_id %>"
-                        class="product-link"
-                      >
-                        <div class="product-card-inner">
-                          <img
-                            src="<%= product.product_images %>"
-                            class="product-image"
-                            alt="<%= product.product_name %>"
-                          />
-                          <h3 class="product-title">
-                            <%= product.product_name %>
-                          </h3>
-                          <div class="product-price">
-                            <% if (product.product_price_promotion) { %>
-                            <span
-                              >฿ <%= product.product_price_promotion %></span
-                            >
-                            <span class="strikethrough"
-                              >฿ <%= product.product_normal_price %></span
-                            >
-                            <% } else { %>
-                            <span>฿ <%= product.product_normal_price %></span>
+            <h2 class="section-title">New Arrivals</h2>
+            <div
+                id="newArrivalsCarousel"
+                class="carousel slide"
+                data-bs-ride="carousel"
+            >
+                <div class="carousel-inner">
+                    <% if (newArrivals && newArrivals.length > 0) { %>
+                        <% newArrivals.forEach((product, index) => { %>
+                            <% if (index % 3 === 0) { %>
+                                <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
+                                    <div class="row">
                             <% } %>
-                          </div>
-                        </div>
-                      </a>
-                    </article>
-                  </div>
 
-                  <% if ((index + 1) % 3 === 0 || index === newArrivals.length -
-                  1) { %>
+                                        <div class="col-md-4 col-6">
+                                            <article class="product-card">
+                                                <a
+                                                    href="/product_detail/<%= product.product_id %>"
+                                                    class="product-link"
+                                                >
+                                                    <div class="product-card-inner">
+                                                        <img
+                                                            src="<%= product.product_images %>"
+                                                            class="product-image"
+                                                            alt="<%= product.product_name %>"
+                                                        />
+                                                        <h3 class="product-title">
+                                                            <%= product.product_name %>
+                                                        </h3>
+                                                        <div class="product-price">
+                                                            <% if (product.product_price_promotion) { %>
+                                                                <span>฿ <%= product.product_price_promotion %></span>
+                                                                <span class="strikethrough">฿ <%= product.product_normal_price %></span>
+                                                            <% } else { %>
+                                                                <span>฿ <%= product.product_normal_price %></span>
+                                                            <% } %>
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            </article>
+                                        </div>
+
+                            <% if ((index + 1) % 3 === 0 || index === newArrivals.length - 1) { %>
+                                    </div>
+                                </div>
+                            <% } %>
+                        <% }) %>
+                    <% } else { %>
+                        <p>No new arrivals available.</p>
+                    <% } %>
                 </div>
-              </div>
-              <% } %> <% }) %> <% } else { %>
-              <p>No new arrivals available.</p>
-              <% } %>
-            </div>
 
-            <button
-              class="carousel-control-prev"
-              type="button"
-              data-bs-target="#newArrivalsCarousel"
-              data-bs-slide="prev"
-            >
-              <span
-                class="carousel-control-prev-icon"
-                aria-hidden="true"
-              ></span>
-              <span class="visually-hidden">Previous</span>
-            </button>
-            <button
-              class="carousel-control-next"
-              type="button"
-              data-bs-target="#newArrivalsCarousel"
-              data-bs-slide="next"
-            >
-              <span
-                class="carousel-control-next-icon"
-                aria-hidden="true"
-              ></span>
-              <span class="visually-hidden">Next</span>
-            </button>
-          </div>
+                <button
+                    class="carousel-control-prev"
+                    type="button"
+                    data-bs-target="#newArrivalsCarousel"
+                    data-bs-slide="prev"
+                >
+                    <span
+                        class="carousel-control-prev-icon"
+                        aria-hidden="true"
+                    ></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button
+                    class="carousel-control-next"
+                    type="button"
+                    data-bs-target="#newArrivalsCarousel"
+                    data-bs-slide="next"
+                >
+                    <span
+                        class="carousel-control-next-icon"
+                        aria-hidden="true"
+                    ></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
+            </div>
         </section>
 
         <section class="product-section">
-          <h2 class="section-title">Price Down!</h2>
-          <div
-            id="priceDownCarousel"
-            class="carousel slide"
-            data-bs-ride="carousel"
-          >
-            <div class="carousel-inner">
-              <% priceDown.forEach((product, index) => { %> <% if (index % 3 ===
-              0) { %>
-              <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
-                <div class="row">
-                  <% } %>
-                  <div class="col-md-4">
-                    <article class="product-card">
-                      <a
-                        href="/product_detail/<%= product.product_id %>"
-                        class="product-link"
-                      >
-                        <div class="product-card-inner">
-                          <img
-                            src="<%= product.product_images %>"
-                            class="product-image"
-                            alt="<%= product.product_name %>"
-                          />
-                          <h3 class="product-title">
-                            <%= product.product_name %>
-                          </h3>
-                          <div class="product-price">
-                            <% if (product.product_price_promotion) { %>
-                            <span
-                              >฿ <%= product.product_price_promotion %></span
-                            >
-                            <span class="strikethrough"
-                              >฿ <%= product.product_normal_price %></span
-                            >
-                            <% } else { %>
-                            <span>฿ <%= product.product_normal_price %></span>
-                            <% } %>
-                          </div>
-                        </div>
-                      </a>
-                    </article>
-                  </div>
-                  <% if ((index + 1) % 3 === 0 || index === priceDown.length -
-                  1) { %>
+            <h2 class="section-title">Price Down!</h2>
+            <div
+                id="priceDownCarousel"
+                class="carousel slide"
+                data-bs-ride="carousel"
+            >
+                <div class="carousel-inner">
+                    <% priceDown.forEach((product, index) => { %>
+                        <% if (index % 3 === 0) { %>
+                            <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
+                                <div class="row">
+                        <% } %>
+                                    <div class="col-md-4 col-6">
+                                        <article class="product-card">
+                                            <a
+                                                href="/product_detail/<%= product.product_id %>"
+                                                class="product-link"
+                                            >
+                                                <div class="product-card-inner">
+                                                    <img
+                                                        src="<%= product.product_images %>"
+                                                        class="product-image"
+                                                        alt="<%= product.product_name %>"
+                                                    />
+                                                    <h3 class="product-title">
+                                                        <%= product.product_name %>
+                                                    </h3>
+                                                    <div class="product-price">
+                                                        <% if (product.product_price_promotion) { %>
+                                                            <span>฿ <%= product.product_price_promotion %></span>
+                                                            <span class="strikethrough">฿ <%= product.product_normal_price %></span>
+                                                        <% } else { %>
+                                                            <span>฿ <%= product.product_normal_price %></span>
+                                                        <% } %>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </article>
+                                    </div>
+                        <% if ((index + 1) % 3 === 0 || index === priceDown.length - 1) { %>
+                                </div>
+                            </div>
+                        <% } %>
+                    <% }) %>
                 </div>
-              </div>
-              <% } %> <% }) %>
+                <button
+                    class="carousel-control-prev"
+                    type="button"
+                    data-bs-target="#priceDownCarousel"
+                    data-bs-slide="prev"
+                >
+                    <span
+                        class="carousel-control-prev-icon"
+                        aria-hidden="true"
+                    ></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button
+                    class="carousel-control-next"
+                    type="button"
+                    data-bs-target="#priceDownCarousel"
+                    data-bs-slide="next"
+                >
+                    <span
+                        class="carousel-control-next-icon"
+                        aria-hidden="true"
+                    ></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
             </div>
-            <button
-              class="carousel-control-prev"
-              type="button"
-              data-bs-target="#priceDownCarousel"
-              data-bs-slide="prev"
-            >
-              <span
-                class="carousel-control-prev-icon"
-                aria-hidden="true"
-              ></span>
-              <span class="visually-hidden">Previous</span>
-            </button>
-            <button
-              class="carousel-control-next"
-              type="button"
-              data-bs-target="#priceDownCarousel"
-              data-bs-slide="next"
-            >
-              <span
-                class="carousel-control-next-icon"
-                aria-hidden="true"
-              ></span>
-              <span class="visually-hidden">Next</span>
-            </button>
-          </div>
         </section>
 
-        <% if (categories && categories.length > 0) { %> <%
-        categories.forEach(category => { %>
-        <section class="product-section">
-          <h2 class="section-title">
-            <div class="brand-banner">
-              <img
-                src="<%= category.category_images %>"
-                alt="<%= category.category_name %>"
-                class="category-logo"
-              />
-            </div>
-          </h2>
-          <div
-            id="<%= category.category_name.replace(/[^a-zA-Z0-9]/g, '') %>Carousel"
-            class="carousel slide"
-            data-bs-ride="carousel"
-          >
-            <div class="carousel-inner">
-              <% if (category.products.length > 0) { %> <%
-              category.products.forEach((product, index) => { %> <% if (index %
-              3 === 0) { %>
-              <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
-                <div class="row">
-                  <% } %>
-                  <div class="col-md-4">
-                    <article class="product-card">
-                      <a
-                        href="/product_detail/<%= product.product_id %>"
-                        class="product-link"
-                      >
-                        <div class="product-card-inner">
-                          <img
-                            src="<%= product.product_images %>"
-                            class="product-image"
-                            alt="<%= product.product_name %>"
-                          />
-                          <h3 class="product-title">
-                            <%= product.product_name %>
-                          </h3>
-                          <div class="product-price">
-                            <% if (product.product_price_promotion) { %>
-                            <span
-                              >฿ <%= product.product_price_promotion %></span
-                            >
-                            <span class="strikethrough"
-                              >฿ <%= product.product_normal_price %></span
-                            >
-                            <% } else { %>
-                            <span>฿ <%= product.product_normal_price %></span>
-                            <% } %>
-                          </div>
+        <% if (categories && categories.length > 0) { %>
+            <% categories.forEach(category => { %>
+                <section class="product-section">
+                    <h2 class="section-title">
+                        <div class="brand-banner">
+                            <img
+                                src="<%= category.category_images %>"
+                                alt="<%= category.category_name %>"
+                                class="category-logo"
+                            />
                         </div>
-                      </a>
-                    </article>
-                  </div>
-                  <% if ((index + 1) % 3 === 0 || index ===
-                  category.products.length - 1) { %>
-                </div>
-              </div>
-              <% } %> <% }) %> <% } else { %>
-              <p>No products available in <%= category.category_name %>.</p>
-              <% } %>
-            </div>
-            <% if (category.products.length > 3) { %>
-            <button
-              class="carousel-control-prev"
-              type="button"
-              data-bs-target="#<%= category.category_name.replace(/[^a-zA-Z0-9]/g, '') %>Carousel"
-              data-bs-slide="prev"
-            >
-              <span
-                class="carousel-control-prev-icon"
-                aria-hidden="true"
-              ></span>
-              <span class="visually-hidden">Previous</span>
-            </button>
-            <button
-              class="carousel-control-next"
-              type="button"
-              data-bs-target="#<%= category.category_name.replace(/[^a-zA-Z0-9]/g, '') %>Carousel"
-              data-bs-slide="next"
-            >
-              <span
-                class="carousel-control-next-icon"
-                aria-hidden="true"
-              ></span>
-              <span class="visually-hidden">Next</span>
-            </button>
-            <% } %>
-          </div>
-        </section>
-        <% }) %> <% } else { %>
-        <p>No categories found.</p>
+                    </h2>
+                    <div
+                        id="<%= category.category_name.replace(/[^a-zA-Z0-9]/g, '') %>Carousel"
+                        class="carousel slide"
+                        data-bs-ride="carousel"
+                    >
+                        <div class="carousel-inner">
+                            <% if (category.products.length > 0) { %>
+                                <% category.products.forEach((product, index) => { %>
+                                    <% if (index % 3 === 0) { %>
+                                        <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
+                                            <div class="row">
+                                    <% } %>
+                                                <div class="col-md-4 col-6">
+                                                    <article class="product-card">
+                                                        <a
+                                                            href="/product_detail/<%= product.product_id %>"
+                                                            class="product-link"
+                                                        >
+                                                            <div class="product-card-inner">
+                                                                <img
+                                                                    src="<%= product.product_images %>"
+                                                                    class="product-image"
+                                                                    alt="<%= product.product_name %>"
+                                                                />
+                                                                <h3 class="product-title">
+                                                                    <%= product.product_name %>
+                                                                </h3>
+                                                                <div class="product-price">
+                                                                    <% if (product.product_price_promotion) { %>
+                                                                        <span>฿ <%= product.product_price_promotion %></span>
+                                                                        <span class="strikethrough">฿ <%= product.product_normal_price %></span>
+                                                                    <% } else { %>
+                                                                        <span>฿ <%= product.product_normal_price %></span>
+                                                                    <% } %>
+                                                                </div>
+                                                            </div>
+                                                        </a>
+                                                    </article>
+                                                </div>
+                                    <% if ((index + 1) % 3 === 0 || index === category.products.length - 1) { %>
+                                            </div>
+                                        </div>
+                                    <% } %>
+                                <% }) %>
+                            <% } else { %>
+                                <p>No products available in <%= category.category_name %>.</p>
+                            <% } %>
+                        </div>
+                        <% if (category.products.length > 3) { %>
+                            <button
+                                class="carousel-control-prev"
+                                type="button"
+                                data-bs-target="#<%= category.category_name.replace(/[^a-zA-Z0-9]/g, '') %>Carousel"
+                                data-bs-slide="prev"
+                            >
+                                <span
+                                    class="carousel-control-prev-icon"
+                                    aria-hidden="true"
+                                ></span>
+                                <span class="visually-hidden">Previous</span>
+                            </button>
+                            <button
+                                class="carousel-control-next"
+                                type="button"
+                                data-bs-target="#<%= category.category_name.replace(/[^a-zA-Z0-9]/g, '') %>Carousel"
+                                data-bs-slide="next"
+                            >
+                                <span
+                                    class="carousel-control-next-icon"
+                                    aria-hidden="true"
+                                ></span>
+                                <span class="visually-hidden">Next</span>
+                            </button>
+                        <% } %>
+                    </div>
+                </section>
+            <% }) %>
+        <% } else { %>
+            <p>No categories found.</p>
         <% } %>
-      </main>
+    </main>
     </div>
     <script
       src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"

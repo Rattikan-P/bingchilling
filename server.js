@@ -81,8 +81,7 @@ app.use('/dashboard', dashboardRoute);
 app.use('/category', categoryRoutes);
 
 
-// Route สำหรับการรับข้อมูล Contact Form
-app.post('/submit-contact', contactController.submitContact);
+
 
 // หน้าแรก
 app.get("/", async (req, res) => {
@@ -494,6 +493,9 @@ app.get('/contact', async (req, res) => {
         res.status(500).send('Internal Server Error: ' + error.message);
     }
 });
+
+// Route สำหรับจัดการการส่ง Contact Form (POST Request)
+app.post('/submit-contact', contactController.submitContact);
 
 const Order = require('./models/order');
 
