@@ -75,6 +75,10 @@
   margin-top: 3px;
   margin-bottom: 3px;
   line-height: 1.4;
+  white-space: nowrap; 
+  overflow: hidden; 
+  text-overflow: ellipsis; 
+  max-width: 350px; 
 }
 
 .pin-img {
@@ -97,7 +101,7 @@
 .payment-options {
   display: flex;
   flex-direction: column;
-  gap: 21px;
+  gap: 5px;
 }
 
 .payment-option {
@@ -249,6 +253,10 @@
   font-size: 18px;
   font-weight: 600;
   margin: 0 0 9px 0;
+  white-space: nowrap; 
+  overflow: hidden; 
+  text-overflow: ellipsis; 
+  max-width: 400px; 
 }
 
 .order-item-variant {
@@ -338,4 +346,337 @@
   color: #000;
   font-size: 18px;
   font-weight: 700;
+}
+
+/* Enhanced Mobile Responsive Styles with Consistent Sizing */
+@media screen and (max-width: 768px) {
+  /* Restructure the main layout */
+  .checkout-content {
+    flex-direction: column;
+    padding: 15px;
+    gap: 10px;
+    background-color: #f9f9f9;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* จัดให้เนื้อหาอยู่ตรงกลางแนวนอน */
+    justify-content: center; /* จัดให้เนื้อหาอยู่ตรงกลางแนวตั้ง */
+  }
+
+  /* Ensure consistent box sizing */
+  .address-box,
+  .payment-box,
+  .payment-info-box,
+  .checkout-right {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 15px;
+    margin-bottom: 0px;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Set the explicit display order for each section */
+  .address-card {
+    order: 1;
+    width: 100%;
+    margin-bottom: 0px;
+    padding: 15px;
+  }
+
+  .checkout-right {
+    order: 2;
+    margin-bottom: 0px;
+  }
+
+  .payment-box {
+    order: 3;
+  }
+
+  .payment-info-box {
+    order: 4;
+    background-color: #f8f8f8;
+  }
+
+  form {
+    order: 5;
+    width: 100%;
+  }
+
+  /* Hide the original containers' styling */
+  .checkout-left {
+    display: contents;
+  }
+
+  /* Reduce text sizes for better mobile proportion */
+  .address-title {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+
+  .address-contact {
+    font-size: 14px;
+    margin: 2px 0;
+  }
+
+  .address-location {
+    font-size: 13px;
+    margin: 2px 0;
+    line-height: 1.3;
+    white-space: nowrap; 
+    overflow: hidden; 
+    text-overflow: ellipsis; 
+    max-width: 200px; 
+  }
+
+  /* Product items adjustments to match the image */
+  .order-item {
+    display: flex;
+    padding: 15px 0;
+    gap: 15px;
+    margin-bottom: 0px;
+    border-bottom: 1px solid #eee;
+    align-items: flex-start;
+  }
+
+  .order-item-image {
+    width: 80px;
+    height: 80px;
+    border-radius: 5px;
+    object-fit: cover;
+    background-color: #f3f3f3;
+  }
+
+  .order-item-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .order-item-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: #333;
+    margin: 0 0 5px 0;
+    white-space: nowrap; 
+    overflow: hidden; 
+    text-overflow: ellipsis; 
+    max-width: 100px; 
+  }
+
+  .order-item-variant {
+    font-size: 11px;
+    color: #666;
+    margin: 0;
+    white-space: nowrap; 
+    overflow: hidden; 
+    text-overflow: ellipsis; 
+    max-width: 90px; 
+  }
+
+  .order-item-quantity {
+    font-size: 11px;
+    color: #666;
+    margin: 0;
+  }
+
+  /* Price formatting for mobile - showing only current price */
+  .order-item-price {
+    font-size: 14px;
+    font-weight: 500;
+    margin-left: auto;
+    align-self: flex-start;
+    margin-top: 43px;
+  }
+
+  /* Hide original price on mobile */
+  .price-original {
+    display: none !important;
+  }
+
+  /* Style for current price */
+  .price-current {
+    font-size: 9px;
+    font-weight: 500;
+    color: #333;
+  }
+
+  /* Container adjustments */
+  .price-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  /* Delivery section styling */
+  .delivery-section {
+    margin-top: 0px;
+  }
+
+  .delivery-title {
+    font-size: 16px;
+    margin-top: 0px;
+    margin-bottom: 0px;
+    position: relative;
+    padding-bottom: 10px; 
+    border-bottom: 1px solid #eee;
+  }
+
+  /* Delivery options adjustment */
+  .delivery-options {
+    display: flex;
+    flex-direction: row;
+    gap: 15px;
+  }
+
+  .delivery-option {
+    flex: 1;
+    padding: 12px 0;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 14px;
+    background-color: #fff;
+  }
+
+  .delivery-option.selected {
+    border-color: #333;
+    background-color: #f9f9f9;
+  }
+
+  /* Payment options adjustment */
+  .payment-option {
+    padding: 10px 15px;
+    margin-bottom: 8px;
+    border-radius: 4px;
+  }
+
+  .payment-label {
+    font-size: 14px;
+  }
+
+  .payment-icon,
+  .selection-circle {
+    width: 16px;
+    height: 16px;
+  }
+
+  .payment-title {
+    font-size: 16px;
+    margin-bottom: 12px;
+    position: relative;
+    padding-bottom: 10px; 
+    border-bottom: 1px solid #eee;
+  }
+
+  /* Payment info styling */
+  .payment-info-title {
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+
+  .payment-info-label,
+  .payment-info-value {
+    font-size: 12px;
+  }
+
+  .payment-info-row {
+    margin-bottom: 6px;
+  }
+
+  .payment-info-total {
+    padding-top: 10px;
+    margin-top: 10px;
+  }
+
+  /* Purchase button styling */
+  .purchase-button {
+    height: 45px;
+    font-size: 16px;
+    border-radius: 5px;
+    margin-top: 10px;
+    width: 100%;
+  }
+
+  /* Order summary */
+  .order-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+  }
+
+  .order-total-items {
+    font-size: 14px;
+    color: #666;
+  }
+
+  .order-total-price {
+    font-size: 12px;
+    font-weight: 600;
+    color: #333;
+  }
+
+  /* Reduce the size of the pin image */
+  .pin-img {
+    height: 20px;
+    margin-bottom: 10px;
+  }
+
+  /* Payment info box styling - ปรับให้สอดคล้องกับส่วนอื่นๆ */
+  .payment-info-box {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 15px;
+    margin-bottom: 0px;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    background-color: #ffffff;
+  }
+
+  /* Payment info heading styling */
+  .payment-info-title {
+    font-size: 16px;
+    margin-bottom: 12px;
+    position: relative;
+    padding-bottom: 8px;
+    font-weight: 500;
+    color: #333;
+    padding-bottom: 10px; 
+    border-bottom: 1px solid #eee;
+  }
+
+  /* Payment info rows */
+  .payment-info-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .payment-info-label {
+    font-size: 14px;
+    color: #666;
+  }
+
+  .payment-info-value {
+    color: #333;
+    font-weight: 500;
+    text-align: right;
+  }
+
+  /* Payment info total - สร้างความโดดเด่นให้กับยอดรวม */
+  .payment-info-total {
+    padding-top: 12px;
+    margin-top: 12px;
+    border-top: 1px solid #eee;
+  }
+
+
+  .payment-info-total .payment-info-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #000;
+  }
 }

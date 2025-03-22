@@ -401,18 +401,37 @@
   margin-top: 5px;
 }
 
-/* Responsive Styles */
+  .unit-price,
+  .quantity-value,
+  .stock-quantity {
+    font-size: 13px;
+  }
+
+
+.quantity-container {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-top: 5px;
+}
+
+.stock-quantity {
+  font-size: 14px;
+  color: #777;
+  margin-top: 5px; /* Remove the top margin */
+}
+
+/* Responsive Styles for Mobile */
 @media (max-width: 991px) {
   .cart-content {
     flex-direction: column;
+    margin: 30px 20px; /* ปรับ margin ให้แคบลงสำหรับมือถือ */
   }
 
-  .order-summary {
-    margin-top: 30px;
+  .products-section {
+    padding: 15px; /* ปรับ padding ให้แคบลงสำหรับมือถือ */
   }
-}
 
-@media (max-width: 768px) {
   .product-item {
     flex-wrap: wrap;
     gap: 15px;
@@ -436,6 +455,33 @@
   .checkbox-container {
     margin-right: 10px;
   }
+
+  /* Order Summary */
+  .order-summary {
+    margin-top: 20px; /* เพิ่ม margin ด้านบนสำหรับ Order Summary ในมือถือ */
+    position: static; /* เปลี่ยน position เป็น static เพื่อให้เลื่อนได้ */
+    top: auto; /* รีเซ็ตค่า top */
+  }
+
+  .summary-content {
+    padding: 20px; /* ปรับ padding ให้แคบลงสำหรับมือถือ */
+  }
+
+  /* Select All Checkbox ใน Order Summary */
+  .select-all-container {
+    padding-bottom: 10px; /* ปรับ padding ให้แคบลงสำหรับมือถือ */
+    margin-bottom: 15px; /* ปรับ margin ให้แคบลงสำหรับมือถือ */
+  }
+
+  .checkbox-label {
+    font-size: 14px; /* ปรับขนาด font ให้เล็กลงสำหรับมือถือ */
+  }
+
+  .unit-price,
+  .quantity-value,
+  .stock-quantity {
+    font-size: 13px; /* ปรับขนาด font ให้เล็กลงสำหรับมือถือ */
+  }
 }
 
 @media (max-width: 480px) {
@@ -451,25 +497,4 @@
   .product-name {
     font-size: 14px;
   }
-
-  .unit-price,
-  .quantity-value,
-  .stock-quantity {
-    font-size: 13px;
-  }
 }
-
-.quantity-container {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  margin-top: 5px;
-}
-
-.stock-quantity {
-  font-size: 14px;
-  color: #777;
-  margin-top: 5px; /* Remove the top margin */
-}
-
-

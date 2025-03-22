@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>User Account</title>
-    <link rel="icon" href="/public/images/favicon.ico" type="image/png" />
+    
     <link rel="stylesheet" href="styles.css" />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
@@ -16,9 +16,9 @@
       integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
       crossorigin="anonymous"
     />
+    <link rel="stylesheet" href="/css/userAccount.css" />
     <link rel="stylesheet" href="/css/styles.css" />
     <link rel="stylesheet" href="/css/category-nav.css" />
-    <link rel="stylesheet" href="/css/userAccount.css" />
     <link rel="stylesheet" href="/css/search-nav.css" />
     <link rel="stylesheet" href="/css/footer.css">
   </head>
@@ -97,7 +97,10 @@
                       alt="<%= detail.product_name %>"
                       class="product-image-small"
                     />
-                    <% } %> <%= detail.product_name %>
+                    <% } %>
+                    <span class="product-name" title="<%= detail.product_name %>">
+                      <%= detail.product_name %>
+                    </span>
                   </td>
                   <td class="variation"><%= detail.variation %></td>
                   <td class="quantity"><%= detail.quantity %></td>
