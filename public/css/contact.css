@@ -96,6 +96,10 @@
   cursor: pointer;
 }
 
+.submit-button:hover {
+  background-color: #747474;
+}
+
 .contact-info-container {
   width: 652px;
   display: flex;

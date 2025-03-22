@@ -34,9 +34,10 @@
   </nav>
 
   <div class="nav-right">
+    
     <div class="search-bar">
       <div class="search-bar-inner">
-        <span class="search-hint">Search Hint</span>
+        <span class="search-hint"></span>
         <img
           src="https://cdn.builder.io/api/v1/image/assets/TEMP/71729b4e0da467f778d808ba7e1dbba0422f8bc1c386ac37ebb0beb78fa19fce?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
           class="search-icon"
@@ -102,135 +103,361 @@
 </header>
 
 <script>
-        document.addEventListener("DOMContentLoaded", function () {
-      const user = <%- JSON.stringify(user) %>;
-      console.log('User object from template:', user);
+  // Main event listener when DOM is loaded
+document.addEventListener("DOMContentLoaded", function () {
+  // Initialize user object
+  const user = <%- JSON.stringify(user) %>;
+  
+  // Initialize UI components
+  initializeCategoryDropdown();
+  initializeUserDropdown(user);
+  initializeLogoutFunctionality();
+  initializeSearchFunctionality();
+});
 
-      // Category Dropdown
-      const categoryToggle = document.getElementById("category-toggle");
-      const categoryDropdown = document.getElementById("categoryDropdown");
+// Category Dropdown Functions
+function initializeCategoryDropdown() {
+  const categoryToggle = document.getElementById("category-toggle");
+  const categoryDropdown = document.getElementById("categoryDropdown");
 
-      categoryToggle.addEventListener("click", function (e) {
-        e.preventDefault();
-        categoryDropdown.classList.toggle("active");
-      });
-
-      categoryDropdown.addEventListener("wheel", function () {
-          categoryDropdown.classList.remove("active");
-        });
-
-      categoryDropdown.addEventListener("mouseleave", function () {
-        categoryDropdown.classList.remove("active");
-      });
-
-      // User Dropdown
-      const userToggle = document.querySelector(".nav-right .user-account .user-toggle");
-      const userDropdownElement = document.getElementById("userDropdown");
-
-      userToggle.addEventListener("click", function (e) {
-        e.preventDefault();
-        console.log('User toggle clicked!');
-        console.log('User object in click:', user);
-        if (user && Object.keys(user).length > 0) {
-          console.log('User is logged in, toggling dropdown');
-          userDropdownElement.classList.toggle("active");
-        } else {
-          console.log('User is NOT logged in');
-          window.location.href = "/login";
-        }
-      });
-
-      userDropdownElement.addEventListener("mouseleave", function () {
-        userDropdownElement.classList.remove("active");
-      });
-
-      // Close dropdown when clicking outside (fallback for usability)
-      document.addEventListener("click", function (event) {
-        if (
-          categoryDropdown.classList.contains("active") &&
-          !categoryToggle.contains(event.target) &&
-          !categoryDropdown.contains(event.target)
-        ) {
-          categoryDropdown.classList.remove("active");
-        }
-
-        if (
-          userDropdownElement.classList.contains("active") &&
-          !userToggle.contains(event.target) &&
-          !userDropdownElement.contains(event.target)
-        ) {
-          userDropdownElement.classList.remove("active");
-        }
-      });
-
-      // Logout functionality
-      const logoutLink = document.querySelector("#userDropdown a[href='/logout']");
-      if (logoutLink) {
-        logoutLink.addEventListener("click", function (e) {
-          e.preventDefault();
-
-          fetch("/logout", {
-            method: "POST",
-          })
-            .then((response) => response.json())
-            .then((data) => {
-      if (data.success && data.redirect) {
-          window.location.href = data.redirect;
-          alert("Logged out successfully!");
-          // เพิ่มโค้ดนี้เพื่อบังคับให้โหลดหน้าใหม่
-          setTimeout(() => {
-              window.location.reload(true);
-          }, 100);
-      } else {
-          console.error("Logout failed:", data.message);
-          alert("Logout failed.");
-      }
-  })
-            .catch((error) => {
-              console.error("Error during logout:", error);
-              alert("Logout failed due to an error.");
-            });
-        });
-      }
-      const searchBar = document.getElementById("search-bar");
-    const searchResults = document.getElementById("search-results");
-
-    function debounce(func, delay) {
-        let timeoutId;
-        return function (...args) {
-            clearTimeout(timeoutId);
-            timeoutId = setTimeout(() => func.apply(this, args), delay);
-        };
-    }
-
-    const performSearch = debounce(function () {
-        const query = searchBar.value.trim();
-
-        if (query.length === 0) {
-            searchResults.innerHTML = "";
-            return;
-        }
-
-        fetch(`/search?q=${encodeURIComponent(query)}`)
-            .then(response => response.json())
-            .then(data => {
-                searchResults.innerHTML = ""; // เคลียร์ผลลัพธ์ก่อน
-
-                if (data.length === 0) {
-                    searchResults.innerHTML = "<p>No products found</p>";
-                    return;
-                }
-
-                data.forEach(product => {
-                    const item = document.createElement("div");
-                    item.classList.add("search-item");
-                    item.textContent = product;
-                    searchResults.appendChild(item);
-                });
-            })
-            .catch(error => console.error("Error fetching search results:", error));
-    }, 300);
-
-    searchBar.addEventListener("input", performSearch);
+  if (categoryToggle) {
+    categoryToggle.addEventListener("click", function (e) {
+      e.preventDefault();
+      categoryDropdown.classList.toggle("active");
     });
+  }
+
+  if (categoryDropdown) {
+    categoryDropdown.addEventListener("mouseleave", function () {
+      categoryDropdown.classList.remove("active");
+    });
+  }
+}
+
+// User Dropdown Functions
+function initializeUserDropdown(user) {
+  const userToggle = document.querySelector(".nav-right .user-account .user-toggle");
+  const userDropdownElement = document.getElementById("userDropdown");
+
+  if (userToggle) {
+    userToggle.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (user && Object.keys(user).length > 0) {
+        userDropdownElement.classList.toggle("active");
+      } else {
+        window.location.href = "/login";
+      }
+    });
+  }
+
+  if (userDropdownElement) {
+    userDropdownElement.addEventListener("mouseleave", function () {
+      userDropdownElement.classList.remove("active");
+    });
+  }
+}
+
+// Logout Functions
+function initializeLogoutFunctionality() {
+  const logoutLink = document.querySelector("#userDropdown a[href='/logout']");
+  if (logoutLink) {
+    logoutLink.addEventListener("click", function (e) {
+      e.preventDefault();
+      performLogout();
+    });
+  }
+}
+
+function performLogout() {
+  fetch("/logout", {
+    method: "POST",
+  })
+    .then((response) => response.json())
+    .then((data) => {
+      if (data.success && data.redirect) {
+        window.location.href = data.redirect;
+        alert("Logged out successfully!");
+        setTimeout(() => {
+          window.location.reload(true);
+        }, 100);
+      } else {
+        console.error("Logout failed:", data.message);
+        alert("Logout failed.");
+      }
+    })
+    .catch((error) => {
+      console.error("Error during logout:", error);
+      alert("Logout failed due to an error.");
+    });
+}
+
+// Search Functionality
+function initializeSearchFunctionality() {
+  const searchBarContainer = document.querySelector(".search-bar");
+  const searchIcon = document.querySelector(".search-icon");
+  
+  // Create search elements
+  createSearchElements(searchBarContainer);
+  
+  // Set click event for search icon
+  if (searchIcon) {
+    searchIcon.addEventListener("click", function(e) {
+      e.stopPropagation();
+      toggleSearchBar(searchBarContainer);
+    });
+  }
+  
+  // Close search when clicking outside
+  document.addEventListener("click", function(event) {
+    handleOutsideClick(event, searchBarContainer);
+  });
+}
+
+function createSearchElements(searchBarContainer) {
+  // Create search bar container
+  const searchContainer = document.createElement("div");
+  searchContainer.className = "search-bar-inner";
+  
+  // Create search button
+  const searchButton = document.createElement("div");
+  searchButton.className = "search-button";
+  searchButton.innerHTML = `
+    
+    <span class="search-hint">Search</span>
+    <img
+      src="https://cdn.builder.io/api/v1/image/assets/TEMP/71729b4e0da467f778d808ba7e1dbba0422f8bc1c386ac37ebb0beb78fa19fce?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
+      class="search-icon"
+      alt="Search"
+    />
+  `;
+  
+  // Create search input
+  const searchInput = document.createElement("input");
+  searchInput.type = "text";
+  searchInput.id = "search-input";
+  searchInput.placeholder = "Type your search...";
+  searchInput.className = "search-input";
+  
+  // Create results container
+  const searchResultsContainer = document.createElement("div");
+  searchResultsContainer.id = "search-results";
+  searchResultsContainer.className = "search-results-container";
+  
+  // Create best selling section
+  const bestSellingSection = document.createElement("div");
+  bestSellingSection.className = "best-selling-section";
+  bestSellingSection.innerHTML = `
+    <h3>Best-selling products</h3>
+    <div id="best-selling-products" class="best-selling-products-grid"></div>
+  `;
+  
+  searchResultsContainer.appendChild(bestSellingSection);
+  
+  // Create search results section
+  const searchResultsSection = document.createElement("div");
+  searchResultsSection.className = "search-results-section";
+  searchResultsSection.innerHTML = `
+    <h3>Search results</h3>
+    <div id="product-search-results" class="product-search-results"></div>
+  `;
+  
+  searchResultsContainer.appendChild(searchResultsSection);
+  
+  // Create close button
+  const closeButton = document.createElement("button");
+  closeButton.className = "close-search";
+  closeButton.textContent = "✕";
+  
+  // Assemble all elements
+  searchContainer.appendChild(searchButton);
+  
+  // Clear and add all elements to searchBarContainer
+  searchBarContainer.innerHTML = "";
+  searchBarContainer.appendChild(searchContainer);
+  
+  // Add search dropdown
+  const searchDropdown = document.createElement("div");
+  searchDropdown.className = "search-dropdown";
+  searchDropdown.appendChild(closeButton);
+  searchDropdown.appendChild(searchInput);
+  searchDropdown.appendChild(searchResultsContainer);
+  searchBarContainer.appendChild(searchDropdown);
+  
+  // Add event listeners
+  searchInput.addEventListener("input", function() {
+    handleSearchInput(this.value);
+  });
+  
+  closeButton.addEventListener("click", function() {
+    searchBarContainer.classList.remove("active");
+  });
+  
+  searchButton.addEventListener("click", function(e) {
+    e.stopPropagation();
+    toggleSearchBar(searchBarContainer);
+  });
+}
+
+function toggleSearchBar(searchBarContainer) {
+  searchBarContainer.classList.toggle("active");
+  
+  if (searchBarContainer.classList.contains("active")) {
+    const searchInput = document.getElementById("search-input");
+    if (searchInput) {
+      searchInput.focus();
+    }
+    fetchBestSellingProducts();
+  }
+}
+
+function handleOutsideClick(event, searchBarContainer) {
+  const searchDropdown = document.querySelector(".search-dropdown");
+  
+  if (searchBarContainer && searchBarContainer.classList.contains("active") && 
+      !searchDropdown.contains(event.target) && 
+      !document.querySelector(".search-button").contains(event.target)) {
+    searchBarContainer.classList.remove("active");
+  }
+}
+
+function handleSearchInput(query) {
+  query = query.trim();
+  
+  if (query.length > 0) {
+    debounceSearch(query);
+  } else {
+    document.getElementById('product-search-results').innerHTML = '';
+    fetchBestSellingProducts();
+  }
+}
+
+// Product search functions
+const debounceSearch = debounce(function(query) {
+  if (!query || query.trim() === '') {
+    document.getElementById('product-search-results').innerHTML = '';
+    return;
+  }
+  
+  // Show loading indicator
+  document.getElementById('product-search-results').innerHTML = '<p>Searching...</p>';
+  
+  fetch(`/api/search?q=${encodeURIComponent(query)}`)
+    .then(response => {
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
+      return response.json();
+    })
+    .then(products => {
+      displaySearchResults(products);
+    })
+    .catch(error => {
+      console.error('Error searching products:', error);
+      document.getElementById('product-search-results').innerHTML = '<p>Unable to find products</p>';
+    });
+}, 300);
+
+function fetchBestSellingProducts() {
+  // Show loading indicator
+  document.getElementById('best-selling-products').innerHTML = '<p>Loading data...</p>';
+  
+  fetch('/api/best-selling-products')
+    .then(response => {
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
+      }
+      return response.json();
+    })
+    .then(products => {
+      if (Array.isArray(products)) {
+        displayBestSellingProducts(products);
+      } else {
+        console.error('Unexpected response format:', products);
+        document.getElementById('best-selling-products').innerHTML = '<p>Unable to load best-selling products</p>';
+      }
+    })
+    .catch(error => {
+      console.error('Error fetching best selling products:', error);
+      document.getElementById('best-selling-products').innerHTML = '<p>Unable to load best-selling products</p>';
+    });
+}
+
+function displayBestSellingProducts(products) {
+  const container = document.getElementById('best-selling-products');
+  if (!container) return;
+  
+  container.innerHTML = '';
+  
+  if (products.length === 0) {
+    container.innerHTML = '<p>No products to display</p>';
+    return;
+  }
+  
+  products.forEach(product => {
+    const productElement = document.createElement('div');
+    productElement.className = 'product-item-search';
+    
+    const imageUrl = product.product_images ? product.product_images : '/images/placeholder.png';
+    
+    productElement.innerHTML = `
+      <a href="/product_detail/${product.product_id}" class="product-link">
+        <div class="product-image-search">
+          <img src="${imageUrl}" alt="${product.product_name}" onerror="this.src='/images/placeholder.png'">
+        </div>
+        <div class="product-info">
+          <h4 class="product-name-search">${product.product_name}</h4>
+          <p class="product-sold">Sold: ${product.total_sold}</p>
+        </div>
+      </a>
+    `;
+    
+    container.appendChild(productElement);
+  });
+}
+
+function displaySearchResults(products) {
+  const resultsContainer = document.getElementById('product-search-results');
+  if (!resultsContainer) return;
+  
+  resultsContainer.innerHTML = '';
+  
+  if (!Array.isArray(products) || products.length === 0) {
+    resultsContainer.innerHTML = '<p>No products found</p>';
+    return;
+  }
+  
+  products.forEach(product => {
+    const productElement = document.createElement('div');
+    productElement.className = 'product-item-search';
+    
+    // Check product data structure
+    const productId = product.product_id || product.id;
+    const productName = product.product_name || product.name;
+    const imageUrl = product.product_images || product.image || '/images/placeholder.png';
+    const price = product.price ? `฿${parseFloat(product.price).toFixed(2)}` : 'No price information available';
+    
+    productElement.innerHTML = `
+      <a href="/product_detail/${productId}" class="product-link">
+        <div class="product-image-search">
+          <img src="${imageUrl}" alt="${productName}" onerror="this.src='/images/placeholder.png'">
+        </div>
+        <div class="product-info">
+          <h4 class="product-name-search">${productName}</h4>
+          <p class="product-price-search">${price}</p>
+        </div>
+      </a>
+    `;
+    
+    resultsContainer.appendChild(productElement);
+  });
+}
+
+// Utility function
+function debounce(func, delay) {
+  let timeoutId;
+  return function(...args) {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => func.apply(this, args), delay);
+  };
+}
 </script>

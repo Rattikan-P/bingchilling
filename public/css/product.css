@@ -50,7 +50,7 @@
   text-decoration: none;
 }
 
-.search-container {
+/* .search-container {
   display: flex;
   align-items: center;
   width: 178px;
@@ -76,7 +76,7 @@
   border: none;
   padding: 0;
   cursor: pointer;
-}
+} */
 
 .user-actions {
   display: flex;

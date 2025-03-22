@@ -1,9 +1,16 @@
 /* Main Container Styles */
-
-body {
-  font-family: Inter, -apple-system, Roboto, Helvetica, sans-serif;
-}
 .cart-page {
+  background-color: rgba(255, 255, 255, 1);
+  display: flex;
+  flex-direction: column;
+  overflow: initial; 
+  font-family: Inter, -apple-system, Roboto, Helvetica, sans-serif;
+  min-height: 100vh;
+  position: relative;
+  margin-bottom: 0px;
+}
+
+.box {
   max-width: 1200px;
   margin: 0 auto;
   padding: 20px;
@@ -14,6 +21,8 @@ body {
   display: flex;
   gap: 30px;
   margin-top: 30px;
+  min-height: 80vh; /* เพิ่มความสูงขั้นต่ำ */
+  overflow: visible; /* แน่ใจว่าไม่มีการซ่อน overflow */
 }
 
 /* Cart Badge */
@@ -41,6 +50,7 @@ body {
   border-radius: 12px;
   padding: 25px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  
 }
 
 /* Select All Checkbox */
@@ -107,7 +117,7 @@ body {
   background-color: #f9f9f9;
 }
 
-.product-img {
+.product-img-cart {
   width: 120px;
   height: 120px;
   border-radius: 8px;
@@ -119,14 +129,14 @@ body {
   border: 1px solid #eee;
 }
 
-.product-img img {
+.product-img-cart img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.3s ease;
 }
 
-.product-item:hover .product-img img {
+.product-item:hover .product-img-cart img {
   transform: scale(1.05);
 }
 
@@ -270,7 +280,7 @@ body {
   align-items: center;
   justify-content: center;
   align-self: flex-start;
-  margin-top: 10px;
+  margin-top: 15px;
 }
 
 .delete-btn:hover {
@@ -278,12 +288,14 @@ body {
   background-color: rgba(229, 57, 53, 0.1);
 }
 
-/* Order Summary - KEEPING ORIGINAL STYLES */
+/* Order Summary */
 .order-summary {
   flex: 1;
   position: sticky;
   top: 20px;
   align-self: flex-start;
+  height: fit-content; /* เพิ่มบรรทัดนี้ */
+  z-index: 10; /* เพิ่มบรรทัดนี้เพื่อป้องกันการทับซ้อนกับ elements อื่น */
 }
 
 .summary-content {
@@ -413,7 +425,7 @@ body {
     gap: 15px;
   }
 
-  .product-img {
+  .product-img-cart {
     width: 100px;
     height: 100px;
   }
@@ -466,3 +478,5 @@ body {
   color: #777;
   margin-top: 5px; /* Remove the top margin */
 }
+
+

@@ -71,38 +71,6 @@
   margin-right: 40px;
 }
 
-/* Search Bar */
-.search-bar {
-  align-self: stretch;
-  margin-top: auto;
-  margin-bottom: auto;
-  font-size: 13px;
-  color: rgba(181, 179, 181, 1);
-  font-weight: 500;
-}
-
-.search-bar-inner {
-  border-radius: 15px;
-  background-color: rgba(244, 244, 244, 1);
-  display: flex;
-  padding: 8px 18px;
-  align-items: stretch;
-  gap: 20px;
-  justify-content: space-between;
-}
-
-.search-hint {
-  margin-top: auto;
-  margin-bottom: auto;
-}
-
-.search-icon {
-  aspect-ratio: 1;
-  object-fit: contain;
-  object-position: center;
-  width: 24px;
-  flex-shrink: 0;
-}
 
 /* User & Cart Section */
 .user-account,

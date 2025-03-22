@@ -377,34 +377,3 @@ body {
   font-size: 14px;
   color: #666;
 }
-
-.search-bar {
-  position: relative;
-  width: 250px;
-}
-
-#searchInput {
-  width: 100%;
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-}
-
-#searchResults {
-  position: absolute;
-  width: 100%;
-  background: white;
-  border: 1px solid #ccc;
-  max-height: 150px;
-  overflow-y: auto;
-  display: none;
-}
-
-#searchResults div {
-  padding: 8px;
-  cursor: pointer;
-}
-
-#searchResults div:hover {
-  background: #f0f0f0;
-}

@@ -1,0 +1,129 @@
+.simple-footer {
+    background-color: #333;
+    color: #fff;
+    padding: 20px 0;
+    font-family: 'Arial', sans-serif;
+    margin-top: 30px;
+  }
+  
+  .footer-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  
+  .footer-logo h3 {
+    margin: 0 0 5px 0;
+    font-size: 18px;
+  }
+  
+  .footer-logo p {
+    margin: 0;
+    font-size: 14px;
+    color: #ccc;
+  }
+  
+  .footer-links {
+    display: flex;
+    gap: 20px;
+    margin-top: 10px;
+  }
+  
+  .footer-links a {
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+  }
+  
+  .footer-links a:hover {
+    text-decoration: none;
+    color: #c36f66;
+  }
+  
+  .footer-team h4 {
+    margin: 0 0 10px 0;
+    font-size: 16px;
+  }
+  
+  .team-members {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .team-member {
+    text-align: center;
+  }
+  
+  .team-member img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #fff;
+  }
+  
+  .team-member p {
+    margin: 5px 0 0 0;
+    font-size: 12px;
+    color: #ccc;
+  }
+  
+  /* Responsive styles for tablets */
+  @media (max-width: 900px) {
+    .team-members {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    
+    .team-member {
+      margin-bottom: 10px;
+    }
+  }
+  
+  /* Responsive styles for mobile */
+  @media (max-width: 767px) {
+    .footer-container {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 20px;
+    }
+    
+    .footer-logo, .footer-team, .footer-links {
+      width: 100%;
+      text-align: center;
+    }
+    
+    /* Change order for mobile */
+    .footer-logo {
+      order: 1;
+    }
+    
+    .footer-team {
+      order: 2;
+    }
+    
+    .footer-links {
+      order: 3;
+      justify-content: center;
+    }
+    
+    .team-members {
+      justify-content: center;
+    }
+  }
+  
+  /* Extra small devices */
+  @media (max-width: 480px) {
+    .team-members {
+      flex-wrap: wrap;
+    }
+    
+    .team-member {
+      width: 40%;
+      margin-bottom: 15px;
+    }
+  }

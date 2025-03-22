@@ -1111,8 +1111,9 @@ app.get('/order-completed', async (req, res) => {
     }
 });
 
-
-  
+const apiRoutes = require('./routes/searchRoutes');
+app.use('/api', apiRoutes);
+app.use('/api/products', productRoutes);
 
 // เริ่มต้นเซิร์ฟเวอร์
 const PORT = 3000;
