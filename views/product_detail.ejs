@@ -89,7 +89,8 @@
                                 data-variation-id="<%= variation.variation_id %>"
                                 data-stock="<%= variation.stock_quantity %>"
                                 data-normal-price="<%= variation.price || product.product_normal_price %>"
-                                data-promo-price="<%= variation.discount_price || null %>">
+                                data-promo-price="<%= variation.discount_price || null %>"
+                                data-discount-percentage="<%= variation.discount_percentage || 0 %>">
                                 <%= variation.variation_value %>
                             </button>
                         <% }); %>
@@ -171,17 +172,15 @@
         decreaseBtn.disabled = currentQuantity <= 1;
     }
 
-    function updatePriceDisplay(normalPrice, promoPrice, discountPercentage) {
-    // แปลง string เป็น number สำหรับการเปรียบเทียบ
-    discountPercentage = parseFloat(discountPercentage || "0");
-    
-    // แสดงราคาโปรโมชั่นเมื่อ promoPrice มีค่า และ discountPercentage ไม่เป็น 0
-    if (promoPrice && promoPrice !== "0" && promoPrice !== normalPrice && discountPercentage > 0) {
+    // อัพเดทฟังก์ชัน updatePriceDisplay ให้ตรวจสอบ discount_percentage
+    function updatePriceDisplay(normalPrice, promoPrice) {
+    // Only show promo price if it exists and is not "0" and is different from normalPrice
+    if (promoPrice && promoPrice !== "0" && promoPrice !== normalPrice) {
         currentPriceElement.textContent = '฿ ' + promoPrice;
         originalPriceElement.textContent = '฿ ' + normalPrice;
         originalPriceElement.style.display = 'inline-block';
     } else {
-        // เมื่อไม่มีส่วนลดหรือส่วนลดเป็น 0 ให้แสดงเฉพาะราคาปกติ
+        // When no discount or discount is 0, only show normal price
         currentPriceElement.textContent = '฿ ' + normalPrice;
         if (originalPriceElement) {
             originalPriceElement.style.display = 'none';

@@ -1087,7 +1087,6 @@ app.get('/admin/product-backend/add', async (req, res) => {
 
     try {
         const categories = await Category.getAllCategories();
-        
         res.render('product-backend-add', {
             admin: req.session.admin,
             categories: categories,
@@ -1260,6 +1259,8 @@ app.post('/admin/product-backend/create', async (req, res) => {
 
         // เพิ่มการเรียกใช้ฟังก์ชันอัปเดตราคาตรงนี้
         await Product.updateProductPrices(productId);
+
+
         // จัดการรูปภาพ thumbnails
         if (req.files) {
             console.log('เริ่มประมวลผลรูปภาพ thumbnail...');
