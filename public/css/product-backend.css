@@ -1,248 +1,1138 @@
+/* Reset CSS */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+}
+
 body {
-    font-family: 'Inter', sans-serif;
-    margin: 0;
-    padding: 0;
-    background-color: #f4f4f4;
-    
-  }
-  
-  /* Navbar */
-  .navbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 16px; 
-    background-color: white;
-    border-bottom: 1px solid #E0E0E0;
-    height: 50px;
-  }
-  
-  /* Logo */
-  .navbar-logo {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    position: relative;
-    
-  }
-  
-  .navbar-logo img {
-    height: 40px;
-  }
-  
-  /* Divider After Logo */
-  .navbar-logo::after {
-    content: "";
-    height: 30px;
-    width: 1px;
-    background-color: #E0E0E0;
-    display: inline-block;
-    margin-left: 5px; 
-  }
-  
-  
-  /* Navbar Menu  */
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #F3F3F1;
+  color: #333;
+}
+
+/* Navbar */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px; 
+  background-color: white;
+  border-bottom: 1px solid #E0E0E0;
+  height: 50px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* Logo */
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+}
+
+.navbar-logo img {
+  height: 40px;
+  transition: transform 0.3s ease;
+}
+
+.navbar-logo img:hover {
+  transform: scale(1.05);
+}
+
+/* Divider After Logo */
+.navbar-logo::after {
+  content: "";
+  height: 30px;
+  width: 1px;
+  background-color: #E0E0E0;
+  display: inline-block;
+  margin-left: 5px; 
+}
+
+/* Navbar Menu */
+.navbar-menu {
+  display: flex;
+  gap: 15px; 
+  margin-left: 25px;
+  margin-right: auto;
+}
+
+.navbar-menu a {
+  color: #6D6D6D;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 16px;
+  padding: 10px 0;
+  position: relative;
+  transition: color 0.3s ease;
+}
+
+.navbar-menu a::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 3px;
+  bottom: 0;
+  left: 50%;
+  background-color: #5D3FD3;
+  transition: all 0.3s ease;
+  transform: translateX(-50%);
+  opacity: 0;
+}
+
+.navbar-menu a.active {
+  color: #5D3FD3;
+}
+
+.navbar-menu a.active::after {
+  width: 100%;
+  opacity: 1;
+}
+
+.navbar-menu a:hover{
+  color: #5D3FD3;
+}
+
+.navbar-menu a:hover::after {
+  width: 70%;
+  opacity: 0.7;
+}
+
+.mobile-menu ul li a.active {
+  color: #5D3FD3;
+  font-weight: bold;
+}
+
+/* Navbar Profile */
+.navbar-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #333;
+  position: relative;
+}
+
+/* Divider Before Profile */
+.navbar-profile::before {
+  content: "";
+  height: 30px;
+  width: 1px;
+  background-color: #E0E0E0;
+  display: inline-block;
+  margin-right: 10px;
+}
+
+.navbar-profile a .iconify {
+  color: #333 !important;
+  transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.navbar-profile .iconify:hover {
+  color: #5D3FD3 !important;
+  transform: scale(1.1);
+}
+
+/* Mobile Menu Toggle */
+.menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #333;
+}
+
+/* Mobile Menu */
+.mobile-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw; 
+  max-width: 100%; 
+  height: 100vh; 
+  background: white;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  transform: translateX(-100%);
+  transition: transform 0.3s ease-in-out;
+  z-index: 1000;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden; 
+}
+
+.mobile-menu.active {
+  transform: translateX(0);
+}
+
+.close-menu {
+  position: absolute;
+  top: 15px;
+  right: 50px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: black;
+  font-weight: bold;
+  z-index: 2000;
+  margin-top: 20px;
+  transition: transform 0.3s ease;
+}
+
+.close-menu:hover {
+  transform: rotate(90deg);
+}
+
+.mobile-menu .menu-logo {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start; 
+  margin-left: 10px;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.mobile-menu .menu-logo img {
+  height: 60px; 
+  object-fit: contain;
+}
+
+.mobile-menu .menu-divider {
+  width: 100%;
+  height: 1px;
+  background: #ddd;
+  margin-bottom: 20px;
+}
+
+.mobile-menu h2 {
+  font-size: 24px;
+  font-weight: bold;
+  margin-top: 40px;
+  padding-left: 10px;
+  color: #5D3FD3;
+}
+
+.mobile-menu ul {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+  width: 100%; 
+}
+
+.mobile-menu ul li {
+  padding: 15px;
+  font-size: 18px;
+  border-radius: 8px;
+  transition: background-color 0.3s ease;
+}
+
+.mobile-menu ul li:hover {
+  background-color: rgba(93, 63, 211, 0.05);
+}
+
+.mobile-menu ul li a {
+  text-decoration: none;
+  color: black;
+  font-weight: bold;
+  display: block;
+  transition: color 0.3s ease;
+}
+
+.mobile-menu ul li a:hover {
+  color: #5D3FD3;
+}
+
+/* Responsive styles */
+@media screen and (max-width: 768px) {
+  /* Navbar adjustments */
   .navbar-menu {
-    display: flex;
-    gap: 15px; 
-    margin-left: 20px;
-    margin-right: auto;
+    display: none; 
   }
-  
-  /* Navbar Menu */
-  .navbar-menu {
-    display: flex;
-    gap: 15px;
-    margin-right: auto;
-    margin-left: 25px;
-  }
-  
-  .navbar-menu a {
-    color: #6D6D6D;
-    text-decoration: none;
-    font-weight: bold;
-    font-size: 16px;
-  }
-  
-  .navbar-menu a.active {
-    color: #5D3FD3;
-  }
-  .navbar-menu a:hover{
-    color: #c36f66;
-  }
-  
-  .mobile-menu ul li a.active {
-    color: #5D3FD3;
-    font-weight: bold;
-  }
-  
-  
-  .navbar-profile a .iconify {
-    color: #333 !important; /* หรือเปลี่ยนเป็นสีที่ต้องการ */
-  }
-  
-  .navbar-profile .iconify:hover {
-    color: #c36f66 !important;; 
-  }
-  
-  .navbar-profile span:hover {
-    color: #333;
-    cursor: pointer; 
-  }
-  
-  
-  .navbar-profile::before {
-    content: "";
-    height: 30px;
-    width: 1px;
-    background-color: #E0E0E0;
-    display: inline-block;
-    margin-right: 10px;
-  }
-  
-  
-  .navbar-profile {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: #333;
-    position: relative;
-  }
-  
-  
+
   .menu-toggle {
+    display: block; 
+  }
+  
+  .navbar {
+    padding: 6px 12px; 
+    height: 48px;
+  }
+
+  .navbar-logo img {
+    height: 35px; 
+  }
+  
+  .navbar-profile span:not(.iconify) {
     display: none;
-    background: none;
-    border: none;
-    cursor: pointer;
   }
-  
-  
-  @media screen and (max-width: 768px) {
-    .navbar-menu {
-        display: none; 
-    }
-  
-    .menu-toggle {
-        display: block; 
-    }
-    .navbar {
-        padding: 6px 12px; 
-        height: 48px;
-    }
-  
-    .navbar-logo img {
-        height: 35px; 
-    }
-    .navbar-profile span {
-        display: none;
-    }
-  }
-  
   
   .mobile-menu {
-    position: fixed;
-    top: 0;
-    left: 0;
     width: 100vw; 
-    max-width: 100%; 
-    height: 100vh; 
-    background: white;
-    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
-    transform: translateX(-100%);
-    transition: transform 0.3s ease-in-out;
-    z-index: 1000;
+    max-width: 100vw;
+  }
+}
+
+/* Main Content */
+.main-content {
+  padding: 30px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Page Header */
+.page-header {
+  margin-bottom: 30px;
+  position: relative;
+  padding-left: 15px;
+}
+
+.page-header::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 5px;
+  background-color: #5D3FD3;
+  border-radius: 3px;
+}
+
+.page-header h1 {
+  font-size: 28px;
+  font-weight: bold;
+  color: #333;
+}
+
+.page-header p {
+  color: #888;
+  font-size: 14px;
+  margin-top: 5px;
+}
+  
+  /* Product/Category Container */
+.product-container,
+.category-container {
+  padding: 30px 50px;
+  background-color: #f3f3f1;
+}
+
+.product-container h1,
+.category-container h1 {
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 5px;
+}
+
+.product-container > p,
+.category-container > p {
+  font-size: 14px;
+  margin-top: 15px;
+  margin-bottom: 20px;
+  color: #888;
+}
+
+/* Search and Add controls */
+.product-controls,
+.category-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 90%;
+  margin: 0 auto 20px;
+  gap: 10px;
+}
+
+#no-results-row {
+  text-align: center;
+  color: #888;
+  padding: 20px;
+}
+
+.search-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: calc(100% - 200px);
+  align-items: center;
+}
+
+.search-bar {
+  width: 100%;
+  padding: 12px 40px 12px 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  height: 50px;
+}
+
+.search-icon {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px;
+  color: gray;
+  cursor: pointer;
+}
+
+.search-icon:hover {
+  color: #c36f66;
+}
+
+.add-product-btn,
+.add-category-btn {
+  background-color: #5d3fd3;
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  height: 50px;
+  min-width: 180px;
+}
+
+.add-product-btn:hover,
+.add-category-btn:hover {
+  background-color: #c36f66;
+}
+
+.add-product-btn .iconify,
+.add-category-btn .iconify {
+  font-size: 18px;
+}
+#no-results-row td {
+  text-align: center;
+  padding: 30px;
+  font-size: 16px;
+  color: #888;
+  background-color: #f9f9f9;
+}
+
+/* For better vertical alignment in the table */
+.product-table tbody #no-results-row {
+  display: table-row;
+  width: 100%;
+}
+
+.product-table tbody #no-results-row td {
+  display: table-cell;
+  vertical-align: middle;
+  height: 150px; /* Add some height to make it more visible */
+}
+
+/* Responsive adjustments */
+@media screen and (max-width: 768px) {
+  #no-results-row td {
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    overflow-x: hidden; 
+    font-size: 14px;
   }
   
-  .mobile-menu.active {
-    transform: translateX(0);
+  .product-table tbody #no-results-row td {
+    height: 100px;
+  }
+}
+
+/* Category Filter Styles */
+.category-filter {
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 90%;
+  margin: 0 auto 20px;
+  gap: 10px;
+}
+
+.filter-dropdown {
+  position: relative;
+  width: 300px;
+  background-color: white;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  cursor: pointer;
+  color: #333;
+}
+
+.dropdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px;
+  background-color: white;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+}
+
+/* Dropdown Content */
+.dropdown-content {
+  display: none;
+  position: absolute;
+  background-color: white;
+  width: 100%;
+  max-height: 300px;
+  margin-top: 5px;
+  z-index: 1;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+}
+
+.dropdown-content.show {
+  display: block;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  padding: 15px;
+  border-bottom: 1px solid #f3f3f3;
+  background-color: #fff;
+  transition: background-color 0.2s ease;
+  height: 80px; /* Setting fixed height for all items */
+  box-sizing: border-box;
+}
+
+.dropdown-item:last-child {
+  border-bottom: none;
+}
+
+/* Make All Categories item match others */
+.dropdown-item[data-category="All"] {
+  padding: 15px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+}
+
+/* Add a placeholder space for the image on the All Categories item */
+.dropdown-item[data-category="All"]::before {
+  content: "";
+  display: inline-block;
+  width: 50px;
+  margin-right: 15px;
+}
+
+.dropdown-item img {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  margin-right: 15px;
+  border-radius: 4px;
+}
+
+.dropdown-item span {
+  font-size: 16px;
+  color: #333;
+}
+
+.dropdown-item:hover {
+  background-color: #f7f7f7;
+}
+
+/* Responsive styles */
+@media screen and (max-width: 768px) {
+  .filter-dropdown {
+    width: 100%;
   }
   
-  .close-menu {
-    position: absolute;
-    top: 15px;
-    right: 50px;
-    background: none;
-    border: none;
-    font-size: 24px;
-    cursor: pointer;
-    color: black;
-    font-weight: bold;
-    z-index: 2000;
-    margin-top: 20px;
+  .dropdown-item {
+    padding: 12px;
+    height: 65px;
   }
   
+  .dropdown-item[data-category="All"] {
+    height: 65px;
+  }
   
-  .mobile-menu .menu-logo {
+  .dropdown-item[data-category="All"]::before {
+    width: 40px;
+    margin-right: 12px;
+  }
+  
+  .dropdown-item img {
+    width: 40px;
+    height: 40px;
+    margin-right: 12px;
+  }
+  
+  .dropdown-item span {
+    font-size: 14px;
+  }
+}
+
+/* Category/Product Sorting */
+.category-sorting,
+.view-sorting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  font-size: 14px;
+  width: 100%;
+  max-width: 90%;
+  margin: 0 auto;
+  margin-bottom: 15px;
+}
+
+.category-sorting .sorting-left,
+.view-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.category-sorting .sorting-left .iconify {
+  font-size: 18px;
+}
+
+.category-sorting .sorting-info,
+.sort-label {
+  color: #6d6d6d;
+}
+
+.view-toggle button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #383838;
+  display: flex;
+  align-items: center;
+}
+
+.view-toggle button.active {
+  color: #5d3fd3;
+}
+
+/* Product Table Alignment Improvements */
+.product-table {
+  width: 100%;
+  max-width: 90%;
+  margin: 0 auto 20px;
+  border-collapse: collapse;
+  background-color: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  table-layout: fixed; /* Add fixed table layout for better column control */
+}
+
+/* Column width definitions */
+.product-table th:nth-child(1), 
+.product-table td:nth-child(1) {
+  width: 22%; /* Product Name */
+  text-align: left;
+}
+
+.product-table th:nth-child(2), 
+.product-table td:nth-child(2) {
+  width: 10%; /* Product Image */
+  text-align: center;
+}
+
+.product-table th:nth-child(3), 
+.product-table td:nth-child(3) {
+  width: 10%; /* Category */
+  text-align: center;
+}
+
+.product-table th:nth-child(4), 
+.product-table td:nth-child(4) {
+  width: 20%; /* Description */
+  text-align: left;
+}
+
+.product-table th:nth-child(5), 
+.product-table td:nth-child(5) {
+  width: 10%; /* Normal Price */
+  text-align: center;
+}
+
+.product-table th:nth-child(6), 
+.product-table td:nth-child(6) {
+  width: 10%; /* Discount Percentage */
+  text-align: center;
+}
+
+.product-table th:nth-child(7), 
+.product-table td:nth-child(7) {
+  width: 8%; /* Stock */
+  text-align: center;
+}
+
+.product-table th:nth-child(8), 
+.product-table td:nth-child(8) {
+  width: 10%; /* Action */
+  text-align: center;
+}
+
+.product-table th {
+  padding: 12px 8px;
+  text-align: center;
+  background-color: #f8f8f8;
+  font-weight: 600;
+  color: #333;
+  border-bottom: 1px solid #eee;
+  font-size: 14px; /* Reduced font size from default */
+}
+
+.product-table td {
+  padding: 15px 10px;
+  border-bottom: 1px solid #eee;
+  vertical-align: middle;
+}
+
+/* Product Image */
+.product-image {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 5px;
+  display: block;
+  margin: 0 auto; /* Center the image */
+}
+
+/* Description content - prevent long URLs from breaking layout */
+.product-table td:nth-child(4) {
+  word-break: break-word;
+  font-size: 14px;
+}
+
+/* Action buttons container */
+.action-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #333;
+}
+
+/* Responsive adjustments */
+@media screen and (max-width: 768px) {
+  .product-table {
+    table-layout: auto; /* Allow table to adjust on small screens */
+    max-width: 100%;
+  }
+  
+  .product-table th,
+  .product-table td {
+    padding: 10px 5px;
+    font-size: 12px;
+  }
+  
+  /* Hide description column on mobile */
+  .product-table th:nth-child(4),
+  .product-table td:nth-child(4) {
+    display: none;
+  }
+  
+  .product-image {
+    width: 50px;
+    height: 50px;
+  }
+}
+.icon-button:hover {
+  color: #c36f66;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.page-number {
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 14px;
+  border-radius: 5px;
+}
+
+.page-number.active {
+  font-weight: bold;
+  color: #5d3fd3;
+}
+
+/* เพิ่ม hover effect */
+.page-number:hover {
+  background: #e5e5e5;
+  border-radius: 5px;
+}
+
+.pagination .iconify {
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* Responsive styles */
+@media screen and (max-width: 768px) {
+    
+    /* Main container adjustments */
+    .product-container,
+    .category-container {
+        padding: 20px 15px;
+    }
+    
+    /* Controls (search and add button) */
+    .product-controls,
+    .category-controls {
+        flex-direction: column;
+        max-width: 100%;
+        gap: 10px;
+    }
+    
+    .search-wrapper {
+        width: 100%;
+        max-width: 100%;
+    }
+    
+    .search-bar {
+        width: 100%;
+        padding: 10px 35px 10px 15px;
+        font-size: 12px;
+        height: 45px;
+    }
+    
+    .search-icon {
+        font-size: 16px;
+        right: 12px;
+    }
+    
+    .add-product-btn,
+    .add-category-btn {
+        width: 100%;
+        min-width: 0;
+        padding: 10px 12px;
+        font-size: 12px;
+        height: 45px;
+        justify-content: center;
+    }
+      
+    /* Table adjustments */
+    .product-table,
+    .category-table {
+        max-width: 100%;
+        font-size: 12px;
+        display: block;
+        overflow-x: auto;
+    }
+    
+    .product-table th,
+    .product-table td,
+    .category-table th,
+    .category-table td {
+        padding: 8px;
+    }
+    
+    .product-image {
+        width: 50px;
+        height: 50px;
+    }
+    
+    .category-table td img {
+        width: 60px;
+    }
+    
+    /* Action buttons */
+    .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    
+    .icon-button {
+        padding: 3px;
+    }
+    
+    /* Pagination */
+    .pagination {
+        gap: 5px;
+    }
+    
+    .page-number {
+        padding: 6px 8px;
+        font-size: 12px;
+    }
+}
+
+/* Scrollable table for mobile */
+@media screen and (max-width: 480px) {
+    .product-table thead,
+    .category-table thead {
+        font-size: 11px;
+    }
+    
+    .product-table tbody,
+    .category-table tbody {
+        font-size: 11px;
+    }
+    
+    .product-name {
+        max-width: 100px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+  
+}
+
+/* Add these styles to your existing CSS */
+
+/* Fix for search bar and add button layout on mobile */
+@media screen and (max-width: 768px) {
+  /* Keep product controls in row direction instead of column */
+  .product-controls,
+  .category-controls {
+    flex-direction: row !important; /* Override the column direction */
+    max-width: 100%;
+    gap: 10px;
+  }
+  
+  /* Adjust search wrapper width to leave room for button */
+  .search-wrapper {
+    width: 70% !important; /* Adjust width to make room for button */
+    max-width: 70% !important;
+  }
+  
+  /* Make add button narrower but still visible */
+  .add-product-btn,
+  .add-category-btn {
+    width: 30% !important; /* Fixed width relative to container */
+    min-width: 0;
+    padding: 10px 5px;
+    font-size: 12px;
+    height: 45px;
+    justify-content: center;
+  }
+  
+  /* Make text smaller on very small screens */
+  @media screen and (max-width: 480px) {
+    .add-product-btn,
+    .add-category-btn {
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 10px 5px;
+    }
+    
+    /* Hide the icon on very small screens to save space */
+    .add-product-btn .iconify,
+    .add-category-btn .iconify {
+      display: none;
+    }
+    
+    /* Adjust search wrapper for very small screens */
+    .search-wrapper {
+      width: 65% !important;
+      max-width: 65% !important;
+    }
+    
+    /* Increase button width slightly on very small screens */
+    .add-product-btn,
+    .add-category-btn {
+      width: 35% !important;
+    }
+  }
+}
+
+/* Mobile-specific adjustments */
+@media screen and (max-width: 768px) {
+  /* Match category filter container to product controls */
+  .category-filter {
+    width: 100%;
+    padding: 0;
+    margin: 0 auto 20px;
+    max-width: 100%; /* Match product-controls on mobile */
+  }
+  
+  /* Apply same padding to both containers */
+  .product-controls,
+  .category-filter {
+    padding: 0 16px; /* Add consistent padding on both sides */
+  }
+  
+  /* Make dropdown full width */
+  .filter-dropdown {
+    width: 100%;
+    margin: 0;
+  }
+  
+  /* Match dropdown styling with search input styling */
+  .dropdown-header {
+    height: 45px; /* Match height with search bar */
     display: flex;
     align-items: center;
-    justify-content: flex-start; 
-    margin-left: 10px;
-    width: 100%;
-    margin-bottom: 20px;
-    
+    padding: 0 15px;
+    background-color: white;
+    border-radius: 8px;
   }
-  
-  .mobile-menu .menu-logo img {
-    height: 60px; 
-    object-fit: contain;
-  }
-  
-  
-  .mobile-menu .menu-divider {
-    width: 100%;
-    height: 1px;
-    background: #ddd;
-    margin-bottom: 20px;
-  }
-  
-  
-  .mobile-menu h2 {
-    font-size: 24px;
-    font-weight: bold;
-    margin-top: 40px;
-    padding-left: 10px;
-  }
-  
-  .mobile-menu ul {
-    list-style: none;
-    padding: 0;
-    margin: 20px 0;
-    width: 100%; 
-  }
-  
-  .mobile-menu ul li {
-    padding: 15px;
-    font-size: 18px;
-  }
-  
-  .mobile-menu ul li a {
-    text-decoration: none;
-    color: black;
-    font-weight: bold;
-  }
-  
-  
-  .menu-toggle {
-    display: none;
-    background: none;
-    border: none;
-    cursor: pointer;
-  }
-  
-  
-  @media screen and (max-width: 768px) {
-    .menu-toggle {
-        display: block;
-    }
-  
-    .mobile-menu {
-        width: 100vw; 
-        max-width: 100vw;
-    }
-  }
-  
+}
+
+
+/* Enhanced Hover Effects */
+
+/* Table row hover effect */
+.product-table tbody tr {
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.product-table tbody tr:hover {
+  background-color: #f7f7f7;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+}
+
+/* Product image hover effect */
+.product-image {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.product-image:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  cursor: zoom-in;
+}
+
+/* Action buttons enhanced hover */
+.icon-button {
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.icon-button.edit-button:hover {
+  color: #5D3FD3;
+  transform: scale(1.2);
+}
+
+.icon-button.delete-button:hover {
+  color: #ff4d4d;
+  transform: scale(1.2);
+}
+
+/* Search bar focus effect */
+.search-bar:focus {
+  outline: none;
+  border-color: #5D3FD3;
+  box-shadow: 0 0 0 2px rgba(93, 63, 211, 0.2);
+}
+
+/* Add Product button enhanced hover */
+.add-product-btn {
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.add-product-btn:hover {
+  background-color: #4930A8;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(93, 63, 211, 0.3);
+}
+
+/* Page number hover and active state enhancements */
+.page-number {
+  transition: all 0.3s ease;
+}
+
+.page-number:hover {
+  background-color: #ede8ff;
+  color: #5D3FD3;
+  transform: translateY(-2px);
+}
+
+.page-number.active {
+  background-color: #5D3FD3;
+  color: white;
+  font-weight: bold;
+  transform: scale(1.1);
+  box-shadow: 0 2px 4px rgba(93, 63, 211, 0.3);
+}
+
+/* Category dropdown item hover enhancement */
+.dropdown-item {
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.dropdown-item:hover {
+  background-color: #f0f0f0;
+  transform: translateX(5px);
+  cursor: pointer;
+}
+
+/* Sort label hover effect */
+.sort-label {
+  transition: color 0.2s ease, transform 0.2s ease;
+  cursor: pointer;
+}
+
+.sort-label:hover {
+  color: #5D3FD3;
+  transform: scale(1.05);
+}
+
+/* Search icon hover effect */
+.search-icon {
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.search-icon:hover {
+  color: #5D3FD3;
+  transform: scale(1.2);
+}
+
+/* Navbar menu enhanced hover effect */
+.navbar-menu a:hover {
+  transform: translateY(-2px);
+}
+
+/* Mobile menu item hover enhancement */
+.mobile-menu ul li {
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.mobile-menu ul li:hover {
+  background-color: rgba(93, 63, 211, 0.1);
+  transform: translateX(5px);
+}
+
+/* Dropdown header hover */
+.dropdown-header {
+  cursor: pointer;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.dropdown-header:hover {
+  border-color: #5D3FD3;
+  box-shadow: 0 0 0 2px rgba(93, 63, 211, 0.1);
+}
+
+/* No results row styling */
+#no-results-row td {
+  transition: background-color 0.3s ease;
+}
+
+#no-results-row:hover td {
+  background-color: #f5f5f5;
+}

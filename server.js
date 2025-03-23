@@ -21,6 +21,19 @@ if (!fs.existsSync(publicDir)) {
     fs.mkdirSync(publicDir, { recursive: true });
 }
 
+// Add file upload middleware
+const fileUpload = require('express-fileupload');
+app.use(express.json()); 
+app.use(express.urlencoded({ extended: true })); 
+app.use(fileUpload({
+  limits: { fileSize: 50 * 1024 * 1024 },
+  useTempFiles: true,
+  createParentPath: true,
+  parseNested: true,
+  debug: false, // ปิด debug mode
+  safeFileNames: true,
+  preserveExtension: true
+}));
 // สร้างโฟลเดอร์สำหรับอัปโหลดรูปภาพ
 const uploadsDir = path.join(__dirname, 'public/uploads');
 if (!fs.existsSync(uploadsDir)) {
@@ -346,11 +359,1053 @@ app.delete("/api/categories/:id", async (req, res) => {
 });
 
 // product-backend
-app.get("/admin/product-backend", (req, res) => {
+// แก้ไขส่วนที่ดึงข้อมูลสินค้าใน routes หรือ app.js
+// Enhanced product backend route to properly show discount_percentage and stock_quantity
+// แก้ไข query ใน route /admin/product-backend ในไฟล์ app.js
+// แก้ไข query ใน route /admin/product-backend เพื่อให้แสดงราคาที่ถูกต้อง
+app.get("/admin/product-backend", async (req, res) => {
+    if (!req.session.admin) {
+        return res.redirect('/login');
+    }
+    
+    try {
+        // ดึงข้อมูลหมวดหมู่
+        const categories = await Category.getAllCategories();
+        
+        // ดึงพารามิเตอร์จาก URL
+        const page = parseInt(req.query.page) || 1;
+        const selectedCategory = req.query.category || 'All';
+        const searchQuery = req.query.search || '';
+        const sortDirection = req.query.sort || 'asc';
+        const itemsPerPage = 10;
+        const offset = (page - 1) * itemsPerPage;
+        
+        let products = [];
+        let totalProducts = 0;
+        
+        // แก้ไข query เพื่อดึงราคาต่ำสุดจากตัวเลือกของสินค้า
+        const baseQuery = `
+            SELECT 
+                p.*,
+                c.category_name,
+                (
+                    SELECT MIN(pv.price) 
+                    FROM product_variation pv 
+                    WHERE pv.product_id = p.product_id
+                ) AS min_price,
+                (
+                    SELECT pv2.discount_percentage 
+                    FROM product_variation pv2 
+                    WHERE pv2.product_id = p.product_id 
+                    ORDER BY pv2.price ASC LIMIT 1
+                ) AS discount_percentage,
+                (
+                    SELECT pv3.stock_quantity 
+                    FROM product_variation pv3 
+                    WHERE pv3.product_id = p.product_id 
+                    ORDER BY pv3.price ASC LIMIT 1
+                ) AS stock_quantity
+        `;
+        
+        // สร้าง query ตามเงื่อนไข
+        if (selectedCategory && selectedCategory !== 'All') {
+            if (searchQuery) {
+                // ค้นหาสินค้าในหมวดหมู่ที่เลือกและตามคำค้นหา
+                const query = `
+                    ${baseQuery}
+                    FROM 
+                        products p
+                    LEFT JOIN 
+                        categories c ON p.category_id = c.category_id
+                    WHERE 
+                        p.category_id = ? AND p.product_name LIKE ?
+                    ORDER BY 
+                        p.product_name ${sortDirection === 'asc' ? 'ASC' : 'DESC'}
+                    LIMIT ? OFFSET ?
+                `;
+                
+                const [result] = await db.query(query, [selectedCategory, `%${searchQuery}%`, itemsPerPage, offset]);
+                products = result;
+                
+                // นับจำนวนรายการทั้งหมดเพื่อแบ่งหน้า
+                const [countResult] = await db.query(`
+                    SELECT COUNT(*) as total
+                    FROM products
+                    WHERE category_id = ? AND product_name LIKE ?
+                `, [selectedCategory, `%${searchQuery}%`]);
+                
+                totalProducts = countResult[0].total;
+            } else {
+                // ดึงสินค้าเฉพาะหมวดหมู่ที่เลือก
+                const query = `
+                    ${baseQuery}
+                    FROM 
+                        products p
+                    LEFT JOIN 
+                        categories c ON p.category_id = c.category_id
+                    WHERE 
+                        p.category_id = ?
+                    ORDER BY 
+                        p.product_name ${sortDirection === 'asc' ? 'ASC' : 'DESC'}
+                    LIMIT ? OFFSET ?
+                `;
+                
+                const [result] = await db.query(query, [selectedCategory, itemsPerPage, offset]);
+                products = result;
+                
+                // นับจำนวนรายการทั้งหมดเพื่อแบ่งหน้า
+                const [countResult] = await db.query(`
+                    SELECT COUNT(*) as total
+                    FROM products
+                    WHERE category_id = ?
+                `, [selectedCategory]);
+                
+                totalProducts = countResult[0].total;
+            }
+        } else {
+            if (searchQuery) {
+                // ค้นหาสินค้าตามคำค้นหาในทุกหมวดหมู่
+                const query = `
+                    ${baseQuery}
+                    FROM 
+                        products p
+                    LEFT JOIN 
+                        categories c ON p.category_id = c.category_id
+                    WHERE 
+                        p.product_name LIKE ?
+                    ORDER BY 
+                        p.product_name ${sortDirection === 'asc' ? 'ASC' : 'DESC'}
+                    LIMIT ? OFFSET ?
+                `;
+                
+                const [result] = await db.query(query, [`%${searchQuery}%`, itemsPerPage, offset]);
+                products = result;
+                
+                // นับจำนวนรายการทั้งหมดเพื่อแบ่งหน้า
+                const [countResult] = await db.query(`
+                    SELECT COUNT(*) as total
+                    FROM products
+                    WHERE product_name LIKE ?
+                `, [`%${searchQuery}%`]);
+                
+                totalProducts = countResult[0].total;
+            } else {
+                // ดึงสินค้าทั้งหมด
+                const query = `
+                    ${baseQuery}
+                    FROM 
+                        products p
+                    LEFT JOIN 
+                        categories c ON p.category_id = c.category_id
+                    ORDER BY 
+                        p.product_name ${sortDirection === 'asc' ? 'ASC' : 'DESC'}
+                    LIMIT ? OFFSET ?
+                `;
+                
+                const [result] = await db.query(query, [itemsPerPage, offset]);
+                products = result;
+                
+                // นับจำนวนรายการทั้งหมดเพื่อแบ่งหน้า
+                const [countResult] = await db.query(`
+                    SELECT COUNT(*) as total
+                    FROM products
+                `);
+                
+                totalProducts = countResult[0].total;
+            }
+        }
+        
+        // อัปเดตราคาปกติและราคาโปรโมชัน (นำไปใช้ใน view)
+        products.forEach(product => {
+            if (product.min_price) {
+                product.product_normal_price = product.min_price;
+            }
+            
+            if (product.discount_percentage && product.discount_percentage !== '0') {
+                product.product_price_promotion = product.min_price - (product.min_price * parseInt(product.discount_percentage) / 100);
+            } else {
+                product.product_price_promotion = null;
+            }
+        });
+        
+        // ส่งข้อมูลไปยัง template
+        res.render("product-backend", {
+            admin: req.session.admin,
+            categories: categories,
+            products: products,
+            currentPage: page,
+            totalPages: Math.ceil(totalProducts / itemsPerPage),
+            selectedCategory: selectedCategory,
+            searchQuery: searchQuery,
+            sortDirection: sortDirection
+        });
+    } catch (error) {
+        console.error("Error fetching data for product backend:", error);
+        res.status(500).send("Internal Server Error: " + error.message);
+    }
+});
+
+
+// Route for editing products in back-end
+// In app.js, find the route for editing products
+app.get("/product-backend/edit/:productId", async (req, res) => {
     if (!req.session.admin) {
         return res.redirect("/login");
     }
-    res.render("product-backend", { admin: req.session.admin });
+    
+    try {
+        const productId = req.params.productId;
+        
+        // Fetch all variations for this product
+        const [variationRows] = await db.query(`
+            SELECT 
+                variation_id, 
+                variation_value, 
+                stock_quantity, 
+                price, 
+                discount_percentage, 
+                discount_price
+            FROM 
+                product_variation 
+            WHERE 
+                product_id = ?
+            ORDER BY 
+                CASE variation_value
+                    WHEN 'Whole set' THEN 1
+                    WHEN 'Single Box' THEN 2
+                    ELSE 3
+                END
+        `, [productId]);
+        
+        // แยกประเภท variations
+        const standardVariations = {
+            'Whole set': null,
+            'Single Box': null
+        };
+
+        const customVariations = [];
+
+        // จัดกลุ่ม variations
+        variationRows.forEach(variation => {
+            if (variation.variation_value === 'Whole set') {
+                standardVariations['Whole set'] = {
+                    variation_id: variation.variation_id,
+                    name: variation.variation_value,
+                    amount: variation.stock_quantity,
+                    price: variation.price,
+                    discount: variation.discount_percentage
+                };
+            } else if (variation.variation_value === 'Single Box') {
+                standardVariations['Single Box'] = {
+                    variation_id: variation.variation_id,
+                    name: variation.variation_value,
+                    amount: variation.stock_quantity,
+                    price: variation.price,
+                    discount: variation.discount_percentage
+                };
+            } else {
+                // variations อื่นๆ
+                customVariations.push({
+                    variation_id: variation.variation_id,
+                    name: variation.variation_value,
+                    amount: variation.stock_quantity,
+                    price: variation.price,
+                    discount: variation.discount_percentage
+                });
+            }
+        });
+
+        // Fetch product and other necessary data
+        const [productRows] = await db.query(`
+            SELECT p.*, c.category_name 
+            FROM products p
+            LEFT JOIN categories c ON p.category_id = c.category_id
+            WHERE p.product_id = ?
+        `, [productId]);
+        
+        const product = productRows[0];
+        
+        // Fetch all categories
+        const [categories] = await db.query('SELECT * FROM categories');
+        
+        // Fetch additional product images
+        const [product_images] = await db.query(
+            'SELECT * FROM product_images WHERE product_id = ?',
+            [productId]
+        );
+        
+        // Render edit product page with variations
+        res.render("product-backend-edit", {
+            admin: req.session.admin,
+            product: product,
+            categories: categories,
+            product_images: product_images || [],
+            variations: variationRows, // ตัวนี้ส่งข้อมูล variation ทั้งหมด
+            wholeSetVariation: standardVariations['Whole set'] || {},
+            singleBoxVariation: standardVariations['Single Box'] || {},
+            customVariations: customVariations,
+            errors: []
+        });
+    } catch (error) {
+        console.error("Error fetching product for edit:", error);
+        res.status(500).send("Internal Server Error: " + error.message);
+    }
+});
+
+
+// Improved route for updating product with variations
+app.post("/product-backend/update/:productId", async (req, res) => {
+    // Check if user is logged in as admin
+    if (!req.session.admin) {
+        return res.redirect("/login");
+    }
+    
+    const productId = req.params.productId;
+    const uploadDir = path.join(__dirname, 'public/uploads/products');
+    
+    // Check if uploads/products folder exists, create if not
+    if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+    }
+    
+    try {
+        // แสดงข้อมูลทั้งหมดที่ได้รับจาก request เพื่อตรวจสอบ
+        console.log('Request body keys:', Object.keys(req.body));
+        console.log('Files received:', req.files ? Object.keys(req.files) : 'No files');
+        
+        // ถ้ามีไฟล์ แสดงข้อมูลเพิ่มเติมเกี่ยวกับไฟล์
+        if (req.files) {
+            const fileDetails = {};
+            Object.keys(req.files).forEach(key => {
+                if (Array.isArray(req.files[key])) {
+                    fileDetails[key] = `Array of ${req.files[key].length} files`;
+                } else {
+                    fileDetails[key] = req.files[key].name;
+                }
+            });
+            console.log('File details:', fileDetails);
+        }
+        
+        // ดึงข้อมูลจาก form
+        const {
+            category_id,
+            product_name,
+            current_image,
+            existing_image_ids,
+            variations_to_delete
+        } = req.body;
+        
+        // ฟังก์ชันบันทึกรูปภาพ
+        const saveImage = async (fileObject, namePrefix) => {
+            try {
+                const timestamp = Date.now();
+                const random = Math.floor(Math.random() * 10000);
+                const fileName = `${namePrefix}_${timestamp}_${random}.jpg`;
+                const filePath = path.join(uploadDir, fileName);
+                
+                await fileObject.mv(filePath);
+                console.log(`Saved image to ${filePath}`);
+                
+                return `/public/uploads/products/${fileName}`;
+            } catch (error) {
+                console.error('Error saving image:', error);
+                // ไม่ throw error เพื่อให้ทำงานต่อได้
+                return null;
+            }
+        };
+        
+        // ตรวจสอบข้อมูลพื้นฐาน
+        if (!product_name || product_name.trim() === '') {
+            throw new Error('Product name is required and cannot be empty');
+        }
+        
+        // เริ่ม transaction
+        await db.query('START TRANSACTION');
+        
+        // อัพเดทข้อมูลสินค้าในตาราง products
+        const updateFields = [];
+        const updateValues = [];
+        
+        // ข้อมูลพื้นฐานที่ต้องอัพเดทเสมอ
+        updateFields.push('category_id = ?');
+        updateValues.push(category_id || null);
+        
+        updateFields.push('product_name = ?');
+        updateValues.push(product_name.trim());
+        
+        // บันทึกรูปหลักของสินค้า
+        if (req.files && req.files.product_images) {
+            try {
+                const mainImage = req.files.product_images;
+                const savedPath = await saveImage(mainImage, `product_${productId}_main`);
+                
+                if (savedPath) {
+                    updateFields.push('product_images = ?');
+                    updateValues.push(savedPath);
+                    console.log('Updated main product image:', savedPath);
+                }
+            } catch (error) {
+                console.error('Error saving main product image:', error);
+            }
+        }
+        
+        // บันทึกรูปคำอธิบายสินค้า
+        if (req.files && req.files.product_description) {
+            try {
+                const descImage = req.files.product_description;
+                const savedPath = await saveImage(descImage, `product_${productId}_desc`);
+                
+                if (savedPath) {
+                    updateFields.push('product_description = ?');
+                    updateValues.push(savedPath);
+                    console.log('Updated product description image:', savedPath);
+                }
+            } catch (error) {
+                console.error('Error saving product description image:', error);
+            }
+        }
+        
+        // เพิ่ม ID ของสินค้าสำหรับการอัพเดท
+        updateValues.push(productId);
+        
+        // อัพเดทข้อมูลในตาราง products
+        if (updateFields.length > 0) {
+            const updateQuery = `UPDATE products SET ${updateFields.join(', ')} WHERE product_id = ?`;
+            console.log('Products update query:', updateQuery);
+            
+            await db.query(updateQuery, updateValues);
+            console.log('Updated product information successfully');
+        }
+        
+        // ตรวจสอบหาก variations_to_delete มีค่า
+        if (variations_to_delete) {
+            const variationsToDelete = variations_to_delete.split(',').filter(id => id);
+            
+            if (variationsToDelete.length > 0) {
+                await db.query(
+                    'DELETE FROM product_variation WHERE variation_id IN (?) AND product_id = ?',
+                    [variationsToDelete, productId]
+                );
+                console.log(`ลบ variations จำนวน ${variationsToDelete.length} รายการ`);
+            }
+        }
+        
+        // ดึงข้อมูล variations จาก req.body
+        const variations = [];
+        
+        // ตรวจสอบรูปแบบของข้อมูล variations ที่ส่งมา
+        if (req.body.variations) {
+            if (Array.isArray(req.body.variations)) {
+                for (const variation of req.body.variations) {
+                    variations.push(variation);
+                }
+            } else {
+                // กรณีส่งเป็น object
+                for (const key in req.body.variations) {
+                    variations.push(req.body.variations[key]);
+                }
+            }
+        }
+        
+        // จัดการกับ variations
+        for (const variation of variations) {
+            // ข้ามหากไม่มีข้อมูล
+            if (!variation || !variation.name) continue;
+            
+            const variationName = variation.name;
+            const amount = parseInt(variation.amount) || 0;
+            const price = parseFloat(variation.price) || 0;
+            const discountPercentage = variation.discount || '0';
+            const discountPrice = price - (price * parseInt(discountPercentage) / 100);
+            
+            // ตรวจสอบว่าเป็น variation ที่มีอยู่แล้วหรือสร้างใหม่
+            if (variation.variation_id) {
+                // อัพเดท variation ที่มีอยู่แล้ว
+                await db.query(
+                    `UPDATE product_variation 
+                     SET variation_value = ?, stock_quantity = ?, price = ?, 
+                         discount_percentage = ?, discount_price = ? 
+                     WHERE variation_id = ? AND product_id = ?`,
+                    [
+                        variationName,
+                        amount,
+                        price, 
+                        discountPercentage,
+                        discountPrice,
+                        variation.variation_id,
+                        productId
+                    ]
+                );
+                console.log(`อัพเดท variation ID ${variation.variation_id} สำเร็จ`);
+            } else {
+                // สร้าง variation ใหม่
+                await db.query(
+                    `INSERT INTO product_variation 
+                     (product_id, variation_value, stock_quantity, price, discount_percentage, discount_price) 
+                     VALUES (?, ?, ?, ?, ?, ?)`,
+                    [
+                        productId,
+                        variationName,
+                        amount,
+                        price,
+                        discountPercentage,
+                        discountPrice
+                    ]
+                );
+                console.log(`เพิ่ม variation ใหม่ "${variationName}" สำเร็จ`);
+            }
+        }
+        
+        // ---- จัดการกับการอัพเดท thumbnail ที่มีอยู่แล้ว ----
+        if (req.files) {
+            // ตรวจหาไฟล์ที่มีชื่อขึ้นต้นด้วย update_thumbnail_
+            const updateThumbnailKeys = Object.keys(req.files).filter(key => 
+                key.startsWith('update_thumbnail_')
+            );
+            
+            console.log('Found keys for updating thumbnails:', updateThumbnailKeys);
+            
+            for (const key of updateThumbnailKeys) {
+                try {
+                    // ดึง ID ของรูปภาพจากชื่อไฟล์ (update_thumbnail_123 -> 123)
+                    const imageId = key.split('_').pop();
+                    
+                    if (imageId && !isNaN(imageId)) {
+                        const thumbnailFile = req.files[key];
+                        const savedPath = await saveImage(thumbnailFile, `product_${productId}_thumb_update`);
+                        
+                        if (savedPath) {
+                            await db.query(
+                                'UPDATE product_images SET product_img_list = ? WHERE product_img_id = ? AND product_id = ?',
+                                [savedPath, imageId, productId]
+                            );
+                            
+                            console.log(`อัพเดท thumbnail ID: ${imageId} สำเร็จ`);
+                        }
+                    }
+                } catch (error) {
+                    console.error(`Error updating thumbnail with key ${key}:`, error);
+                }
+            }
+        }
+        
+        // 2. จัดการกับ thumbnail ใหม่
+if (req.files) {
+    console.log('All files received:', Object.keys(req.files));
+    console.log('Full req.files object:', req.files);
+    console.log('Full req.body object:', req.body);
+
+    // ตรวจสอบ new_product_thumbnail_image
+    const newThumbnailFiles = req.files['new_product_thumbnail_image'];
+    
+    if (newThumbnailFiles) {
+        // แปลงให้เป็น array เสมอ
+        const thumbnailArray = Array.isArray(newThumbnailFiles) 
+            ? newThumbnailFiles 
+            : [newThumbnailFiles];
+        
+        console.log(`Found ${thumbnailArray.length} new thumbnail files`);
+        
+        for (const thumbnailFile of thumbnailArray) {
+            try {
+                // บันทึกรูป thumbnail
+                const savedPath = await saveImage(
+                    thumbnailFile, 
+                    `product_${productId}_new_thumb_${Date.now()}`
+                );
+                
+                if (savedPath) {
+                    // บันทึกข้อมูลรูปลงฐานข้อมูล
+                    await db.query(
+                        'INSERT INTO product_images (product_id, product_img_list) VALUES (?, ?)',
+                        [productId, savedPath]
+                    );
+                    
+                    console.log(`Added new thumbnail: ${savedPath}`);
+                }
+            } catch (thumbnailError) {
+                console.error('Error processing new thumbnail:', thumbnailError);
+            }
+        }
+    } else {
+        console.log('No new_product_thumbnail_image files found');
+    }
+}
+        
+        // ยืนยันการทำรายการทั้งหมด
+        await db.query('COMMIT');
+    
+        
+        // กลับไปยังหน้ารายการสินค้า
+        return res.redirect('/admin/product-backend');
+    } catch (error) {
+        // ยกเลิกการทำรายการทั้งหมดหากเกิดข้อผิดพลาด
+        await db.query('ROLLBACK');
+        
+        console.error('Error updating product:', error);
+        
+        // ดึงข้อมูลสินค้าเพื่อแสดงในหน้า edit อีกครั้ง
+        try {
+            const [productRows] = await db.query(`
+                SELECT p.*, c.category_name 
+                FROM products p
+                LEFT JOIN categories c ON p.category_id = c.category_id
+                WHERE p.product_id = ?
+            `, [productId]);
+            
+            const product = productRows[0];
+            
+            // ดึงข้อมูล variations
+            const [variationRows] = await db.query(`
+                SELECT 
+                    variation_id, 
+                    variation_value, 
+                    stock_quantity, 
+                    price, 
+                    discount_percentage, 
+                    discount_price
+                FROM 
+                    product_variation 
+                WHERE 
+                    product_id = ?
+                ORDER BY 
+                    CASE variation_value
+                        WHEN 'Whole set' THEN 1
+                        WHEN 'Single Box' THEN 2
+                        ELSE 3
+                    END
+            `, [productId]);
+            
+            // แยกประเภท variations
+            const standardVariations = {
+                'Whole set': null,
+                'Single Box': null
+            };
+
+            const customVariations = [];
+
+            // จัดกลุ่ม variations
+            variationRows.forEach(variation => {
+                if (variation.variation_value === 'Whole set') {
+                    standardVariations['Whole set'] = {
+                        variation_id: variation.variation_id,
+                        name: variation.variation_value,
+                        amount: variation.stock_quantity,
+                        price: variation.price,
+                        discount: variation.discount_percentage
+                    };
+                } else if (variation.variation_value === 'Single Box') {
+                    standardVariations['Single Box'] = {
+                        variation_id: variation.variation_id,
+                        name: variation.variation_value,
+                        amount: variation.stock_quantity,
+                        price: variation.price,
+                        discount: variation.discount_percentage
+                    };
+                } else {
+                    // variations อื่นๆ
+                    customVariations.push({
+                        variation_id: variation.variation_id,
+                        name: variation.variation_value,
+                        amount: variation.stock_quantity,
+                        price: variation.price,
+                        discount: variation.discount_percentage
+                    });
+                }
+            });
+            
+            // ดึงข้อมูลหมวดหมู่
+            const [categories] = await db.query('SELECT * FROM categories');
+            
+            // ดึงข้อมูลรูปเพิ่มเติม
+            const [product_images] = await db.query(
+                'SELECT * FROM product_images WHERE product_id = ?',
+                [productId]
+            );
+            
+            // แสดงหน้า edit พร้อมข้อความผิดพลาด
+            return res.render('product-backend-edit', {
+                admin: req.session.admin,
+                product,
+                categories,
+                product_images: product_images || [],
+                variations: variationRows,
+                wholeSetVariation: standardVariations['Whole set'] || {},
+                singleBoxVariation: standardVariations['Single Box'] || {},
+                customVariations: customVariations,
+                errors: [error.message || 'เกิดข้อผิดพลาดในการอัพเดทสินค้า']
+            });
+        } catch (renderError) {
+            console.error('Error rendering edit page after update error:', renderError);
+            return res.status(500).send('Error updating product: ' + error.message);
+        }
+    }
+});
+
+
+// แสดงหน้าเพิ่มสินค้า
+app.get('/admin/product-backend/add', async (req, res) => {
+    if (!req.session.admin) {
+      return res.redirect('/login');
+    }
+    
+    try {
+      const categories = await Category.getAllCategories();
+      res.render('product-backend-add', {
+        admin: req.session.admin,
+        categories: categories,
+        product: {},
+        product_images: [],
+        errors: []
+      });
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+      res.status(500).send('Internal Server Error: ' + error.message);
+    }
+  });
+  
+  // รับข้อมูลจากฟอร์มเพิ่มสินค้า
+// แก้ไขเป็น
+// route สำหรับการบันทึกข้อมูลสินค้าใหม่พร้อม variations
+app.post('/admin/product-backend/create', async (req, res) => {
+    if (!req.session.admin) {
+      return res.redirect('/login');
+    }
+    
+    try {
+      // แสดงข้อมูลจากฟอร์มเพื่อตรวจสอบ
+      console.log('Form data received:', req.body); 
+      console.log('Files received:', req.files);
+      
+      // ดึงข้อมูลจากฟอร์ม
+      const {
+        category_id,
+        product_name,
+        all_variations // รับข้อมูล variations ในรูปแบบ JSON string
+      } = req.body;
+      
+      // แปลง all_variations จาก JSON string เป็น array ของ objects
+      let variations = [];
+      if (all_variations) {
+        try {
+          variations = JSON.parse(all_variations);
+          console.log('Parsed variations data:', variations);
+        } catch (e) {
+          console.error('Error parsing variations JSON:', e);
+        }
+      }
+      
+      // กรณีไม่มีข้อมูล all_variations ให้ตรวจสอบหารูปแบบอื่น
+      if (variations.length === 0 && req.body.variations) {
+        console.log('Using alternative variations format');
+        
+        // ตรวจสอบวิธีการส่งข้อมูล variations
+        if (typeof req.body.variations === 'object') {
+          variations = Object.values(req.body.variations);
+        } else {
+          console.log('Raw variations data:', req.body.variations);
+        }
+      }
+      
+      // ตรวจสอบค่าที่จำเป็น
+      if (!product_name) {
+        throw new Error('Product name is required');
+      }
+      
+      // ตรวจสอบว่ามี variation อย่างน้อย 2 รายการ (Whole set และ Single Box)
+      const hasWholeSet = variations.some(v => v.name === 'Whole set');
+      const hasSingleBox = variations.some(v => v.name === 'Single Box');
+      
+      if (!hasWholeSet || !hasSingleBox) {
+        throw new Error('Both Whole set and Single Box variations are required');
+      }
+      
+      // สร้างโฟลเดอร์สำหรับอัปโหลดรูปภาพสินค้า (ถ้ายังไม่มี)
+      const uploadDir = path.join(__dirname, 'public/uploads/products');
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+      
+      // ใช้ราคาของ Whole set เป็นราคาพื้นฐานของสินค้า
+      let product_normal_price = 0;
+      
+      // หาข้อมูล Whole set จาก variations
+      const wholeSetVariation = variations.find(v => v.name === 'Whole set');
+      if (wholeSetVariation && wholeSetVariation.price) {
+        product_normal_price = parseFloat(wholeSetVariation.price) || 0;
+      }
+      
+      // เริ่ม transaction
+      await db.query('START TRANSACTION');
+      
+      // บันทึกข้อมูลสินค้าหลัก
+      const productData = {
+        category_id: category_id || null,
+        product_name: product_name,
+        product_description: null,
+        product_normal_price: product_normal_price,
+        product_price_promotion: null,
+        product_images: null
+      };
+      
+      // จัดการรูปภาพหลักของสินค้า
+      if (req.files && req.files.product_images) {
+        const mainImage = req.files.product_images;
+        const mainImageName = `product_main_${Date.now()}.jpg`;
+        const mainImagePath = path.join(uploadDir, mainImageName);
+        
+        await mainImage.mv(mainImagePath);
+        productData.product_images = `/public/uploads/products/${mainImageName}`;
+      }
+      
+      // จัดการรูปภาพคำอธิบายสินค้า
+      if (req.files && req.files.product_description) {
+        const descImage = req.files.product_description;
+        const descImageName = `product_desc_${Date.now()}.jpg`;
+        const descImagePath = path.join(uploadDir, descImageName);
+        
+        await descImage.mv(descImagePath);
+        productData.product_description = `/public/uploads/products/${descImageName}`;
+      }
+      
+      // บันทึกสินค้าหลัก
+      const [result] = await db.query(
+        'INSERT INTO products (category_id, product_name, product_description, product_normal_price, product_price_promotion, product_images) VALUES (?, ?, ?, ?, ?, ?)',
+        [
+          productData.category_id,
+          productData.product_name,
+          productData.product_description,
+          productData.product_normal_price,
+          productData.product_price_promotion,
+          productData.product_images
+        ]
+      );
+      
+      const productId = result.insertId;
+      
+      // บันทึกข้อมูล variations ลงในตาราง product_variation
+for (const variation of variations) {
+    if (variation && variation.name) {
+      // ตรวจสอบและแปลงข้อมูล
+      const price = parseFloat(variation.price) || 0;
+      
+      // แปลง discount_percentage ให้เป็นสตริงที่ถูกต้องตาม enum
+      let discount_percentage = '0'; // ค่าเริ่มต้นเป็นสตริง '0'
+      if (variation.discount !== undefined && variation.discount !== null) {
+        // แปลงให้เป็นสตริงและตรวจสอบว่าตรงกับค่าที่อนุญาตหรือไม่
+        const discountStr = variation.discount.toString();
+        if (['0', '5', '10'].includes(discountStr)) {
+          discount_percentage = discountStr;
+        }
+      }
+      
+      // คำนวณจากสตริงกลับเป็นตัวเลขก่อน
+      const discountPercentNumber = parseInt(discount_percentage);
+      const discount_price = price - (price * discountPercentNumber / 100);
+      const stock_quantity = parseInt(variation.amount) || 0; // ต้องกำหนดค่าตรงนี้
+      
+      // บันทึกลงในตาราง product_variation
+      const [variationResult] = await db.query(
+        'INSERT INTO product_variation (product_id, variation_value, stock_quantity, price, discount_percentage, discount_price) VALUES (?, ?, ?, ?, ?, ?)',
+        [
+          productId,
+          variation.name,
+          stock_quantity,
+          price,
+          discount_percentage,
+          discount_price
+        ]
+      );
+      
+      console.log(`บันทึกข้อมูล variation: ${variation.name}, amount=${stock_quantity}, price=${price}, discount=${discount_percentage}%, discount_price=${discount_price}`);
+    }
+}
+
+// เพิ่มการเรียกใช้ฟังก์ชันอัปเดตราคาตรงนี้
+await Product.updateProductPrices(productId);
+
+      
+      // จัดการรูปภาพ thumbnails
+      if (req.files) {
+        console.log('เริ่มประมวลผลรูปภาพ thumbnail...');
+        
+        // ตรวจสอบแต่ละ thumbnail
+        for (let i = 0; i < 5; i++) {
+          const thumbnailKey = `product_thumbnail_${i}`;
+          
+          if (req.files[thumbnailKey]) {
+            console.log(`พบไฟล์ thumbnail ${i}`);
+            const thumbnailFile = req.files[thumbnailKey];
+            const thumbnailName = `product_${productId}_thumb_${i}_${Date.now()}.jpg`;
+            const thumbnailPath = path.join(uploadDir, thumbnailName);
+            
+            try {
+              // บันทึกไฟล์
+              await thumbnailFile.mv(thumbnailPath);
+              console.log(`บันทึกไฟล์ thumbnail ${i} สำเร็จ`);
+              
+              // บันทึกข้อมูลลงฐานข้อมูล
+              const [insertResult] = await db.query(
+                'INSERT INTO product_images (product_id, product_img_list) VALUES (?, ?)',
+                [productId, `/public/uploads/products/${thumbnailName}`]
+              );
+              
+              console.log(`บันทึกข้อมูล thumbnail ${i} ลงฐานข้อมูลสำเร็จ: ${insertResult.insertId}`);
+            } catch (error) {
+              console.error(`เกิดข้อผิดพลาดในการประมวลผล thumbnail ${i}:`, error);
+            }
+          }
+        }
+        
+        // ตรวจสอบ additional thumbnails (ถ้ามี)
+        if (req.files['product_thumbnail_additional[]']) {
+          let additionalFiles = req.files['product_thumbnail_additional[]'];
+          if (!Array.isArray(additionalFiles)) {
+            additionalFiles = [additionalFiles];
+          }
+          
+          for (let i = 0; i < additionalFiles.length; i++) {
+            const file = additionalFiles[i];
+            const fileName = `product_${productId}_additional_${i}_${Date.now()}.jpg`;
+            const filePath = path.join(uploadDir, fileName);
+            
+            try {
+              await file.mv(filePath);
+              console.log(`บันทึกไฟล์ additional thumbnail ${i} สำเร็จ`);
+              
+              await db.query(
+                'INSERT INTO product_images (product_id, product_img_list) VALUES (?, ?)',
+                [productId, `/public/uploads/products/${fileName}`]
+              );
+            } catch (error) {
+              console.error(`เกิดข้อผิดพลาดในการประมวลผล additional thumbnail ${i}:`, error);
+            }
+          }
+        }
+      }
+      
+      // ยืนยันการทำธุรกรรมทั้งหมด
+      await db.query('COMMIT');
+      console.log(`สร้างสินค้า "${product_name}" พร้อม ${variations.length} variations สำเร็จ`);
+      
+      // กลับไปยังหน้ารายการสินค้า
+      return res.redirect('/admin/product-backend');
+    } catch (error) {
+      // กรณีเกิดข้อผิดพลาด ยกเลิกการทำธุรกรรมทั้งหมด
+      await db.query('ROLLBACK');
+      console.error('Error creating product:', error);
+      
+      try {
+        const categories = await Category.getAllCategories();
+        res.render('product-backend-add', {
+          admin: req.session.admin,
+          categories: categories,
+          product: {},
+          product_images: [],
+          errors: [error.message || 'เกิดข้อผิดพลาดในการสร้างสินค้า']
+        });
+      } catch (err) {
+        console.error('Error rendering form after product creation error:', err);
+        res.status(500).send('Internal Server Error');
+      }
+    }
+  });
+
+  app.delete("/api/products/:productId", async (req, res) => {
+    if (!req.session.admin) {
+        return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const productId = req.params.productId;
+
+    try {
+        // ตรวจสอบว่ามีสินค้านี้หรือไม่
+        const [productResult] = await db.query(
+            'SELECT product_images, product_description FROM products WHERE product_id = ?', 
+            [productId]
+        );
+
+        if (productResult.length === 0) {
+            return res.status(404).json({ error: "Product not found" });
+        }
+
+        const product = productResult[0];
+
+        // เก็บรายการรูปภาพที่ต้องลบ
+        const imagesToDelete = [];
+        
+        // เพิ่มรูปหลักของสินค้า
+        if (product.product_images) {
+            imagesToDelete.push(product.product_images);
+        }
+
+        // เพิ่มรูปคำอธิบายสินค้า
+        if (product.product_description) {
+            imagesToDelete.push(product.product_description);
+        }
+
+        // ค้นหาและเพิ่มรูปภาพเพิ่มเติม
+        const [additionalImages] = await db.query(
+            'SELECT product_img_list FROM product_images WHERE product_id = ?', 
+            [productId]
+        );
+
+        additionalImages.forEach(img => {
+            if (img.product_img_list) {
+                imagesToDelete.push(img.product_img_list);
+            }
+        });
+
+        // ฟังก์ชันลบไฟล์
+        const deleteFile = async (filePath) => {
+            try {
+                // แปลงพาธสัมพัทธ์เป็นพาธสมบูรณ์
+                const absolutePath = path.join(__dirname, 'public', filePath.replace('/public', ''));
+                
+                // ตรวจสอบและลบไฟล์
+                if (await fs.promises.access(absolutePath).then(() => true).catch(() => false)) {
+                    await fs.promises.unlink(absolutePath);
+                    console.log(`ลบไฟล์: ${absolutePath}`);
+                }
+            } catch (error) {
+                console.error(`เกิดข้อผิดพลาดในการลบไฟล์: ${filePath}`, error);
+            }
+        };
+
+        // ลบไฟล์รูปภาพทั้งหมด
+        for (const imagePath of imagesToDelete) {
+            await deleteFile(imagePath);
+        }
+
+        // ลบข้อมูลรูปภาพเพิ่มเติม
+        await db.query('DELETE FROM product_images WHERE product_id = ?', [productId]);
+
+        // ลบข้อมูลการแปรผันสินค้า
+        await db.query('DELETE FROM product_variation WHERE product_id = ?', [productId]);
+
+        // ลบสินค้าออกจากตาราง products
+        const [deleteResult] = await db.query('DELETE FROM products WHERE product_id = ?', [productId]);
+
+        // ตรวจสอบว่าลบสำเร็จหรือไม่
+        if (deleteResult.affectedRows > 0) {
+            res.json({ 
+                success: true, 
+                message: 'ลบสินค้าและไฟล์ที่เกี่ยวข้องเรียบร้อยแล้ว' 
+            });
+        } else {
+            res.status(404).json({ 
+                success: false, 
+                message: 'ไม่พบสินค้าที่ต้องการลบ' 
+            });
+        }
+    } catch (error) {
+        console.error('เกิดข้อผิดพลาดในการลบสินค้า:', error);
+        res.status(500).json({ 
+            success: false, 
+            message: 'เกิดข้อผิดพลาดในการลบสินค้า', 
+            error: process.env.NODE_ENV === 'development' ? error.message : 'เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์' 
+        });
+    }
 });
 
 app.get('/category/:categoryId', async (req, res) => {

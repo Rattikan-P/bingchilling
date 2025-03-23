@@ -180,6 +180,184 @@ class Product {
             throw error;
         }
     }
+
+// เพิ่มในไฟล์ models/product.js ของ back end
+// เพิ่มในไฟล์ models/product.js
+
+// ดึงสินค้าพร้อมแบ่งหน้าและเรียงลำดับตามชื่อ
+static async findWithPaginationSorted(sortDirection, limit, offset) {
+    const order = sortDirection === 'desc' ? 'DESC' : 'ASC';
+    const [rows] = await db.query(`
+        SELECT p.*, c.category_name 
+        FROM products p
+        JOIN categories c ON p.category_id = c.category_id
+        ORDER BY p.product_name ${order}
+        LIMIT ? OFFSET ?
+    `, [limit, offset]);
+    return rows;
+}
+
+// ค้นหาสินค้าตามชื่อและเรียงลำดับ
+static async searchByNameSorted(searchTerm, sortDirection, limit, offset) {
+    const order = sortDirection === 'desc' ? 'DESC' : 'ASC';
+    const [rows] = await db.query(`
+        SELECT p.*, c.category_name 
+        FROM products p
+        JOIN categories c ON p.category_id = c.category_id
+        WHERE p.product_name LIKE ?
+        ORDER BY p.product_name ${order}
+        LIMIT ? OFFSET ?
+    `, [`%${searchTerm}%`, limit, offset]);
+    return rows;
+}
+
+// ดึงสินค้าตามหมวดหมู่พร้อมแบ่งหน้าและเรียงลำดับ
+static async findByCategoryWithPaginationSorted(categoryId, sortDirection, limit, offset) {
+    const order = sortDirection === 'desc' ? 'DESC' : 'ASC';
+    const [rows] = await db.query(`
+        SELECT p.*, c.category_name 
+        FROM products p
+        JOIN categories c ON p.category_id = c.category_id
+        WHERE p.category_id = ?
+        ORDER BY p.product_name ${order}
+        LIMIT ? OFFSET ?
+    `, [categoryId, limit, offset]);
+    return rows;
+}
+
+// ค้นหาสินค้าตามหมวดหมู่และชื่อ พร้อมเรียงลำดับ
+static async searchByCategoryAndNameSorted(categoryId, searchTerm, sortDirection, limit, offset) {
+    const order = sortDirection === 'desc' ? 'DESC' : 'ASC';
+    const [rows] = await db.query(`
+        SELECT p.*, c.category_name 
+        FROM products p
+        JOIN categories c ON p.category_id = c.category_id
+        WHERE p.category_id = ? AND p.product_name LIKE ?
+        ORDER BY p.product_name ${order}
+        LIMIT ? OFFSET ?
+    `, [categoryId, `%${searchTerm}%`, limit, offset]);
+    return rows;
+}
+
+// ในไฟล์ models/product.js
+static async create(productData) {
+    try {
+      const [result] = await db.query(
+        'INSERT INTO products (category_id, product_name, product_normal_price, discount_percentage, stock_quantity, product_images, product_description) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        [
+          productData.category_id,
+          productData.product_name,
+          productData.product_normal_price,
+          productData.discount_percentage || 0,
+          productData.stock_quantity || 0,
+          productData.product_images || null,
+          productData.product_description || null
+        ]
+      );
+      
+      return result.insertId;
+    } catch (error) {
+      console.error('Error creating product:', error);
+      throw error;
+    }
+  }
+
+  // ฟังก์ชันสำหรับดึงข้อมูลสินค้าพร้อม variation
+static async findByIdWithVariation(productId) {
+    try {
+      const [productRows] = await db.query(
+        `SELECT p.*, c.category_name 
+         FROM products p
+         LEFT JOIN categories c ON p.category_id = c.category_id
+         WHERE p.product_id = ?`,
+        [productId]
+      );
+  
+      if (!productRows || productRows.length === 0) {
+        return null;
+      }
+  
+      const product = productRows[0];
+  
+      // ดึงข้อมูล variation
+      const [variationRows] = await db.query(
+        `SELECT * FROM product_variation 
+         WHERE product_id = ?`,
+        [productId]
+      );
+  
+      if (variationRows && variationRows.length > 0) {
+        product.variations = variationRows;
+        // กำหนดค่า variation หลักให้กับสินค้า
+        const defaultVariation = variationRows.find(v => v.variation_value === 'Default') || variationRows[0];
+        product.stock_quantity = defaultVariation.stock_quantity;
+        product.variation_value = defaultVariation.variation_value;
+        product.discount_percentage = defaultVariation.discount_percentage;
+      } else {
+        product.variations = [];
+        product.stock_quantity = 0;
+        product.variation_value = 'Default';
+        product.discount_percentage = 0;
+      }
+  
+      return product;
+    } catch (error) {
+      console.error('Error in findByIdWithVariation:', error);
+      throw error;
+    }
+  }
+
+  // อัพเดทราคาสินค้าในตาราง products ตามข้อมูลในตาราง product_variation
+static async updateProductPrices(productId) {
+    try {
+        // ดึงการเชื่อมต่อฐานข้อมูล
+        const db = require('../config/db');
+        
+        // หาราคาต่ำสุดจากตาราง product_variation สำหรับสินค้านี้
+        const [minPriceResult] = await db.query(`
+            SELECT MIN(price) as min_price
+            FROM product_variation
+            WHERE product_id = ?
+        `, [productId]);
+        
+        // ดึงค่าราคาต่ำสุด หรือกำหนดเป็น 0 ถ้าไม่พบ
+        const minPrice = minPriceResult[0]?.min_price || 0;
+        
+        // หาราคาและเปอร์เซ็นต์ส่วนลดจาก variation ที่มีราคาต่ำสุด
+        const [minVariationResult] = await db.query(`
+            SELECT price, discount_percentage, discount_price
+            FROM product_variation
+            WHERE product_id = ? AND price = ?
+            LIMIT 1
+        `, [productId, minPrice]);
+        
+        // คำนวณราคาโปรโมชั่นถ้าจำเป็น
+        let promotionalPrice = null;
+        if (minVariationResult && minVariationResult.length > 0) {
+            const variation = minVariationResult[0];
+            if (variation.discount_percentage && variation.discount_percentage !== '0') {
+                promotionalPrice = variation.discount_price || 
+                    (variation.price - (variation.price * parseInt(variation.discount_percentage) / 100));
+            }
+        }
+        
+        // อัพเดทข้อมูลสินค้าในตาราง products
+        await db.query(`
+            UPDATE products
+            SET product_normal_price = ?,
+                product_price_promotion = ?
+            WHERE product_id = ?
+        `, [minPrice, promotionalPrice, productId]);
+        
+        console.log(`Updated product ID ${productId}: Normal Price = ${minPrice}, Promotional Price = ${promotionalPrice}`);
+
+        return { minPrice, promotionalPrice };
+        } catch (error) {
+            console.error(`An error occurred while updating product ID ${productId}:`, error);
+            throw error;
+        }
+        
+}
 }
 
 module.exports = Product;
