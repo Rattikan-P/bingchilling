@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="/css/styles.css" />
     <link rel="stylesheet" href="/css/category-nav.css" />
     <link rel="stylesheet" href="/css/search-nav.css" />
-    <link rel="stylesheet" href="/css/footer.css">
+    <link rel="stylesheet" href="/css/footer.css" />
   </head>
   <body>
     <%- include('partials/navbar') %>
@@ -46,7 +46,7 @@
                       </div>
                     </div>
                     <div class="delivery-label">Estimated Delivery Date</div>
-                    <div class="delivery-date">Monday, March 26</div>
+                    <div class="delivery-date">Wednesday, March 26</div>
                     <div class="delivery-status">Complete</div>
                     <div class="delivery-note">Your Order is Complete</div>
                   </div>
@@ -189,10 +189,27 @@
         // ถ้าเป็นการรีเฟรช ให้เปลี่ยนไปยังหน้าโฮม
         window.location.href = "/";
       }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        Swal.fire({
+          icon: "success",
+          title: "Thank you!",
+          text: "Thank you for your order! Your items will be shipped as soon as possible.",
+          width: 400,
+          padding: "2em",
+          backdrop: `
+          #b6b6b665
+          url("/images/yay.gif") right bottom no-repeat
+          `,
+          showConfirmButton: false,
+          timer: 2000,
+        });
+      });
     </script>
     <script src="/js/cart-utils.js"></script>
     <script>
       loadCartItemCount();
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   </body>
 </html>

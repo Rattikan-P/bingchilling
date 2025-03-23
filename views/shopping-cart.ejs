@@ -273,9 +273,15 @@ document.querySelector('.payment-btn').addEventListener('click', function() {
   // Check if there are selected items first
   const selectedItems = document.querySelectorAll('.product-checkbox:checked');
   if (selectedItems.length === 0) {
-    alert('Please select items to purchase before proceeding to payment.');
-    return;
-  }
+  Swal.fire({
+    icon: 'warning',
+    title: 'Please select items!',
+    text: 'Please select the items you want to purchase before proceeding to payment.',
+    showConfirmButton: false, // Hide the confirm button
+    timer: 1500 // Optionally set a timer for the alert to disappear automatically (in milliseconds)
+  });
+  return;
+}
 
   // Verify all selected items are in stock
   let allInStock = true;
@@ -507,6 +513,7 @@ document.querySelectorAll('.product-checkbox').forEach(checkbox => {
 });
     </script>
     <script src="/js/cart-utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 </body>
 </html>
