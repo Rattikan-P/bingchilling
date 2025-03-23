@@ -68,9 +68,8 @@
       <div id="userDropdown" class="user-dropdown">
         <a href="/useraccount">My Account</a>
         <a
-          href="/logout"
-          method="POST"
-          onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+          href="#"
+          onclick="event.preventDefault(); performLogout(); return false;"
           >Log out
           <img class="logout" src="/public/images/logout.png" alt="logout-img"
         /></a>
@@ -216,9 +215,8 @@
       </nav>
       <div class="mobile-user-actions">
         <a
-          href="/logout"
-          method="POST"
-          onclick="event.preventDefault(); document.getElementById('mobile-logout-form').submit();"
+          href="#"
+          onclick="event.preventDefault(); performLogout(); return false;"
           class="mobile-logout-button"
         >
           <img
@@ -237,6 +235,10 @@
     </div>
   </div>
 </div>
+
+<!-- เพิ่ม SweetAlert2 เพื่อใช้กับ Logout -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <script>
         // Main event listener when DOM is loaded
         document.addEventListener("DOMContentLoaded", function () {
@@ -248,26 +250,18 @@
                   initializeUserDropdown(user);
                   initializeLogoutFunctionality();
                   initializeSearchFunctionality();
-                  initializeMobileCategoryDropdown()
+                  initializeMobileCategoryDropdown();
                   initializeMobileSearch();
 
+              // ลบ event listener เดิมออกเพื่อป้องกันปัญหา double binding
+              document.querySelector('.mobile-logout-button').removeEventListener('click', performLogout);
+              
+              // เพิ่ม event listener ใหม่ที่ใช้ preventDefault อย่างถูกต้อง
               document.querySelector('.mobile-logout-button').addEventListener('click', function(event) {
-
-                fetch('/logout', {
-                    method: 'POST',
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        window.location.href = '/'; // สั่งให้เบราว์เซอร์ Redirect
-                    } else {
-                        console.error('Logout failed:', data.error);
-                    }
-                })
-                .catch(error => {
-                    console.error('Error during logout:', error);
-                });
-            });
+                event.preventDefault();
+                performLogout();
+                return false;
+              });
               });
 
               // Menu Toggle Button
@@ -551,32 +545,16 @@
                     });
 
                     // Logout functionality
-                    const logoutLink = document.querySelector("#userDropdown a[href='/logout']");
+                    const logoutLink = document.querySelector("#userDropdown a[href='#']");
                     if (logoutLink) {
+                      // ลบ event listener เดิมออกเพื่อป้องกันปัญหา double binding
+                      logoutLink.removeEventListener('click', performLogout);
+                      
+                      // เพิ่ม event listener ใหม่
                       logoutLink.addEventListener("click", function (e) {
                         e.preventDefault();
-
-                        fetch("/logout", {
-                          method: "POST",
-                        })
-                          .then((response) => response.json())
-                          .then((data) => {
-                    if (data.success && data.redirect) {
-                        window.location.href = data.redirect;
-                        alert("Logged out successfully!");
-                        // บังคับให้โหลดหน้าใหม่
-                        setTimeout(() => {
-                            window.location.reload(true);
-                        }, 100);
-                    } else {
-                        console.error("Logout failed:", data.message);
-                        alert("Logout failed.");
-                    }
-                })
-                          .catch((error) => {
-                            console.error("Error during logout:", error);
-                            alert("Logout failed due to an error.");
-                          });
+                        performLogout();
+                        return false;
                       });
                     }
                     const searchBar = document.getElementById("search-bar");
@@ -664,26 +642,65 @@
               }
 
               function performLogout() {
+                // ป้องกันการนำทางไปยังหน้า /logout โดยตรง
+                event.preventDefault();
+                
                 fetch("/logout", {
                   method: "POST",
+                  headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                  }
                 })
                   .then((response) => response.json())
                   .then((data) => {
-                    if (data.success && data.redirect) {
-                      window.location.href = data.redirect;
-                      alert("Logged out successfully!");
-                      setTimeout(() => {
-                        window.location.reload(true);
-                      }, 100);
+                    if (data.success) {
+                      // แก้ไขตรงนี้: เปลี่ยนจาก alert ธรรมดาเป็น SweetAlert
+                      Swal.fire({
+                          icon: 'success',
+                          title: 'Logout Successful!',
+                          text: 'You have been logged out successfully!',
+                          showConfirmButton: false,
+                          timer: 1500,
+                          customClass: {
+                              popup: 'swal-custom-popup'
+                          }
+                      }).then(() => {
+                          // รอให้ SweetAlert แสดงเสร็จก่อนแล้วค่อย redirect
+                          window.location.href = data.redirect || '/';
+                      });
                     } else {
                       console.error("Logout failed:", data.message);
-                      alert("Logout failed.");
+                      // แก้ไขตรงนี้: แสดงข้อความ error ด้วย SweetAlert
+                      Swal.fire({
+                          icon: 'error',
+                          title: 'Logout Failed',
+                          text: data.message || 'Failed to log out',
+                          confirmButtonText: 'OK',
+                          customClass: {
+                              popup: 'swal-custom-popup',
+                              confirmButton: 'swal-confirm-button'
+                          }
+                      });
                     }
                   })
                   .catch((error) => {
                     console.error("Error during logout:", error);
-                    alert("Logout failed due to an error.");
+                    // แก้ไขตรงนี้: แสดงข้อความ error ด้วย SweetAlert
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Connection Error',
+                        text: 'Could not connect to the server. Please check your internet connection.',
+                        confirmButtonText: 'OK',
+                        customClass: {
+                            popup: 'swal-custom-popup',
+                            confirmButton: 'swal-confirm-button'
+                        }
+                    });
                   });
+                  
+                  // คืนค่า false เพื่อป้องกันการนำทางตามลิงก์
+                  return false;
               }
 
              // Search Functionality

@@ -284,6 +284,9 @@ app.get("/admin/category-backend", async (req, res) => {
         // ดึงคำค้นหาจาก query parameter (ถ้ามี)
         const search = req.query.search || '';
 
+        // ดึงลำดับการเรียงจาก query parameter (ถ้ามี)
+        const sortOrder = req.query.sort || 'asc';
+
         // ดึงข้อมูลหน้าที่ต้องการแสดงจาก query parameter
         const page = parseInt(req.query.page) || 1;
         const itemsPerPage = 6; // จำนวนรายการต่อหน้า
@@ -294,18 +297,22 @@ app.get("/admin/category-backend", async (req, res) => {
         // ถ้ามีการค้นหา
         if (search) {
             // ดึงข้อมูลหมวดหมู่ที่ตรงกับคำค้นหา
-            categories = await Category.searchCategories(search, itemsPerPage, offset);
+            categories = await Category.searchCategoriesWithSort(search, sortOrder, itemsPerPage, offset);
             totalCategories = await Category.countSearchCategories(search);
         } else {
-            // ดึงข้อมูลหมวดหมู่ทั้งหมด
-            categories = await Category.getCategoriesWithPagination(itemsPerPage, offset);
+            // ดึงข้อมูลหมวดหมู่ทั้งหมดพร้อมเรียงลำดับ
+            categories = await Category.getCategoriesWithSort(sortOrder, itemsPerPage, offset);
             totalCategories = await Category.countAllCategories();
         }
 
         const totalPages = Math.ceil(totalCategories / itemsPerPage);
 
         // แสดงข้อมูล debug
-        console.log(`Retrieved ${categories.length} categories, page ${page}/${totalPages}`);
+        console.log(`Retrieved ${categories.length} categories, page ${page}/${totalPages} , sort: ${sortOrder}`);
+
+        // ดึงข้อความสำเร็จจาก session ถ้ามี
+        const success = req.session.success;
+        req.session.success = null; // ล้างข้อความหลังจากใช้งาน
 
         // ส่งข้อมูลไปยังเทมเพลต
         res.render("category-backend", {
@@ -313,7 +320,9 @@ app.get("/admin/category-backend", async (req, res) => {
             categories: categories,
             currentPage: page,
             totalPages: totalPages,
-            search: search
+            searchQuery: search,
+            sortOrder: sortOrder,
+            success: success
         });
     } catch (error) {
         console.error("Error fetching categories:", error);

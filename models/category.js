@@ -47,6 +47,21 @@ class Category {
         }
     }
 
+    // เพิ่มเมธอดใหม่: ดึงข้อมูลหมวดหมู่แบบแบ่งหน้าพร้อมการเรียงลำดับ
+    static async getCategoriesWithSort(sortOrder = 'asc', limit, offset) {
+        try {
+            const order = sortOrder.toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
+            const [rows] = await db.query(
+                `SELECT * FROM categories ORDER BY category_name ${order} LIMIT ? OFFSET ?`,
+                [limit, offset]
+            );
+            return rows;
+        } catch (error) {
+            console.error('Error fetching categories with sorting:', error);
+            throw error;
+        }
+    }
+
     // ค้นหาหมวดหมู่ตามชื่อพร้อมแบ่งหน้า
     static async searchCategories(searchTerm, limit, offset) {
         try {
@@ -57,6 +72,21 @@ class Category {
             return rows;
         } catch (error) {
             console.error('Error searching categories:', error);
+            throw error;
+        }
+    }
+
+    // เพิ่มเมธอดใหม่: ค้นหาหมวดหมู่ตามชื่อพร้อมแบ่งหน้าและการเรียงลำดับ
+    static async searchCategoriesWithSort(searchTerm, sortOrder = 'asc', limit, offset) {
+        try {
+            const order = sortOrder.toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
+            const [rows] = await db.query(
+                `SELECT * FROM categories WHERE category_name LIKE ? ORDER BY category_name ${order} LIMIT ? OFFSET ?`,
+                [`%${searchTerm}%`, limit, offset]
+            );
+            return rows;
+        } catch (error) {
+            console.error('Error searching categories with sorting:', error);
             throw error;
         }
     }
@@ -150,6 +180,21 @@ class Category {
             return result.affectedRows > 0;
         } catch (error) {
             console.error('Error deleting category:', error);
+            throw error;
+        }
+    }
+    
+    // เพิ่มฟังก์ชันใหม่: ค้นหาหมวดหมู่ทั้งหมดที่ตรงกับคำค้นหา (ไม่มีการแบ่งหน้า)
+    static async searchCategoriesAll(searchTerm, sortOrder = 'asc') {
+        try {
+            const order = sortOrder.toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
+            const [rows] = await db.query(
+                `SELECT * FROM categories WHERE category_name LIKE ? ORDER BY category_name ${order}`,
+                [`%${searchTerm}%`]
+            );
+            return rows;
+        } catch (error) {
+            console.error('Error searching all categories:', error);
             throw error;
         }
     }
