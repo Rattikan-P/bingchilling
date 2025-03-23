@@ -19,17 +19,17 @@
         <main class="main-content">
             <h1 class="page-title">ALL PRODUCT</h1>
             <section class="product-section">
-                <div class="product-grid">
+                <div class="product-grid-product-page">
                     <% allProducts.forEach(product => { %>
                         <article class="product-card">
                             <a href="/product_detail/<%= product.product_id %>" class="product-link">
                                 <div class="product-card-inner">
-                                    <img src="<%= product.product_images %>" class="product-image" alt="<%= product.product_name %>" />
+                                    <img src="<%= product.product_images %>" class="product-image-product-page" alt="<%= product.product_name %>" />
                                     <p class="product-brand"><%= product.category_name %></p>
                                     <h3 class="product-title"><%= product.product_name %></h3>
                                     <div class="product-price">
                                         <% if (product.product_price_promotion) { %>
-                                            <span>฿ <%= product.product_price_promotion %></span>
+                                            <span class="pricePromo">฿ <%= product.product_price_promotion %></span>
                                             <span class="strikethrough">฿ <%= product.product_normal_price %></span>
                                         <% } else { %>
                                             <span>฿ <%= product.product_normal_price %></span>
