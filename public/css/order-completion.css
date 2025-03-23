@@ -5,6 +5,10 @@
   font-family: Inter, -apple-system, Roboto, Helvetica, sans-serif;
 }
 
+.main-content-complete {
+  margin-top: 25px;
+}
+
 /* Main content styles */
 .order-completion-container {
   display: flex;
@@ -416,7 +420,7 @@
     white-space: initial;
   }
 
-  .main-content {
+  .main-content-complete {
     padding-bottom: 100px;
   }
 
@@ -525,6 +529,7 @@
 
   .summary-divider {
     max-width: 100%;
+    padding: 0;
   }
 
   .additional-costs {
@@ -548,6 +553,11 @@
 
 /* Mobile-specific styles - More Compact Layout */
 @media (max-width: 767px) {
+
+  .main-content-complete {
+    margin-top: 25px;
+  }
+
   /* Container adjustments - reduced vertical spacing */
   .order-completion-container {
     padding: 0 20px;
@@ -630,10 +640,18 @@
   }
 
   /* Card content alignment */
-  .delivery-info, 
+  .delivery-info {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 20px;
+    padding-bottom: 10px;
+  }
+
   .summary-header {
     width: 100%;
     box-sizing: border-box;
+    padding: 20px 20px;
+    padding-bottom: 0px;
   }
 
   /* Delivery information - more compact spacing */
@@ -680,7 +698,10 @@
   .shipping-address {
     width: 100%;
     max-width: 100%;
-    white-space: normal;
+    white-space: nowrap; 
+    overflow: hidden; 
+    text-overflow: ellipsis; 
+    max-width: 300px; 
   }
 
   .address-method-container,
@@ -717,18 +738,17 @@
     margin-bottom: 6px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 0;
   }
 
   .product-item {
-    margin-bottom: 0;
+    padding-bottom: 0;
     width: 100%;
     display: flex;
     flex-direction: row;
     align-items: flex-start;
     gap: 6px;
     padding: 4px 0;
-    border-bottom: 1px solid #f5f5f5;
   }
 
   .product-item:last-child {
@@ -748,6 +768,12 @@
     font-weight: 500;
     line-height: 1.2;
     margin-bottom: 2px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* กำหนดให้แสดงได้สูงสุด 2 บรรทัด */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px; 
   }
 
   .product-quantity, 
@@ -821,13 +847,21 @@
   .additional-costs {
     font-size: 14px;
     width: 100%;
-    padding-bottom: 4px;
-    margin-bottom: 0;
+    margin-top: 0; /* เอาระยะห่างด้านบนออก */
+    padding-bottom: 10px;
     border-bottom: 1px solid #f0f0f0;
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
+
+  .additional-costs {
+    padding: 10px 20px;
+  }
+
+  .subtotal-row, .additional-costs, .total-container {
+    line-height: 1; /* ทำให้ข้อความชิดกันมากขึ้น */
+  } 
 
   .subtotal-label, 
   .subtotal-price, 
@@ -839,16 +873,14 @@
     margin: 4px 0;
   }
 
-  .additional-costs {
-    margin-top: 4px;
-  }
-
   .total-container {
     font-size: 16px;
     gap: 0;
     margin: 0px 0 4px 0;
     justify-content: space-between;
     width: 100%;
+    padding: 0 20px;
+    padding-bottom: 10px;
   }
 
   .total-label, 

@@ -3,7 +3,7 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: Arial, sans-serif;
+    font-family: 'Poppins', Arial, sans-serif;
 }
 
 /* ตั้งค่า body ให้อยู่ตรงกลาง */
@@ -11,8 +11,16 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
+    min-height: 100vh;
     background-color: #f9f9f9;
+    transition: opacity 0.3s ease;
+    overflow-x: hidden;
+    padding: 20px 0;
+}
+
+/* เอฟเฟกต์การเปลี่ยนหน้า */
+body.page-exit {
+    opacity: 0;
 }
 
 /* กล่องทั้งหมดจัดให้อยู่ตรงกลาง */
@@ -22,57 +30,164 @@ body {
     align-items: center;
     text-align: center;
     width: 100%;
+    position: relative;
 }
 
 /* โลโก้ให้อยู่ตรงกลาง register-box เสมอ */
 .logo {
     width: 100px;
     position: absolute;
-    top: 30px; /* ขยับโลโก้ให้อยู่เหนือ register-box */
+    top: -30px; /* ปรับตำแหน่งโลโก้ให้ต่ำลง (จากเดิม -70px) */
     left: 50%;
-    transform: translateX(-50%);
+    transform: translateX(-50%) translateY(-20px);
     z-index: 10;
+    opacity: 0;
+    transition: all 0.5s ease;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+}
+
+/* เอฟเฟกต์ slide-down สำหรับโลโก้ */
+.logo.slide-down {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+/* เอฟเฟกต์ hover สำหรับโลโก้ */
+.logo:hover {
+    filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.15));
+    transform: translateX(-50%) translateY(-2px);
 }
 
 /* กล่องสมัครสมาชิก */
 .register-box {
     background: white;
-    padding: 40px 30px;
-    border-radius: 10px;
-    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+    padding: 30px 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
     width: 350px;
     text-align: center;
     position: relative;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    margin-top: 40px; /* ปรับลดระยะห่างด้านบน (จากเดิม 60px) */
+}
+
+/* เอฟเฟกต์ fade-in สำหรับกล่องล็อกอิน */
+.register-box.fade-in {
+    opacity: 1;
+    transform: translateY(0);
 }
 
 /* หัวข้อ Create an account */
 h2 {
-    font-size: 22px;
-    font-weight: bold;
+    font-size: 24px;
+    font-weight: 600;
     margin-bottom: 20px;
+    color: #333;
 }
 
 /* กลุ่มอินพุต */
 .input-group {
     text-align: left;
-    margin-bottom: 15px;
+    margin-bottom: 12px; /* ลดระยะห่างระหว่างกลุ่ม input */
+    position: relative;
 }
 
 /* Label ของ input */
 label {
     display: block;
     font-size: 14px;
-    margin-bottom: 5px;
+    margin-bottom: 5px; /* ลดระยะห่างระหว่าง label และ input */
     color: #555;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.input-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon {
+    position: absolute;
+    left: 12px;
+    color: #a0a0a0;
+    font-size: 16px;
+    transition: color 0.3s ease;
 }
 
 /* Input */
 input {
     width: 100%;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    background-color: #f5f5f5;
+    padding: 10px 12px 10px 40px; /* ลดความสูงของ input */
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background-color: #f9f9f9;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+input:focus {
+    outline: none;
+    border-color: #676695;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(103, 102, 149, 0.1);
+}
+
+input:focus + .input-icon {
+    color: #676695;
+}
+
+/* Input error state */
+input.input-error {
+    border-color: #ff5757;
+    background-color: #fff8f8;
+}
+
+/* Error message */
+.error-message {
+    color: #ff5757;
+    font-size: 12px;
+    margin-top: 3px; /* ลดระยะห่าง */
+    display: block;
+    min-height: 10px; /* ลดความสูงขั้นต่ำ */
+    line-height: 1;
+}
+
+/* Password field adjustment */
+input[type="password"] {
+    padding-right: 40px;
+}
+
+/* Toggle password icon */
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    color: #a0a0a0;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.toggle-password:hover {
+    color: #676695;
+}
+
+.pulse {
+    animation: pulse 0.5s ease;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
 }
 
 /* กลุ่ม First Name และ Last Name */
@@ -86,63 +201,191 @@ input {
     flex: 1;
 }
 
+/* Date of birth styling */
+input[type="date"] {
+    cursor: pointer;
+    padding-left: 40px;
+    color: #555;
+    height: 38px; /* กำหนดความสูงที่แน่นอนสำหรับ date input */
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.3s ease;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+}
+
 /* ปุ่มสมัครสมาชิก */
 button {
     width: 100%;
     padding: 12px;
     background-color: #a0a0a0;
     border: none;
-    border-radius: 5px;
+    border-radius: 8px;
     font-size: 16px;
     color: white;
     cursor: pointer;
-    margin-top: 10px;
+    margin-top: 15px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 44px; /* ลดความสูงของปุ่ม */
 }
 
 button:hover {
     background-color: #676695;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+}
+
+button:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.button-text {
+    transition: opacity 0.3s ease;
+}
+
+/* Spinner for loading state */
+.spinner {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.8s linear infinite;
+    position: absolute;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
 }
 
 /* ข้อความด้านล่าง */
-p {
+.login-link {
     font-size: 14px;
-    margin-top: 10px;
+    margin-top: 15px; /* ลดระยะห่าง */
+    color: #666;
 }
 
 /* ลิงก์ไปหน้า Login */
 a {
-    color: blue;
+    color: #676695;
     text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+a:hover {
+    color: #a0a0a0;
+}
+
+a::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 1px;
+    bottom: -2px;
+    left: 0;
+    background-color: #676695;
+    transition: width 0.3s ease;
+}
+
+a:hover::after {
+    width: 100%;
+}
+
+/* Custom message styling */
+.message {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 20px;
+    border-radius: 8px;
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 9999;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+}
+
+.message.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(10px);
+}
+
+.message.success {
+    background-color: #4caf50;
+}
+
+.message.error {
+    background-color: #f44336;
 }
 
 /* 🎯 ทำให้ responsive สำหรับ Mobile */
 @media screen and (max-width: 768px) {
     .logo {
         width: 80px; /* ลดขนาดโลโก้ */
-        top: 70px; /* ขยับโลโก้ให้อยู่ในตำแหน่งที่เหมาะสม */
+        top: -25px; /* ขยับโลโก้ให้อยู่ในตำแหน่งที่เหมาะสม */
     }
 
     .register-box {
         width: 90%;
-        padding: 30px 20px;
+        padding: 25px 20px;
+        border-radius: 12px;
+        margin-top: 30px; /* ลดระยะห่างด้านบน */
     }
 
     h2 {
         font-size: 20px;
+        margin-bottom: 15px;
     }
 
     input {
-        padding: 8px;
+        padding: 9px 10px 9px 35px;
+        font-size: 14px;
+    }
+
+    .input-icon {
+        font-size: 14px;
+        left: 10px;
+    }
+
+    .name-group {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .name-group .input-group {
+        margin-bottom: 12px;
     }
 
     button {
         padding: 10px;
         font-size: 14px;
+        height: 40px;
+        margin-top: 10px;
     }
 
     /* ทำให้ข้อความ Already have an account? และ Login เล็กลง */
-    p {
+    .login-link {
         font-size: 12px;
+        margin-top: 12px;
     }
 
     a {
@@ -150,28 +393,18 @@ a {
     }
 }
 
-/* 🎯 ปรับให้มีไอคอน Show/Hide Password */
-.password-group {
-    position: relative;
-}
-
-.toggle-password {
-    position: absolute;
-    right: 10px;
-    top: 40px;
-    transform: translateY(-50%);
-    cursor: pointer;
-    font-size: 18px;
-    color: #777;
-}
-
-.toggle-password:hover {
-    color: black;
-}
-
 /* 🎯 ปรับขนาดให้เหมาะกับ Desktop ขนาดใหญ่ */
 @media screen and (min-width: 1024px) {
     .register-box {
         width: 400px;
+        padding: 35px 35px;
+    }
+    
+    h2 {
+        font-size: 26px;
+    }
+    
+    button {
+        height: 46px;
     }
 }

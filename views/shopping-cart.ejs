@@ -112,7 +112,7 @@
                             <p class="amount">฿ <span id="discount">0.00</span></p>
                         </div>
                         
-                        <div class="summary-row">
+                        <div class="summary-row total-row">
                             <p class="total-label">Total </p>
                             <p class="total-amount">฿ <span id="total">0.00</span></p>
                         </div>
@@ -130,6 +130,12 @@
     <script>
 
    document.addEventListener('DOMContentLoaded', function() {
+    // ตรวจสอบและตั้งค่า z-index ของ navbar ให้สูงกว่า order-summary
+    const navbar = document.querySelector('nav');
+    if (navbar) {
+        navbar.style.position = 'relative';
+        navbar.style.zIndex = '999'; // ตั้งค่าให้สูงกว่า order-summary
+    }
  
     document.querySelectorAll('.quantity-btn').forEach(button => {
         button.addEventListener('click', function() {
@@ -205,7 +211,9 @@
             productItem.setAttribute('data-quantity', currentQuantity);
             
             const unitPrice = parseFloat(productItem.getAttribute('data-price'));
-            productItem.querySelector('.total-price').textContent = `฿ ${ (unitPrice * currentQuantity).toFixed(2) }`;
+            if (productItem.querySelector('.total-price')) {
+                productItem.querySelector('.total-price').textContent = `฿ ${ (unitPrice * currentQuantity).toFixed(2) }`;
+            }
             
             increaseButton.disabled = currentQuantity >= maxQuantity;
             decreaseButton.disabled = currentQuantity <= 1;
@@ -435,6 +443,67 @@ document.querySelectorAll('.product-checkbox').forEach(checkbox => {
 });
 
     updateCheckoutButtonState();
+    
+    // ฟังก์ชันใหม่สำหรับการจัดการ order summary บนมือถือ
+    function setupMobileOrderSummary() {
+        if (window.innerWidth <= 480) {
+            const orderSummary = document.querySelector('.order-summary');
+            const summaryTitle = document.querySelector('.summary-title');
+            
+            if (orderSummary && summaryTitle) {
+                // มั่นใจว่า order summary อยู่ด้านล่าง
+                orderSummary.style.top = 'auto';
+                orderSummary.style.bottom = '0';
+                
+                // เพิ่มการแสดงแบบ sticky เมื่อเลื่อนหน้าจอ
+                let lastScrollTop = 0;
+                window.addEventListener('scroll', function() {
+                    const currentScroll = window.pageYOffset || document.documentElement.scrollTop;
+                    
+                    if (currentScroll > lastScrollTop && currentScroll > 150) {
+                        // เลื่อนลง - ซ่อน summary
+                        orderSummary.classList.add('scroll-down');
+                    } else {
+                        // เลื่อนขึ้น - แสดง summary
+                        orderSummary.classList.remove('scroll-down');
+                    }
+                    
+                    lastScrollTop = currentScroll <= 0 ? 0 : currentScroll;
+                }, { passive: true });
+                
+                // ปรับความสูงของส่วนสินค้าเพื่อให้เหมาะสมกับพื้นที่ว่างที่เหลือบนหน้าจอ
+                function adjustProductSectionHeight() {
+                    const navbarHeight = document.querySelector('nav')?.offsetHeight || 0;
+                    const orderSummaryHeight = orderSummary.offsetHeight;
+                    const productsSection = document.querySelector('.products-section');
+                    
+                    if (productsSection) {
+                        const availableHeight = window.innerHeight - navbarHeight - orderSummaryHeight - 20;
+                        productsSection.style.maxHeight = `${availableHeight}px`;
+                    }
+                }
+                
+                // ทำให้คำนวณหลังจาก render order summary สำเร็จแล้ว
+                setTimeout(adjustProductSectionHeight, 100);
+                window.addEventListener('resize', adjustProductSectionHeight);
+                
+                // เพิ่มไฮไลต์เมื่อเลือกสินค้า
+                document.querySelectorAll('.product-checkbox').forEach(checkbox => {
+                    checkbox.addEventListener('change', function() {
+                        if (this.checked) {
+                            orderSummary.classList.remove('scroll-down');
+                            orderSummary.classList.add('highlight');
+                            setTimeout(() => {
+                                orderSummary.classList.remove('highlight');
+                            }, 1000);
+                        }
+                    });
+                });
+            }
+        }
+    }
+    
+    setupMobileOrderSummary();
 });
     </script>
     <script src="/js/cart-utils.js"></script>

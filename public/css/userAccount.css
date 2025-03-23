@@ -159,6 +159,78 @@ body .main-content {
   text-align: center;
 }
 
+/* Orders Header */
+.orders-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.total-spending {
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  padding: 10px 15px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.total-spending-icon {
+  margin-right: 10px;
+  color: #2e7d32;
+  font-size: 1.2rem;
+}
+
+.total-spending-amount {
+  font-weight: 600;
+  color: #2e7d32;
+  font-size: 1.1rem;
+}
+
+.total-spending-label {
+  margin-right: 10px;
+  font-weight: 500;
+}
+
+/* Scroll buttons styles */
+.scroll-btn-container {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 1000;
+}
+
+.scroll-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+}
+
+.scroll-btn:hover {
+  background-color: #f0f0f0;
+  transform: translateY(-2px);
+}
+
+.scroll-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: #333;
+}
+
 /* ปรับแต่ง Order Item ให้ดีขึ้น */
 .order-item {
   margin-bottom: 30px;
@@ -584,13 +656,13 @@ body .main-content {
   }
   
   .order-item h4 {
-    font-size: 16px;
+    font-size: 13px;
     margin-bottom: 10px;
     padding-bottom: 8px;
   }
   
   .order-item p {
-    font-size: 13px;
+    font-size: 11px;
     margin-bottom: 6px;
   }
   
@@ -599,7 +671,7 @@ body .main-content {
   }
   
   .order-detail-value {
-    font-size: 13px;
+    font-size: 11px;
   }
   
   .order-status {
@@ -700,6 +772,29 @@ body .main-content {
   .product-name {
     font-size: 12px;
     max-width: calc(100% - 50px); /* ปรับความกว้างตามขนาดของรูปภาพในโหมด mobile */
+  }
+  
+  .orders-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .orders-title {
+    margin-bottom: 10px;
+  }
+  
+  .total-spending {
+    width: 100%;
+  }
+  
+  .scroll-btn-container {
+    right: 15px;
+    bottom: 15px;
+  }
+  
+  .scroll-btn {
+    width: 35px;
+    height: 35px;
   }
 }
 

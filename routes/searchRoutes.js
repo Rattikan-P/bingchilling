@@ -14,7 +14,7 @@ router.get('/best-selling-products', async (req, res) => {
         JOIN products p ON od.product_id = p.product_id
         GROUP BY p.product_id, p.product_name, p.product_images
         ORDER BY total_sold DESC
-        LIMIT 8
+        LIMIT 2
       `;
       
       const [results] = await db.query(query);

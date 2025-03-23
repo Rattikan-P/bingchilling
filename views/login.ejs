@@ -6,6 +6,12 @@
     <title>BingChilling</title>
     <link rel="icon" href="/public/images/favicon.ico" type="image/png" />
     <link rel="stylesheet" href="/public/css/login.css" />
+    <!-- เพิ่ม Font Awesome สำหรับไอคอนที่สวยงาม -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- เพิ่ม Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- เพิ่ม SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   </head>
   <body>
     <div class="container">
@@ -17,66 +23,148 @@
 
       <div class="login-box">
         <h2>Login</h2>
-        <form method="POST" action="/login">
+        <form method="POST" action="/login" id="loginForm">
           <div class="input-group">
             <label for="email">Email</label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              placeholder="example@gmail.com"
-            />
+            <div class="input-field">
+              <i class="fas fa-envelope input-icon"></i>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="example@gmail.com"
+                required
+              />
+            </div>
+            <span class="error-message" id="email-error"></span>
           </div>
 
           <div class="input-group">
             <label for="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              placeholder="Enter password"
-            />
-            <span class="toggle-password" onclick="togglePassword()">👁️</span>
+            <div class="input-field">
+              <i class="fas fa-lock input-icon"></i>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter password"
+                required
+              />
+              <span class="toggle-password" onclick="togglePassword()">
+                <i class="fas fa-eye"></i>
+              </span>
+            </div>
+            <span class="error-message" id="password-error"></span>
           </div>
 
-          <button type="submit">Login</button>
+          <button type="submit" id="loginButton">
+            <span class="button-text">Login</span>
+            <span class="spinner" id="spinner"></span>
+          </button>
         </form>
-        <p>
-          Don’t have an account?
+        <p class="signup-link">
+          Don't have an account?
           <a href="/register">Create Account</a>
         </p>
       </div>
     </div>
 
     <script>
+      // เพิ่ม animation เมื่อโหลดหน้า
+      document.addEventListener('DOMContentLoaded', function() {
+        document.querySelector('.login-box').classList.add('fade-in');
+        document.querySelector('.logo').classList.add('slide-down');
+      });
+
+      // ปรับปรุงฟังก์ชัน Toggle Password ด้วยไอคอนที่สวยงามขึ้น
       function togglePassword() {
         var passwordField = document.getElementById("password");
-        var toggleIcon = document.querySelector(".toggle-password");
+        var toggleIcon = document.querySelector(".toggle-password i");
 
         if (passwordField.type === "password") {
           passwordField.type = "text";
-          toggleIcon.textContent = "🙈"; // เปลี่ยนไอคอนเป็นปิดตา
+          toggleIcon.classList.remove("fa-eye");
+          toggleIcon.classList.add("fa-eye-slash");
         } else {
           passwordField.type = "password";
-          toggleIcon.textContent = "👁️"; // เปลี่ยนไอคอนเป็นเปิดตา
+          toggleIcon.classList.remove("fa-eye-slash");
+          toggleIcon.classList.add("fa-eye");
         }
+        
+        // เพิ่ม animation เมื่อกดปุ่ม toggle
+        toggleIcon.classList.add('pulse');
+        setTimeout(() => {
+          toggleIcon.classList.remove('pulse');
+        }, 500);
       }
-    </script>
 
-    <!-- เพิ่ม JavaScript เพื่อให้ fetch() ส่งข้อมูลไปที่ Backend และ Redirect -->
-    <script>
-      document
-        .querySelector("form")
-        .addEventListener("submit", async function (event) {
-          event.preventDefault(); // ป้องกันการ reload หน้า
+      // ตรวจสอบความถูกต้องของอีเมล
+      function validateEmail(email) {
+        const re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+        return re.test(String(email).toLowerCase());
+      }
 
-          const formData = {
-            email: document.querySelector("#email").value,
-            password: document.querySelector("#password").value,
-          };
+      // ฟังก์ชันตรวจสอบข้อมูลก่อนส่ง
+      function validateForm() {
+        let isValid = true;
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const emailError = document.getElementById('email-error');
+        const passwordError = document.getElementById('password-error');
+        
+        // รีเซ็ตข้อความผิดพลาด
+        emailError.textContent = '';
+        passwordError.textContent = '';
+        
+        // ตรวจสอบอีเมล
+        if (!emailInput.value.trim()) {
+          emailError.textContent = 'Email is required';
+          isValid = false;
+          emailInput.classList.add('input-error');
+        } else if (!validateEmail(emailInput.value.trim())) {
+          emailError.textContent = 'Please enter a valid email';
+          isValid = false;
+          emailInput.classList.add('input-error');
+        } else {
+          emailInput.classList.remove('input-error');
+        }
+        
+        // ตรวจสอบรหัสผ่าน
+        if (!passwordInput.value.trim()) {
+          passwordError.textContent = 'Password is required';
+          isValid = false;
+          passwordInput.classList.add('input-error');
+        } else {
+          passwordInput.classList.remove('input-error');
+        }
+        
+        return isValid;
+      }
 
-          console.log("📤 Sending login data:", formData);
+      // ปรับปรุงการส่งข้อมูลด้วย fetch() และเพิ่ม SweetAlert
+      document.getElementById("loginForm").addEventListener("submit", async function (event) {
+        event.preventDefault(); // ป้องกันการ reload หน้า
+        
+        // ตรวจสอบความถูกต้องของข้อมูล
+        if (!validateForm()) {
+          return;
+        }
 
+        // แสดง loading state
+        const buttonText = document.querySelector('.button-text');
+        const spinner = document.getElementById('spinner');
+        const loginButton = document.getElementById('loginButton');
+        
+        buttonText.style.opacity = '0';
+        spinner.style.display = 'inline-block';
+        loginButton.disabled = true;
+
+        const formData = {
+          email: document.querySelector("#email").value,
+          password: document.querySelector("#password").value,
+        };
+
+        try {
           const response = await fetch("/login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -84,15 +172,61 @@
           });
 
           const result = await response.json();
-          console.log("📥 Login Response:", result);
+          
+          // ซ่อน loading state
+          buttonText.style.opacity = '1';
+          spinner.style.display = 'none';
+          loginButton.disabled = false;
 
           if (response.ok) {
-            alert("✅ Login Successful!");
-            window.location.href = result.redirect; // Redirect ไปยัง home หรือ dashboard
+            // แสดง success message ด้วย SweetAlert
+            Swal.fire({
+              icon: 'success',
+              title: 'Login Successful!',
+              text: 'Welcome back to BingChilling!',
+              showConfirmButton: false,
+              timer: 1500,
+              customClass: {
+                popup: 'swal-custom-popup'
+              }
+            }).then(() => {
+              // เพิ่มเอฟเฟกต์การเปลี่ยนหน้า
+              document.body.classList.add('page-exit');
+              setTimeout(() => {
+                window.location.href = result.redirect;
+              }, 300);
+            });
           } else {
-            alert("❌ Login Failed: " + result.message);
+            // แสดง error message ด้วย SweetAlert
+            Swal.fire({
+              icon: 'error',
+              title: 'Login Failed',
+              text: result.message || 'Invalid email or password',
+              confirmButtonText: 'Try Again',
+              customClass: {
+                popup: 'swal-custom-popup',
+                confirmButton: 'swal-confirm-button'
+              }
+            });
           }
-        });
+        } catch (error) {
+          // ซ่อน loading state
+          buttonText.style.opacity = '1';
+          spinner.style.display = 'none';
+          loginButton.disabled = false;
+          
+          Swal.fire({
+            icon: 'error',
+            title: 'Connection Error',
+            text: 'Could not connect to the server. Please check your internet connection.',
+            confirmButtonText: 'OK',
+            customClass: {
+              popup: 'swal-custom-popup',
+              confirmButton: 'swal-confirm-button'
+            }
+          });
+        }
+      });
     </script>
   </body>
 </html>
