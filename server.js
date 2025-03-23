@@ -812,7 +812,7 @@ app.post('/cart/add-to-cart', async (req, res) => {
                 'UPDATE shopping_cart SET quantity = ? WHERE cart_id = ?',
                 [newQuantity, existingCartItem[0].cart_id]
             );
-            return res.json({ message: 'Product quantity updated in cart 🩵' });
+            return res.json({ message: 'Product quantity updated in cart' });
         }
 
         // For new items, check if requested quantity exceeds stock
@@ -828,7 +828,7 @@ app.post('/cart/add-to-cart', async (req, res) => {
             [user_id, product_id, quantity, variation_id]
         );
 
-        res.json({ message: 'Product successfully added to the cart 🩵' });
+        res.json({ message: 'Product successfully added to the cart' });
     } catch (error) {
         console.error("Add to cart error:", error);
         res.status(500).json({ message: 'An error occurred while adding the product' });
@@ -1306,6 +1306,16 @@ app.post('/order-completed', async (req, res) => {
 
         const [lastInsertIdResult] = await db.query("SELECT LAST_INSERT_ID() as orderId");
         const orderId = lastInsertIdResult[0].orderId;
+
+        // บันทึกข้อมูลลงในตาราง sale_history โดยใช้ข้อมูลจากออเดอร์ที่เพิ่งสร้าง
+        const saleHistoryResult = await db.query(`
+            INSERT INTO sales_history (order_id, total_revenue, sold_at)
+            VALUES (?, ?, ?)
+        `, [orderId, finalTotalPrice, orderDate]);
+
+        if (saleHistoryResult.affectedRows === 0) {
+            console.error('Error saving order to sale_history');
+        }
 
         for (const item of cartItemsWithDetails) {
             const price = parseFloat(item.variation_price || item.product_price_promotion || item.product_normal_price);
