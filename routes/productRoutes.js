@@ -30,7 +30,7 @@ router.get('/cart', async (req, res) => {
             LEFT JOIN product_variation pv ON sc.variation_id = pv.variation_id
             WHERE sc.user_id = ?
         `, [userId]);
-        console.log("cartItems:", cartItems); // เพิ่มบรรทัดนี้
+        console.log("cartItems:", cartItems);
 
         const processedItems = cartItems.reduce((acc, item) => {
             let existingItem = acc.find(i => i.cart_id === item.cart_id);
@@ -74,10 +74,10 @@ router.get('/cart', async (req, res) => {
             }
             return acc;
         }, []);
-        console.log("processedItems:", processedItems); // เพิ่มบรรทัดนี้
+        console.log("processedItems:", processedItems);
 
 
-        res.render('cart', { cartItems: processedItems }); // สมมติว่าคุณมีไฟล์ cart.ejs
+        res.render('cart', { cartItems: processedItems });
     } catch (error) {
         console.error("Error in /cart route:", error);
         res.status(500).render('error', {

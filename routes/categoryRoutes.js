@@ -9,9 +9,10 @@ router.get('/add', (req, res) => {
     if (!req.session.admin) {
         return res.redirect('/login');
     }
-    res.render('category-backend-add', { // แก้ไขจาก 'add-category' เป็น 'category-backend-add'
+    res.render('category-backend-add', {
         admin: req.session.admin,
-        error: null
+        error: null,
+        success: req.query.success === 'true' ? 'Category added successfully!' : null
     });
 });
 
@@ -26,9 +27,16 @@ router.post('/create', async (req, res) => {
         
         // ตรวจสอบข้อมูล
         if (!category_name) {
-            return res.render('category-backend-add', { // แก้ไขจาก 'add-category' เป็น 'category-backend-add'
+            return res.render('category-backend-add', {
                 admin: req.session.admin,
-                error: 'กรุณาระบุชื่อหมวดหมู่'
+                error: 'Please enter a category name'
+            });
+        }
+        
+        if (!image_data) {
+            return res.render('category-backend-add', {
+                admin: req.session.admin,
+                error: 'Please upload a category image'
             });
         }
 
@@ -65,13 +73,16 @@ router.post('/create', async (req, res) => {
             category_images
         });
 
+        // เก็บข้อความสำเร็จใน session
+        req.session.success = 'Category added successfully!';
+
         // เปลี่ยนเส้นทางไปหน้ารายการหมวดหมู่
         res.redirect('/admin/category-backend');
     } catch (error) {
         console.error('Error creating category:', error);
-        res.render('category-backend-add', { // แก้ไขจาก 'add-category' เป็น 'category-backend-add'
+        res.render('category-backend-add', {
             admin: req.session.admin,
-            error: error.message || 'เกิดข้อผิดพลาดในการสร้างหมวดหมู่'
+            error: error.message || 'Error creating category'
         });
     }
 });
@@ -90,10 +101,11 @@ router.get('/edit/:id', async (req, res) => {
             return res.status(404).send('Category not found');
         }
 
-        res.render('category-backend-edit', { // แก้ไขจาก 'edit-category' เป็น 'category-backend-edit'
+        res.render('category-backend-edit', {
             admin: req.session.admin,
             category: category,
-            error: null
+            error: null,
+            success: req.query.success === 'true' ? 'Category updated successfully!' : null
         });
     } catch (error) {
         console.error('Error fetching category for edit:', error);
@@ -114,10 +126,10 @@ router.post('/update/:id', async (req, res) => {
         // ตรวจสอบข้อมูล
         if (!category_name) {
             const category = await Category.getCategoryById(categoryId);
-            return res.render('category-backend-edit', { // แก้ไขจาก 'edit-category' เป็น 'category-backend-edit'
+            return res.render('category-backend-edit', {
                 admin: req.session.admin,
                 category: category,
-                error: 'กรุณาระบุชื่อหมวดหมู่'
+                error: 'Please enter a category name'
             });
         }
 
@@ -165,15 +177,18 @@ router.post('/update/:id', async (req, res) => {
             category_images
         });
 
+        // เก็บข้อความสำเร็จใน session
+        req.session.success = 'Category updated successfully!';
+
         // เปลี่ยนเส้นทางไปหน้ารายการหมวดหมู่
         res.redirect('/admin/category-backend');
     } catch (error) {
         console.error('Error updating category:', error);
         const category = await Category.getCategoryById(req.params.id);
-        res.render('category-backend-edit', { // แก้ไขจาก 'edit-category' เป็น 'category-backend-edit'
+        res.render('category-backend-edit', {
             admin: req.session.admin,
             category: category,
-            error: error.message || 'เกิดข้อผิดพลาดในการอัปเดตหมวดหมู่'
+            error: error.message || 'Error updating category'
         });
     }
 });

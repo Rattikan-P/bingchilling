@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Order Completion</title>
+    <link rel="icon" href="/public/images/favicon.ico" type="image/png" />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
@@ -17,12 +18,14 @@
     <link rel="stylesheet" href="/css/order-completion.css" />
     <link rel="stylesheet" href="/css/styles.css" />
     <link rel="stylesheet" href="/css/category-nav.css" />
+    <link rel="stylesheet" href="/css/search-nav.css" />
+    <link rel="stylesheet" href="/css/footer.css" />
   </head>
   <body>
     <%- include('partials/navbar') %>
 
     <div class="order-completion-container">
-      <main class="main-content">
+      <main class="main-content-complete">
         <h1 class="order-title">Your order has been placed!</h1>
         <div class="order-message">
           <span class="message-large">Thank you for your purchase🦛</span>
@@ -36,8 +39,14 @@
               <div class="delivery-card">
                 <div class="delivery-info">
                   <div class="delivery-top-section">
+                    <div class="order-id-container">
+                      <div class="order-id-label">Order ID:</div>
+                      <div class="order-id-value">
+                        <%= orderDetails.orderId %>
+                      </div>
+                    </div>
                     <div class="delivery-label">Estimated Delivery Date</div>
-                    <div class="delivery-date">Monday, March 24</div>
+                    <div class="delivery-date">Wednesday, March 26</div>
                     <div class="delivery-status">Complete</div>
                     <div class="delivery-note">Your Order is Complete</div>
                   </div>
@@ -45,21 +54,28 @@
                   <div class="address-method-container">
                     <div class="shipping-info">
                       <div class="shipping-title">Shipping Address</div>
-                      <div class="shipping-name">Kaem Ja | 0987541248</div>
-                      <div class="shipping-address">
-                        149/24, Sub-Muang Chiang Mai, Muang Chiang Mai, Chiang
-                        Mai 67200, Thailand
+                      <div class="shipping-name">
+                        <% if (user) { %> <% if (user.first_name &&
+                        user.last_name && user.phone_number) { %> <%=
+                        user.first_name %> <%= user.last_name %> | <%=
+                        user.phone_number %> <% } else if (user.first_name &&
+                        user.last_name) { %> <%= user.first_name %> <%=
+                        user.last_name %> | (+66) xx xxx xxxx <% } else { %>
+                        Name | (+66) xx xxx xxxx <% } %> <% } else { %> Name |
+                        (+66) xx xxx xxxx <% } %>
                       </div>
-                    </div>
-                    <div class="delivery-method-info">
-                      <div class="delivery-method-title">Delivery Method</div>
-                      <div class="delivery-method">Standard</div>
+                      <div class="shipping-address">
+                        <% if (user) { %> <% if (user.address) { %> <%=
+                        user.address %> <% } else { %> Address, City, Province,
+                        Postal code <% } %> <% } else { %> Address, City,
+                        Province, Postal code <% } %>
+                      </div>
                     </div>
                   </div>
 
                   <div class="tracking-container">
                     <div class="tracking-label">Tracking ID:</div>
-                    <div class="tracking-number">12345123512345</div>
+                    <div class="tracking-number">TH2654651819</div>
                   </div>
                 </div>
               </div>
@@ -70,19 +86,63 @@
                   <div class="summary-title">Order Summary</div>
 
                   <div class="products-container">
+                    <% if (orderDetails.cartItems &&
+                    orderDetails.cartItems.length > 0) { %> <%
+                    orderDetails.cartItems.forEach(item => { %>
                     <div class="product-item">
-                      <div class="product-image-complete"></div>
-                      <div class="product-details">
-                        <div class="product-name">CRYBABY Crying Again Series-Vinyl Face Plush Blind Box</div>
-                        <div class="product-quantity">Quantity: 1</div>
+                      <% if (item.product && item.product.product_images) { %>
+                      <div>
+                        <img
+                          class="product-image-complete"
+                          src="<%= item.product.product_images %>"
+                        />
                       </div>
-                      <div class="product-price">฿ 500</div>
+                      <% } %>
+                      <div class="product-details">
+                        <div class="product-name">
+                          <%= item.product ? item.product.product_name : 'Name'
+                          %>
+                        </div>
+                        <div class="product-quantity">
+                          Quantity: <%= item.quantity %>
+                        </div>
+                        <% if (item.variation_name) { %>
+                        <div class="product-variant">
+                          <%= item.variation_name %>
+                        </div>
+                        <% } %>
+                      </div>
+                      <div class="product-price-complete">
+                        <% if (parseFloat(item.price) <
+                        parseFloat(item.original_price)) { %>
+                        <span>฿ <%= parseFloat(item.price).toFixed(2) %></span>
+                        <span class="strikethrough"
+                          >฿ <%= parseFloat(item.original_price).toFixed(2)
+                          %></span
+                        >
+                        <% } else if (parseFloat(item.original_price) > 0) { %>
+                        <span>฿ <%= parseFloat(item.price).toFixed(2) %></span>
+                        <% if (parseFloat(item.price) !==
+                        parseFloat(item.original_price)) { %>
+                        <span class="original-price"
+                          >฿ <%= parseFloat(item.original_price).toFixed(2)
+                          %></span
+                        >
+                        <% } %> <% } else { %>
+                        <span>฿ <%= parseFloat(item.price).toFixed(2) %></span>
+                        <% } %>
+                      </div>
                     </div>
-
+                    <% }); %> <% } else { %>
+                    <p>No items in this order.</p>
+                    <% } %> <% if (orderDetails.subtotal) { %>
                     <div class="subtotal-row">
                       <div class="subtotal-label">Subtotal</div>
-                      <div class="subtotal-price">฿ 1,000</div>
+                      <div class="subtotal-price">
+                        ฿ <%= orderDetails.subtotal %>
+                      </div>
                     </div>
+                    <% } %>
                   </div>
                 </div>
                 <img
@@ -96,8 +156,12 @@
                     <div class="discount-label">Discount</div>
                   </div>
                   <div class="cost-values">
-                    <div class="shipping-value">Free</div>
-                    <div class="discount-value">- ฿ 0</div>
+                    <div class="shipping-value">
+                      ฿ <%= orderDetails.shippingPrice || '0.00' %>
+                    </div>
+                    <div class="discount-value">
+                      - ฿ <%= orderDetails.discount || '0.00' %>
+                    </div>
                   </div>
                 </div>
                 <img
@@ -109,7 +173,7 @@
                   <div class="total-label">Total</div>
                   <div class="total-amount">
                     <div class="currency">THB</div>
-                    <div class="amount">0</div>
+                    <div class="amount"><%= orderDetails.totalPrice %></div>
                   </div>
                 </div>
               </div>
@@ -118,5 +182,34 @@
         </div>
       </main>
     </div>
+    <%- include('partials/footer') %>
+    <script>
+      // ตรวจสอบว่าหน้าเว็บถูกโหลดโดยการรีเฟรชหรือไม่
+      if (performance.navigation.type === 1) {
+        // ถ้าเป็นการรีเฟรช ให้เปลี่ยนไปยังหน้าโฮม
+        window.location.href = "/";
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        Swal.fire({
+          icon: "success",
+          title: "Thank you!",
+          text: "Thank you for your order! Your items will be shipped as soon as possible.",
+          width: 400,
+          padding: "2em",
+          backdrop: `
+          #b6b6b665
+          url("/images/yay.gif") right bottom no-repeat
+          `,
+          showConfirmButton: false,
+          timer: 2000,
+        });
+      });
+    </script>
+    <script src="/js/cart-utils.js"></script>
+    <script>
+      loadCartItemCount();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   </body>
 </html>

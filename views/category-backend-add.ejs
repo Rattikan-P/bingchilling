@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Add New Category</title>
+    <link rel="icon" href="/public/images/favicon.ico" type="image/png" />
     <!-- Import CSS -->
     <link rel="stylesheet" href="/public/css/category-backend-add.css" />
     <!-- Import Google Fonts -->
@@ -78,6 +79,10 @@
           data-height="24"
         ></span>
       </button>
+      <div class="menu-logo">
+        <img src="/public/images/LetterLogo.PNG" alt="Logo" />
+      </div>
+      <div class="menu-divider"></div>
       <h2>Menu</h2>
       <ul>
         <li><a href="/dashboard">DASHBOARD</a></li>
@@ -95,58 +100,73 @@
         <p>Home > Category Management > Add New Category</p>
       </div>
       
+      <!-- Alert messages container -->
+      <div id="alert-container"></div>
+      
       <% if (locals.error) { %>
       <div class="alert alert-danger">
         <%= error %>
       </div>
       <% } %>
       
+      <% if (locals.success) { %>
+      <div class="alert alert-success">
+        <%= success %>
+      </div>
+      <% } %>
+      
       <div class="category-container">
-        <h2>Add New Category</h2>
-        <!-- แก้ไขส่วนนี้: ย้าย form-actions เข้ามาอยู่ใน form -->
+        <h2 class="edit-title">Add New Category</h2>
+        <div class="title-divider"></div>
+        
         <form 
           action="/category/create" 
           method="POST" 
-          class="category-form"
+          class="edit-form"
+          id="categoryForm"
         >
           <!-- Hidden input for base64 image data -->
           <input type="hidden" name="image_data" id="image_data" value="">
           
-          <div class="image-upload">
-            <div class="image-placeholder" id="category-image-placeholder">
-              <span
-                class="iconify"
-                data-icon="mdi:image-plus-outline"
-                data-width="48"
-                data-height="48"
-              ></span>
+          <div class="form-layout">
+            <div class="image-section">
+              <div class="image-placeholder" id="category-image-placeholder">
+                <span
+                  class="iconify"
+                  data-icon="mdi:image-plus-outline"
+                  data-width="48"
+                  data-height="48"
+                ></span>
+              </div>
+              <div id="image-error" class="error-message"></div>
             </div>
-            <div class="image-upload-prompt">Click or drag image to upload</div>
+            
+            <div class="form-fields">
+              <div class="form-group">
+                <label for="category-name">Category Name</label>
+                <input
+                  type="text"
+                  id="category-name"
+                  name="category_name"
+                  placeholder="Enter Category Name"
+                  required
+                />
+                <div id="name-error" class="error-message"></div>
+              </div>
+              <div class="form-group">
+                <label for="category-description">Description of Category</label>
+                <textarea
+                  id="category-description"
+                  name="description"
+                  placeholder="Enter Category Description"
+                ></textarea>
+              </div>
+            </div>
           </div>
-          <div class="form-fields">
-            <div class="form-group">
-              <label for="category-name">Category Name</label>
-              <input
-                type="text"
-                id="category-name"
-                name="category_name"
-                placeholder="Enter Category Name"
-                required
-              />
-              <div id="name-error" class="error-message"></div>
-            </div>
-            <div class="form-group">
-              <label for="category-description">Description of Category</label>
-              <textarea
-                id="category-description"
-                name="description"
-                placeholder="Enter Category Description"
-              ></textarea>
-            </div>
-            <div class="form-actions">
-              <button type="submit" class="btn-save">Save</button>
-              <a href="/admin/category-backend" class="btn-cancel">Cancel</a>
-            </div>
+          
+          <div class="form-actions">
+            <button type="submit" class="save-btn" id="submitButton">Save</button>
+            <a href="/admin/category-backend" class="cancel-btn">Cancel</a>
           </div>
         </form>
       </div>
@@ -167,18 +187,53 @@
           .then((response) => response.json())
           .then((data) => {
             if (data.success) {
-              window.location.href = data.redirect;
+              document.body.classList.add('fade-out');
+              setTimeout(() => {
+                window.location.href = data.redirect;
+              }, 300);
             } else {
               alert("Logout failed.");
             }
           });
       }
+      
+      // Add page entry animation
+      document.addEventListener("DOMContentLoaded", function() {
+        document.body.style.opacity = 0;
+        setTimeout(() => {
+          document.body.style.opacity = 1;
+        }, 10);
+      });
 
       document.addEventListener("DOMContentLoaded", function () {
+        // Check for success parameter in URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const successParam = urlParams.get('success');
+        
+        if (successParam === 'true') {
+          // Create a success message
+          const alertContainer = document.getElementById('alert-container');
+          const successMsg = document.createElement('div');
+          successMsg.className = 'alert alert-success';
+          successMsg.textContent = 'Category added successfully!';
+          
+          alertContainer.appendChild(successMsg);
+          
+          // Auto-hide the message after 2 seconds
+          setTimeout(() => {
+            successMsg.style.opacity = '0';
+            setTimeout(() => successMsg.remove(), 500);
+          }, 2000);
+          
+          // Remove success parameter from URL
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        
         // Category image upload functionality
         const categoryImagePlaceholder = document.getElementById("category-image-placeholder");
+        const imageError = document.getElementById("image-error");
         
-        // ปรับเปลี่ยนวิธีการอัปโหลดรูปภาพโดยใช้ base64 แทน
+        // Image upload via click
         categoryImagePlaceholder.addEventListener("click", function () {
           const fileInput = document.createElement('input');
           fileInput.type = 'file';
@@ -208,6 +263,9 @@
                     img.style.margin = "0 auto";
                     img.style.borderRadius = "4px";
                     categoryImagePlaceholder.appendChild(img);
+                    
+                    // Clear any previous image errors
+                    imageError.textContent = "";
                     
                     // เก็บข้อมูล base64 ใน hidden field
                     document.getElementById('image_data').value = resizedImgSrc;
@@ -260,6 +318,9 @@
                   img.style.borderRadius = "4px";
                   categoryImagePlaceholder.appendChild(img);
                   
+                  // Clear any previous image errors
+                  imageError.textContent = "";
+                  
                   // เก็บข้อมูล base64 ใน hidden field
                   document.getElementById('image_data').value = resizedImgSrc;
                 }
@@ -270,26 +331,45 @@
           }
         });
 
-        // Form validation
-        document.querySelector('form').addEventListener('submit', function(e) {
+        // Enhanced form validation
+        const categoryForm = document.getElementById('categoryForm');
+        categoryForm.addEventListener('submit', function(e) {
+          e.preventDefault(); // Prevent default form submission initially
+          
           const categoryName = document.getElementById('category-name').value.trim();
-          const errorDiv = document.getElementById('name-error');
+          const nameError = document.getElementById('name-error');
           const imageData = document.getElementById('image_data').value;
           
+          let isValid = true;
+          
+          // Validate category name
           if (!categoryName) {
-            e.preventDefault();
-            errorDiv.textContent = "Please enter a category name";
-            return false;
+            nameError.textContent = "Please enter a category name";
+            isValid = false;
+          } else {
+            nameError.textContent = "";
           }
           
+          // Validate image
           if (!imageData) {
-            e.preventDefault();
-            alert("Please upload a category image");
-            return false;
+            imageError.textContent = "Please upload a category image";
+            isValid = false;
+          } else {
+            imageError.textContent = "";
           }
           
-          errorDiv.textContent = "";
-          return true;
+          if (isValid) {
+            // ใส่เอฟเฟกต์การกดปุ่ม
+            const saveBtn = document.getElementById('submitButton');
+            saveBtn.innerHTML = '<span class="iconify" data-icon="eos-icons:loading" data-width="20" data-height="20" style="margin-right: 8px;"></span> loading...';
+            saveBtn.disabled = true;
+            
+            // เอฟเฟกต์ fade out เล็กน้อยก่อนส่งฟอร์ม
+            setTimeout(() => {
+              // Form is valid, submit it
+              this.submit();
+            }, 800);
+          }
         });
       });
 

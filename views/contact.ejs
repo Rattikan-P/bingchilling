@@ -4,9 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Contact Us</title>
+    <link rel="icon" href="/public/images/favicon.ico" type="image/png" />
     <link rel="stylesheet" href="/css/styles.css" />
     <link rel="stylesheet" href="/css/contact.css" />
     <link rel="stylesheet" href="/css/category-nav.css" />
+    <link rel="stylesheet" href="/css/search-nav.css" />
+    <link rel="stylesheet" href="/css/footer.css">
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
@@ -20,47 +23,53 @@
   </head>
   <body>
     <%- include('partials/navbar') %>
-
     <main class="contact-page">
+      <!-- Overlay -->
+      <div id="overlay">
+        <div class="spinner"></div>
+      </div>
+
       <section class="contact-form-container">
         <div class="contact-form-wrapper">
           <form class="contact-form" method="POST" action="/submit-contact">
             <h1 class="form-title">Contact Us</h1>
-        
+
             <div class="form-group">
-                <label for="name" class="form-label">Name</label>
-                <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    placeholder="enter your name"
-                    class="form-input"
-                />
+              <label for="name" class="form-label">Name</label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="enter your name"
+                class="form-input"
+              />
             </div>
-        
+
             <div class="form-group">
-                <label for="email" class="form-label">Email</label>
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    placeholder="example@gmail.com"
-                    class="form-input"
-                />
+              <label for="email" class="form-label">Email</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="example@gmail.com"
+                class="form-input"
+              />
             </div>
-        
+
             <div class="form-group">
-                <label for="message" class="form-label">How we can help?</label>
-                <textarea
-                    id="message"
-                    name="message"
-                    placeholder="message"
-                    class="form-textarea"
-                ></textarea>
+              <label for="message" class="form-label">How we can help?</label>
+              <textarea
+                id="message"
+                name="message"
+                placeholder="message"
+                class="form-textarea"
+              ></textarea>
             </div>
-        
-            <button type="submit" class="submit-button">Submit</button>
-        </form>
+
+            <button type="submit" class="submit-button" id="submitButton">
+              Submit
+            </button>
+          </form>
         </div>
       </section>
 
@@ -81,6 +90,7 @@
         </div>
       </section>
     </main>
+    <%- include('partials/footer') %>
     <script
       src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
       integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
@@ -109,45 +119,58 @@
       }
     </script>
     <script>
-      document.querySelector('.contact-form').addEventListener('submit', async (event) => {
-          const nameInput = document.getElementById('name');
-          const emailInput = document.getElementById('email');
-          const messageInput = document.getElementById('message');
+      document.querySelector(".contact-form").addEventListener("submit", async (event) => {
+  event.preventDefault(); // Prevent the default form submission
 
-          if (!nameInput.value || !emailInput.value || !messageInput.value) {
-              event.preventDefault(); // Prevent form submission
-              alert('Please fill in all the fields.');
-              return;
-          }
+  const nameInput = document.getElementById("name");
+  const emailInput = document.getElementById("email");
+  const messageInput = document.getElementById("message");
 
-          event.preventDefault(); // Prevent the default form submission
+  if (!nameInput.value || !emailInput.value || !messageInput.value) {
+    alert("Please fill in all the fields.");
+    return;
+  }
 
-          const name = nameInput.value;
-          const email = emailInput.value;
-          const message = messageInput.value;
+  const name = nameInput.value;
+  const email = emailInput.value;
+  const message = messageInput.value;
 
-          try {
-              const response = await fetch('/submit-contact', {
-                  method: 'POST',
-                  headers: {
-                      'Content-Type': 'application/json'
-                  },
-                  body: JSON.stringify({ name, email, message })
-              });
+  // แสดง overlay ตอนกำลังส่งข้อมูล
+  const overlay = document.getElementById("overlay");
+  overlay.style.display = "flex"; // แสดง overlay
 
-              if (response.ok) {
-                  const data = await response.text(); // Or response.json() if your server sends JSON
-                  alert(data); // Show a success message
-                  document.querySelector('.contact-form').reset(); // Clear the form
-              } else {
-                  const errorData = await response.text(); // Or response.json()
-                  alert('Error submitting form: ' + errorData);
-              }
-          } catch (error) {
-              console.error('Fetch error:', error);
-              alert('An unexpected error occurred.');
-          }
-      });
-  </script>
+  const submitButton = event.target.querySelector('button[type="submit"]');
+  submitButton.disabled = true;  // Disable button to prevent double submit
+  submitButton.textContent = "Sending...";
+
+  try {
+    const response = await fetch("/submit-contact", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ name, email, message }),
+    });
+
+    if (response.ok) {
+      const data = await response.text();
+      alert(data); // แสดงข้อความแจ้งเตือนว่าส่งสำเร็จ
+      document.querySelector(".contact-form").reset(); // Clear the form
+    } else {
+      const errorData = await response.text();
+      alert("Error submitting form: " + errorData);
+    }
+  } catch (error) {
+    console.error("Fetch error:", error);
+    alert("An unexpected error occurred.");
+  } finally {
+    // ซ่อน overlay และรีเซ็ตปุ่ม
+    overlay.style.display = "none"; // ซ่อน overlay
+    submitButton.disabled = false;
+    submitButton.textContent = "Submit";
+  }
+});
+
+    </script>
   </body>
 </html>
