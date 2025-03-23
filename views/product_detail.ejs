@@ -137,6 +137,7 @@
     const originalPriceElement = document.querySelector('.price-original');
 
     function updateStockDisplay(stock) {
+        // โค้ดเดิม ไม่เปลี่ยนแปลง
         if (stock <= 0) {
             stockInfoElement.innerHTML = '<span class="out-of-stock">Out of Stock</span>';
             quantityInput.disabled = true;
@@ -153,6 +154,7 @@
     }
 
     function updateQuantityControls() {
+        // โค้ดเดิม ไม่เปลี่ยนแปลง
         const selectedVariation = document.querySelector('.variation-btn.selected');
         if (!selectedVariation) return;
 
@@ -169,19 +171,24 @@
         decreaseBtn.disabled = currentQuantity <= 1;
     }
 
-    function updatePriceDisplay(normalPrice, promoPrice) {
-        if (promoPrice && promoPrice !== "null") {
-            currentPriceElement.textContent = '฿ ' + promoPrice;
-            originalPriceElement.textContent = '฿ ' + normalPrice;
-            originalPriceElement.style.display = 'inline-block';
-        } else {
-            currentPriceElement.textContent = '฿ ' + normalPrice;
-            if (originalPriceElement) {
-                originalPriceElement.style.display = 'none';
-            }
+    function updatePriceDisplay(normalPrice, promoPrice, discountPercentage) {
+    // แปลง string เป็น number สำหรับการเปรียบเทียบ
+    discountPercentage = parseFloat(discountPercentage || "0");
+    
+    // แสดงราคาโปรโมชั่นเมื่อ promoPrice มีค่า และ discountPercentage ไม่เป็น 0
+    if (promoPrice && promoPrice !== "0" && promoPrice !== normalPrice && discountPercentage > 0) {
+        currentPriceElement.textContent = '฿ ' + promoPrice;
+        originalPriceElement.textContent = '฿ ' + normalPrice;
+        originalPriceElement.style.display = 'inline-block';
+    } else {
+        // เมื่อไม่มีส่วนลดหรือส่วนลดเป็น 0 ให้แสดงเฉพาะราคาปกติ
+        currentPriceElement.textContent = '฿ ' + normalPrice;
+        if (originalPriceElement) {
+            originalPriceElement.style.display = 'none';
         }
     }
-
+}
+    
     // ถ้ามี Variations
     if (variationButtons.length > 0) {
         // เปิดใช้งานปุ่ม Add to Cart เมื่อเลือก Variation
@@ -194,8 +201,12 @@
                 const normalPrice = this.dataset.normalPrice;
                 const promoPrice = this.dataset.promoPrice;
                 
-                // อัพเดทการแสดงราคาและสต็อก
-                updatePriceDisplay(normalPrice, promoPrice);
+                // ต้องเพิ่ม data-discount-percentage ให้กับ variation buttons
+                // ในส่วนของ EJS template
+                const discountPercentage = this.dataset.discountPercentage || "0";
+                
+                // อัพเดทการแสดงราคาและสต็อก - เพิ่ม parameter discountPercentage
+                updatePriceDisplay(normalPrice, promoPrice, discountPercentage);
                 updateStockDisplay(stock);
                 quantityInput.value = 1;
                 updateQuantityControls();

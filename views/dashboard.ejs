@@ -150,12 +150,13 @@
               <div class="bestseller-info">
                 <span class="product-name"><%= product.name %></span>
                 <span class="product-price">฿ <%= product.total_revenue.toLocaleString() %></span>
-                <span class="product-sales"><%= product.sales %> sales</span>
+                <span class="product-sales"><%= product.total_quantity %> items sold</span>
               </div>
             </div>
           <% }) %>
         </div>
-      </section>
+    </section>    
+    
     </div>
 
     <!-- Recent Orders Section -->

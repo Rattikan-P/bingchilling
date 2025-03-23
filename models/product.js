@@ -307,7 +307,7 @@ static async findByIdWithVariation(productId) {
     }
   }
 
-  // อัพเดทราคาสินค้าในตาราง products ตามข้อมูลในตาราง product_variation
+// อัพเดทราคาสินค้าในตาราง products ตามข้อมูลในตาราง product_variation
 static async updateProductPrices(productId) {
     try {
         // ดึงการเชื่อมต่อฐานข้อมูล
@@ -331,13 +331,20 @@ static async updateProductPrices(productId) {
             LIMIT 1
         `, [productId, minPrice]);
         
-        // คำนวณราคาโปรโมชั่นถ้าจำเป็น
+        // คำนวณราคาโปรโมชั่นและเช็คส่วนลด
         let promotionalPrice = null;
+        
         if (minVariationResult && minVariationResult.length > 0) {
             const variation = minVariationResult[0];
+            
+            // ตรวจสอบ discount_percentage ว่าเป็น '0' หรือไม่
             if (variation.discount_percentage && variation.discount_percentage !== '0') {
+                // กรณีไม่ใช่ '0' ให้คำนวณราคาโปรโมชั่น
                 promotionalPrice = variation.discount_price || 
                     (variation.price - (variation.price * parseInt(variation.discount_percentage) / 100));
+            } else {
+                // กรณีเป็น '0' หรือไม่มีค่า ให้กำหนด promotionalPrice เป็น null
+                promotionalPrice = null;
             }
         }
         
@@ -352,11 +359,10 @@ static async updateProductPrices(productId) {
         console.log(`Updated product ID ${productId}: Normal Price = ${minPrice}, Promotional Price = ${promotionalPrice}`);
 
         return { minPrice, promotionalPrice };
-        } catch (error) {
-            console.error(`An error occurred while updating product ID ${productId}:`, error);
-            throw error;
-        }
-        
+    } catch (error) {
+        console.error(`An error occurred while updating product ID ${productId}:`, error);
+        throw error;
+    }
 }
 }
 

@@ -63,14 +63,16 @@
                                     <p class="unit-price">
                                         <% if (typeof item.price === 'number' && typeof item.discountPrice === 'number') { %>
                                           ฿ <%= item.discountPrice.toFixed(2) %>
-                                          <span class="original-price">฿ <%= item.price.toFixed(2) %></span>
                                           <% const discountPercent = ((item.price - item.discountPrice) / item.price) * 100; %>
-                                          <% if (discountPercent > 0) { %>
+                                          <% if (discountPercent > 0.01) { %>
+                                            <span class="original-price">฿ <%= item.price.toFixed(2) %></span>
                                             <span class="discount">(<%= discountPercent.toFixed(2) %>%)</span>
                                           <% } %>
                                         <% } else { %>
                                           <span>฿ <%= item.discountPrice || '0.00' %></span>
-                                          <span class="original-price">฿ <%= item.price || '0.00' %></span>
+                                          <% if (parseFloat(item.price || 0) > parseFloat(item.discountPrice || 0)) { %>
+                                            <span class="original-price">฿ <%= item.price || '0.00' %></span>
+                                          <% } %>
                                         <% } %>
                                     </p>
                                     

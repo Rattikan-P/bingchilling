@@ -82,38 +82,40 @@ const Dashboard = {
         ORDER BY y.period;
       `);
 
-      // Query: ดึงสินค้าขายดี Top 3 Best Sellers
+      // Query: ดึงสินค้าขายดี Top 4 Best Sellers
       const [bestSellers] = await db.query(`
-        SELECT
-            p.product_name AS name,
-            p.product_images AS image,
-            COUNT(s.order_id) AS sales,
-            SUM(s.total_revenue) AS total_revenue
-        FROM sales_history s
-        JOIN products p ON s.sales_id = p.product_id
-        GROUP BY p.product_id
-        ORDER BY sales DESC
-        LIMIT 4;
+    SELECT
+    p.product_name AS name,
+    p.product_images AS image,
+    SUM(od.quantity) AS total_quantity,   
+    SUM(od.final_price) AS total_revenue  
+FROM order_details od
+JOIN products p ON od.product_id = p.product_id
+GROUP BY od.product_id
+ORDER BY total_revenue DESC
+LIMIT 4;
       `);
 
       const [recentOrders] = await db.query(
         `SELECT 
-            p.product_name AS product,  -- ✅ เพิ่มการดึงชื่อสินค้า
-            s.order_id AS orderId,
-            DATE_FORMAT(s.sold_at, '%b %d, %Y') AS date,
-            COALESCE(u.username, 'Unknown') AS customer,  
-            COALESCE(SUM(s.total_revenue), 0) AS amount
-        FROM sales_history s
-        JOIN products p ON s.sales_id = p.product_id  -- ✅ JOIN กับ products เพื่อดึงชื่อสินค้า
-        LEFT JOIN orders o ON s.order_id = o.order_id
-        LEFT JOIN user_accounts u ON o.user_id = u.user_id
-        WHERE s.total_revenue IS NOT NULL
-        GROUP BY s.order_id, s.sold_at, u.username, p.product_name  -- ✅ เพิ่ม GROUP BY product_name
-        ORDER BY s.sold_at DESC
-        LIMIT ? OFFSET ?;`,
+    p.product_name AS product,  -- ดึงชื่อสินค้าจากตาราง products
+    s.order_id AS orderId,
+    DATE_FORMAT(s.sold_at, '%b %d, %Y') AS date,
+    COALESCE(u.username, 'Unknown') AS customer,  
+    COALESCE(SUM(s.total_revenue), 0) AS amount
+FROM sales_history s
+JOIN order_details od ON s.order_id = od.order_id  
+JOIN products p ON od.product_id = p.product_id  
+LEFT JOIN orders o ON s.order_id = o.order_id
+LEFT JOIN user_accounts u ON o.user_id = u.user_id
+WHERE s.total_revenue IS NOT NULL
+GROUP BY s.order_id, s.sold_at, u.username, p.product_name  
+ORDER BY s.sold_at DESC
+LIMIT ? OFFSET ?;
+`,
         [limit, offset]
       );
-      
+
 
       let totalPages = Math.ceil(totalOrders / limit); // คำนวณจำนวนหน้าทั้งหมด
 
