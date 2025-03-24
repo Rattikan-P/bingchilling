@@ -1,170 +1,64 @@
-name: deploy on push with troubleshooting
-
+name: deploy on push
 on: [push]
-
 jobs:
-
   deploy-app:
-
     runs-on: ubuntu-latest
-
     steps:
-
       - name: check out the code to build server
-
         uses: actions/checkout@v4
-
-      - name: Test SSH connection
-
+        
+      - name: Install dependencies
+        run: npm install
+        
+      - name: Run tests if available
+        run: |
+          if grep -q "\"test\":" package.json; then
+            npm test
+          else
+            echo "No tests specified, skipping test step"
+          fi
+        continue-on-error: true
+        
+      - name: deploy directly with SSH
         uses: appleboy/ssh-action@master
-
         with:
-
           host: ${{ secrets.HOST }}
-
           username: ${{ secrets.SSH_USER_NAME }}
-
           key: ${{ secrets.SSH_KEY }}
-
           port: ${{ secrets.SSH_PORT }}
-
           script: |
-
-            echo "SSH connection successful"
-
+            # เตรียมไดเรกทอรี
+            mkdir -p /home/${{ secrets.SSH_USER_NAME }}/bingchilling
+            
+            # เคลียร์ไฟล์เก่าออกเพื่อป้องกันปัญหาพื้นที่เต็ม
+            rm -rf /home/${{ secrets.SSH_USER_NAME }}/bingchilling/*
+            
+            # ตรวจสอบพื้นที่ว่าง
             df -h
 
-            mkdir -p /home/${{ secrets.SSH_USER_NAME }}/bingchilling
-
-            touch /home/${{ secrets.SSH_USER_NAME }}/test_write_permissions
-
-            echo "Testing write permissions..."
-
-      - name: Create small test file
-
-        run: |
-
-          echo "Test file content" > test_file.txt
-
-      - name: Transfer test file
-
-        uses: appleboy/scp-action@master
-
-        with:
-
-          host: ${{ secrets.HOST }}
-
-          username: ${{ secrets.SSH_USER_NAME }}
-
-          key: ${{ secrets.SSH_KEY }}
-
-          port: ${{ secrets.SSH_PORT }}
-
-          source: "test_file.txt"
-
-          target: "/home/${{ secrets.SSH_USER_NAME }}"
-
-          debug: true
-
-      - name: Install dependencies
-
-        run: npm install
-
-      - name: Run tests if available
-
-        run: |
-
-          if grep -q "\"test\":" package.json; then
-
-            npm test
-
-          else
-
-            echo "No tests specified, skipping test step"
-
-          fi
-
-        continue-on-error: true
-
-      - name: Create deployment package
-
-        run: |
-
-          # Create a smaller package excluding unnecessary files
-
-          mkdir -p deploy_package
-
-          # Copy only necessary files
-
-          cp package.json package-lock.json deploy_package/
-
-          cp server.js deploy_package/ 2>/dev/null || true
-
-          cp -r public deploy_package/ 2>/dev/null || true
-
-          cp -r views deploy_package/ 2>/dev/null || true
-
-          cp -r routes deploy_package/ 2>/dev/null || true
-
-          cp -r models deploy_package/ 2>/dev/null || true
-
-          cp -r controllers deploy_package/ 2>/dev/null || true
-
-          # Create an empty .gitignore
-
-          echo "node_modules/" > deploy_package/.gitignore
-
-          # List the files in the package
-
-          ls -la deploy_package
-
-          # Check size of deployment package
-
-          du -sh deploy_package
-
-      - name: copy deployment package to server
-
-        uses: appleboy/scp-action@master
-
-        with:
-
-          host: ${{ secrets.HOST }}
-
-          username: ${{ secrets.SSH_USER_NAME }}
-
-          key: ${{ secrets.SSH_KEY }}
-
-          port: ${{ secrets.SSH_PORT }}
-
-          source: "deploy_package/*"
-
-          target: "/home/${{ secrets.SSH_USER_NAME }}/bingchilling"
-
-          strip_components: 1
-
-          rm: false
-
-          debug: true
-
-      - name: deploy and restart application (if transfer successful)
-
+      # แทนที่จะใช้ scp เราจะใช้ git clone โดยตรง
+      - name: deploy app with Git
         uses: appleboy/ssh-action@master
-
         with:
-
           host: ${{ secrets.HOST }}
-
           username: ${{ secrets.SSH_USER_NAME }}
-
           key: ${{ secrets.SSH_KEY }}
-
           port: ${{ secrets.SSH_PORT }}
-
           script: |
-
             cd /home/${{ secrets.SSH_USER_NAME }}/bingchilling
-
+            
+            # ใช้ git clone แทน scp
+            git clone https://github.com/${{ github.repository }}.git ./temp_repo
+            
+            # คัดลอกเฉพาะไฟล์ที่จำเป็น
+            cp -r ./temp_repo/* ./
+            
+            # ลบโฟลเดอร์ .git และอื่นๆ ที่ไม่จำเป็น
+            rm -rf ./temp_repo
+            rm -rf ./.git
+            
+            # ติดตั้ง dependencies
             npm install
-
+            
+            # รีสตาร์ทแอพ
             pm2 restart server.js || pm2 start server.js
- 
