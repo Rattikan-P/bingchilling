@@ -1,113 +1,64 @@
-name: deploy on push with troubleshooting
-
+name: deploy on push
 on: [push]
-
 jobs:
-
-  Test-Deploy:
-
+  deploy-app:
     runs-on: ubuntu-latest
- 
     steps:
-
-      - name: Checkout
-
+      - name: check out the code to build server
         uses: actions/checkout@v4
- 
-      - name: Set up QEMU
-
-        uses: docker/setup-qemu-action@v3
- 
-      - name: Set up Docker Buildx
-
-        uses: docker/setup-buildx-action@v3
- 
-      - name: Login to DockerHub
-
-        uses: docker/login-action@v3
-
-        with:
-
-          username: ${{ secrets.DOCKER_USERNAME }}
-
-          password: ${{ secrets.DOCKER_TOKEN }}
- 
-      - name: Prepare the docker-compose run
-
+        
+      - name: Install dependencies
+        run: npm install
+        
+      - name: Run tests if available
         run: |
-
-          ls -l
- 
-      - name: Build and push Docker image
-
-        uses: docker/build-push-action@v6
-
+          if grep -q "\"test\":" package.json; then
+            npm test
+          else
+            echo "No tests specified, skipping test step"
+          fi
+        continue-on-error: true
+        
+      - name: deploy directly with SSH
+        uses: appleboy/ssh-action@master
         with:
-
-          context: .
-
-          push: true
-
-          tags: thanasmp/deploy-bc:latest
- 
-      - name: Copy docker-compose file via SCP
-
-        uses: appleboy/scp-action@v0.1.7
-
-        with:
-
           host: ${{ secrets.HOST }}
-
           username: ${{ secrets.SSH_USER_NAME }}
-
           key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          script: |
+            # เตรียมไดเรกทอรี
+            mkdir -p /home/${{ secrets.SSH_USER_NAME }}/bingchilling
+            
+            # เคลียร์ไฟล์เก่าออกเพื่อป้องกันปัญหาพื้นที่เต็ม
+            rm -rf /home/${{ secrets.SSH_USER_NAME }}/bingchilling/*
+            
+            # ตรวจสอบพื้นที่ว่าง
+            df -h
 
-          source: "docker-compose-release.yml"
-
-          target: "/home/ubuntu/bc"
- 
-      - name: Check if directory exists and deploy with Docker Compose
-
-        uses: appleboy/ssh-action@v1.2.1
-
+      # แทนที่จะใช้ scp เราจะใช้ git clone โดยตรง
+      - name: deploy app with Git
+        uses: appleboy/ssh-action@master
         with:
-
-            host: ${{ secrets.HOST }}
-
-            username: ${{ secrets.SSH_USER_NAME }}
-
-            key: ${{ secrets.SSH_KEY }}
-
-            port: 22
-
-            script: |
-
-              if [ ! -d "/home/ubuntu/bc" ]; then
-
-                echo "Directory /home/ubuntu/bc does not exist! Creating it..."
-
-                mkdir -p /home/ubuntu/bc
-
-              fi
-
-
-              cd /home/ubuntu/bc
-
-
-              echo ${{ secrets.DOCKER_TOKEN }} | docker login --username ${{ secrets.DOCKER_USERNAME }} --password-stdin
-
-
-              echo "Stopping existing containers..."
-
-              docker compose -f docker-compose-release.yml down
-
-              echo "Pulling latest Docker images..."
-
-              docker compose -f docker-compose-release.yml pull
-
-              echo "Starting containers..."
-
-              docker compose -f docker-compose-release.yml up -d
-
-              echo "Deployment completed successfully!"
- 
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.SSH_USER_NAME }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          script: |
+            cd /home/${{ secrets.SSH_USER_NAME }}/bingchilling
+            
+            # ใช้ git clone แทน scp
+            git clone https://github.com/${{ github.repository }}.git ./temp_repo
+            
+            # คัดลอกเฉพาะไฟล์ที่จำเป็น
+            cp -r ./temp_repo/* ./
+            
+            # ลบโฟลเดอร์ .git และอื่นๆ ที่ไม่จำเป็น
+            rm -rf ./temp_repo
+            rm -rf ./.git
+            
+            # ติดตั้ง dependencies
+            npm install
+            
+            # รีสตาร์ทแอพ
+            pm2 restart server.js || pm2 start server.js
