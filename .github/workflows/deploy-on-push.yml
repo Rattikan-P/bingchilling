@@ -1,44 +1,132 @@
 name: deploy on push
+
 on: [push]
+
 jobs:
+
   deploy-app:
+
     runs-on: ubuntu-latest
+
     steps:
+
       - name: check out the code to build server
+
         uses: actions/checkout@v4
-        
-      - name: Install dependencies
-        run: npm install
-        
-      # ลบหรือแก้ไขส่วนของการทดสอบ
-      # แทนที่จะรัน npm test โดยตรง ให้ตรวจสอบก่อนว่ามีคำสั่งทดสอบหรือไม่
-      - name: Run tests if available
+
+      - name: สร้างแพ็กเกจสำหรับ deploy
+
         run: |
+
+          # สร้างไดเรกทอรีชั่วคราวสำหรับการ deploy
+
+          mkdir -p deploy_package
+
+          # คัดลอกเฉพาะไฟล์ที่จำเป็น (ยกเว้น .git, node_modules, ฯลฯ)
+
+          cp -r package.json package-lock.json server.js public views routes config deploy_package/
+
+          # คัดลอกไฟล์/ไดเรกทอรีแอปพลิเคชันอื่นๆ ที่จำเป็น
+
+          # ตัวอย่างเช่น:
+
+          # cp -r middleware models controllers deploy_package/
+
+          # สร้าง .gitignore สำหรับการ deploy ถ้าจำเป็น
+
+          echo "node_modules/" > deploy_package/.gitignore
+
+      - name: รันการทดสอบหากมี
+
+        run: |
+
+          npm install
+
           if grep -q "\"test\":" package.json; then
+
             npm test
+
           else
-            echo "No tests specified, skipping test step"
+
+            echo "ไม่มีการระบุการทดสอบ, ข้ามขั้นตอนการทดสอบ"
+
           fi
+
         continue-on-error: true
-        
-      - name: copy files to server
+
+      - name: คัดลอกไฟล์ไปยังเซิร์ฟเวอร์
+
         uses: appleboy/scp-action@master
+
         with:
+
           host: ${{ secrets.HOST }}
+
           username: ${{ secrets.SSH_USER_NAME }}
+
           key: ${{ secrets.SSH_KEY }}
+
           port: ${{ secrets.SSH_PORT }}
-          source: "./*"
-          target: "/home/${{ secrets.SSH_USER_NAME }}/bingchilling"
-          
-      - name: deploy and restart application
+
+          source: "deploy_package/*"
+
+          target: "/home/${{ secrets.SSH_USER_NAME }}/bingchilling_tmp"
+
+          strip_components: 1
+
+      - name: deploy และรีสตาร์ทแอปพลิเคชัน
+
         uses: appleboy/ssh-action@master
+
         with:
+
           host: ${{ secrets.HOST }}
+
           username: ${{ secrets.SSH_USER_NAME }}
+
           key: ${{ secrets.SSH_KEY }}
+
           port: ${{ secrets.SSH_PORT }}
+
           script: |
+
+            # ทำความสะอาดการ deploy เก่าถ้าจำเป็น
+
+            if [ -d "/home/${{ secrets.SSH_USER_NAME }}/bingchilling" ]; then
+
+              # ดูขนาดก่อนทำความสะอาด
+
+              du -sh /home/${{ secrets.SSH_USER_NAME }}/bingchilling
+
+              # สร้างสำเนาสำรองของไฟล์ที่จำเป็นถ้าต้องการ
+
+              # mkdir -p /home/${{ secrets.SSH_USER_NAME }}/backup
+
+              # cp /home/${{ secrets.SSH_USER_NAME }}/bingchilling/.env /home/${{ secrets.SSH_USER_NAME }}/backup/ 2>/dev/null || true
+
+              # ลบการ deploy เก่า โดยเก็บไฟล์ env ใดๆ ไว้
+
+              find /home/${{ secrets.SSH_USER_NAME }}/bingchilling -not -name ".env" -delete 2>/dev/null || true
+
+            else
+
+              mkdir -p /home/${{ secrets.SSH_USER_NAME }}/bingchilling
+
+            fi
+
+            # ย้ายการ deploy ใหม่เข้าที่
+
+            cp -r /home/${{ secrets.SSH_USER_NAME }}/bingchilling_tmp/* /home/${{ secrets.SSH_USER_NAME }}/bingchilling/
+
+            # ทำความสะอาดไดเรกทอรีชั่วคราว
+
+            rm -rf /home/${{ secrets.SSH_USER_NAME }}/bingchilling_tmp
+
+            # ติดตั้ง dependencies และรีสตาร์ท
+
             cd /home/${{ secrets.SSH_USER_NAME }}/bingchilling
+
             npm install
+
             pm2 restart server.js || pm2 start server.js
+ 
