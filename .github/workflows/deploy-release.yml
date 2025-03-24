@@ -54,7 +54,7 @@ jobs:
 
           push: true
 
-          tags: thanasmp/deploy-bc:latest
+          tags: thanasmp/bingchilling:latest
  
       - name: Copy docker-compose file via SCP
 
