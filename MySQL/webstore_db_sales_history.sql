@@ -30,7 +30,7 @@ CREATE TABLE `sales_history` (
   PRIMARY KEY (`sales_id`),
   KEY `order_id` (`order_id`),
   CONSTRAINT `sales_history_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -39,7 +39,6 @@ CREATE TABLE `sales_history` (
 
 LOCK TABLES `sales_history` WRITE;
 /*!40000 ALTER TABLE `sales_history` DISABLE KEYS */;
-INSERT INTO `sales_history` VALUES (1,1,6560.00,'2025-03-14 11:27:46');
 /*!40000 ALTER TABLE `sales_history` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -52,4 +51,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-03-19  1:26:07
+-- Dump completed on 2025-03-24  7:44:53
