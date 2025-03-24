@@ -1,0 +1,8 @@
+version: '3.3'
+ 
+services:
+  wwm:
+    image: thanasmp/deploy-bc:latest
+    pull_policy: always
+    ports:
+      - "80:3000"
