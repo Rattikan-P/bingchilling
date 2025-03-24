@@ -1,4 +1,4 @@
-name: deploy on push
+name: deploy on push with troubleshooting
 
 on: [push]
 
@@ -14,67 +14,7 @@ jobs:
 
         uses: actions/checkout@v4
 
-      - name: สร้างแพ็กเกจสำหรับ deploy
-
-        run: |
-
-          # สร้างไดเรกทอรีชั่วคราวสำหรับการ deploy
-
-          mkdir -p deploy_package
-
-          # คัดลอกเฉพาะไฟล์ที่จำเป็น (ยกเว้น .git, node_modules, ฯลฯ)
-
-          cp -r package.json package-lock.json server.js public views routes config deploy_package/
-
-          # คัดลอกไฟล์/ไดเรกทอรีแอปพลิเคชันอื่นๆ ที่จำเป็น
-
-          # ตัวอย่างเช่น:
-
-          # cp -r middleware models controllers deploy_package/
-
-          # สร้าง .gitignore สำหรับการ deploy ถ้าจำเป็น
-
-          echo "node_modules/" > deploy_package/.gitignore
-
-      - name: รันการทดสอบหากมี
-
-        run: |
-
-          npm install
-
-          if grep -q "\"test\":" package.json; then
-
-            npm test
-
-          else
-
-            echo "ไม่มีการระบุการทดสอบ, ข้ามขั้นตอนการทดสอบ"
-
-          fi
-
-        continue-on-error: true
-
-      - name: คัดลอกไฟล์ไปยังเซิร์ฟเวอร์
-
-        uses: appleboy/scp-action@master
-
-        with:
-
-          host: ${{ secrets.HOST }}
-
-          username: ${{ secrets.SSH_USER_NAME }}
-
-          key: ${{ secrets.SSH_KEY }}
-
-          port: ${{ secrets.SSH_PORT }}
-
-          source: "deploy_package/*"
-
-          target: "/home/${{ secrets.SSH_USER_NAME }}/bingchilling_tmp"
-
-          strip_components: 1
-
-      - name: deploy และรีสตาร์ทแอปพลิเคชัน
+      - name: Test SSH connection
 
         uses: appleboy/ssh-action@master
 
@@ -90,39 +30,137 @@ jobs:
 
           script: |
 
-            # ทำความสะอาดการ deploy เก่าถ้าจำเป็น
+            echo "SSH connection successful"
 
-            if [ -d "/home/${{ secrets.SSH_USER_NAME }}/bingchilling" ]; then
+            df -h
 
-              # ดูขนาดก่อนทำความสะอาด
+            mkdir -p /home/${{ secrets.SSH_USER_NAME }}/bingchilling
 
-              du -sh /home/${{ secrets.SSH_USER_NAME }}/bingchilling
+            touch /home/${{ secrets.SSH_USER_NAME }}/test_write_permissions
 
-              # สร้างสำเนาสำรองของไฟล์ที่จำเป็นถ้าต้องการ
+            echo "Testing write permissions..."
 
-              # mkdir -p /home/${{ secrets.SSH_USER_NAME }}/backup
+      - name: Create small test file
 
-              # cp /home/${{ secrets.SSH_USER_NAME }}/bingchilling/.env /home/${{ secrets.SSH_USER_NAME }}/backup/ 2>/dev/null || true
+        run: |
 
-              # ลบการ deploy เก่า โดยเก็บไฟล์ env ใดๆ ไว้
+          echo "Test file content" > test_file.txt
 
-              find /home/${{ secrets.SSH_USER_NAME }}/bingchilling -not -name ".env" -delete 2>/dev/null || true
+      - name: Transfer test file
 
-            else
+        uses: appleboy/scp-action@master
 
-              mkdir -p /home/${{ secrets.SSH_USER_NAME }}/bingchilling
+        with:
 
-            fi
+          host: ${{ secrets.HOST }}
 
-            # ย้ายการ deploy ใหม่เข้าที่
+          username: ${{ secrets.SSH_USER_NAME }}
 
-            cp -r /home/${{ secrets.SSH_USER_NAME }}/bingchilling_tmp/* /home/${{ secrets.SSH_USER_NAME }}/bingchilling/
+          key: ${{ secrets.SSH_KEY }}
 
-            # ทำความสะอาดไดเรกทอรีชั่วคราว
+          port: ${{ secrets.SSH_PORT }}
 
-            rm -rf /home/${{ secrets.SSH_USER_NAME }}/bingchilling_tmp
+          source: "test_file.txt"
 
-            # ติดตั้ง dependencies และรีสตาร์ท
+          target: "/home/${{ secrets.SSH_USER_NAME }}"
+
+          debug: true
+
+      - name: Install dependencies
+
+        run: npm install
+
+      - name: Run tests if available
+
+        run: |
+
+          if grep -q "\"test\":" package.json; then
+
+            npm test
+
+          else
+
+            echo "No tests specified, skipping test step"
+
+          fi
+
+        continue-on-error: true
+
+      - name: Create deployment package
+
+        run: |
+
+          # Create a smaller package excluding unnecessary files
+
+          mkdir -p deploy_package
+
+          # Copy only necessary files
+
+          cp package.json package-lock.json deploy_package/
+
+          cp server.js deploy_package/ 2>/dev/null || true
+
+          cp -r public deploy_package/ 2>/dev/null || true
+
+          cp -r views deploy_package/ 2>/dev/null || true
+
+          cp -r routes deploy_package/ 2>/dev/null || true
+
+          cp -r models deploy_package/ 2>/dev/null || true
+
+          cp -r controllers deploy_package/ 2>/dev/null || true
+
+          # Create an empty .gitignore
+
+          echo "node_modules/" > deploy_package/.gitignore
+
+          # List the files in the package
+
+          ls -la deploy_package
+
+          # Check size of deployment package
+
+          du -sh deploy_package
+
+      - name: copy deployment package to server
+
+        uses: appleboy/scp-action@master
+
+        with:
+
+          host: ${{ secrets.HOST }}
+
+          username: ${{ secrets.SSH_USER_NAME }}
+
+          key: ${{ secrets.SSH_KEY }}
+
+          port: ${{ secrets.SSH_PORT }}
+
+          source: "deploy_package/*"
+
+          target: "/home/${{ secrets.SSH_USER_NAME }}/bingchilling"
+
+          strip_components: 1
+
+          rm: false
+
+          debug: true
+
+      - name: deploy and restart application (if transfer successful)
+
+        uses: appleboy/ssh-action@master
+
+        with:
+
+          host: ${{ secrets.HOST }}
+
+          username: ${{ secrets.SSH_USER_NAME }}
+
+          key: ${{ secrets.SSH_KEY }}
+
+          port: ${{ secrets.SSH_PORT }}
+
+          script: |
 
             cd /home/${{ secrets.SSH_USER_NAME }}/bingchilling
 
