@@ -1,0 +1,1103 @@
+<header class="navbar">
+  <div class="navbar-logo">
+    <a href="/">
+      <img src="/images/PictureLogo.PNG" class="logo-image" alt="Logo" />
+    </a>
+    <a href="/">
+      <img src="/images/LetterLogo.PNG" class="logo-text" alt="Logo Text" />
+    </a>
+  </div>
+
+  <nav class="navbar-menu">
+    <a href="/product">ALL PRODUCT</a>
+    <div class="category-dropdown-container">
+      <a href="#" id="category-toggle" class="category-button">CATEGORY</a>
+      <div id="categoryDropdown" class="category-dropdown">
+        <div class="category-grid">
+          <% if (categories && categories.length > 0) { %> <%
+          categories.forEach(category => { %>
+          <a href="/category/<%= category.category_id %>" class="category-item">
+            <% if (category.category_images) { %>
+            <img
+              src="<%= category.category_images %>"
+              alt="<%= category.category_name %>"
+            />
+            <% } %>
+            <span><%= category.category_name %></span>
+          </a>
+          <% }); %> <% } else { %>
+          <p>No categories available</p>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="nav-right">
+    <div class="search-bar">
+      <div class="search-bar-inner">
+        <span class="search-hint"></span>
+        <img
+          src="https://cdn.builder.io/api/v1/image/assets/TEMP/71729b4e0da467f778d808ba7e1dbba0422f8bc1c386ac37ebb0beb78fa19fce?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
+          class="search-icon"
+          alt="Search"
+        />
+      </div>
+    </div>
+
+    <div class="user-account">
+      <div class="user-toggle">
+        <% if (typeof user !== 'undefined' && user) { %>
+        <img
+          src="https://cdn.builder.io/api/v1/image/assets/TEMP/a8a3fe0daa356d2c04c5e69b7c22ba495036473378723690ecc8cebfb16f6d23?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
+          class="user-icon"
+          alt="User"
+        />
+        <span class="username"><%= user.username %></span>
+        <% } else { %>
+        <a href="/login" class="login-link">
+          <img
+            src="https://cdn.builder.io/api/v1/image/assets/TEMP/a8a3fe0daa356d2c04c5e69b7c22ba495036473378723690ecc8cebfb16f6d23?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
+            class="user-icon"
+            alt="User"
+          />
+          <span class="username">Login</span>
+        </a>
+        <% } %>
+      </div>
+      <div id="userDropdown" class="user-dropdown">
+        <a href="/useraccount">My Account</a>
+        <a
+          href="#"
+          onclick="event.preventDefault(); performLogout(); return false;"
+          >Log out
+          <img class="logout" src="/public/images/logout.png" alt="logout-img"
+        /></a>
+        <form
+          id="logout-form"
+          action="/logout"
+          method="POST"
+          style="display: none"
+        ></form>
+      </div>
+    </div>
+
+    <div class="cart-container">
+      <a href="/cart">
+        <img
+          src="https://cdn.builder.io/api/v1/image/assets/TEMP/605578348f4f2203d6ce50f9595aab1cec908410f32c263c4ee3e30df7da22b5?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
+          class="cart-icon"
+          alt="Cart"
+        />
+        <span class="cart-count" id="cart-item-count">0</span>
+      </a>
+      <a href="/contact">
+        <img
+          src="https://cdn.builder.io/api/v1/image/assets/TEMP/2367a3bf7808956d79189b82cc5bf54abf605fc028046eddd325ef7c91522795?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
+          class="contact-icon"
+          alt="Contact"
+        />
+      </a>
+    </div>
+  </div>
+</header>
+<!-- Mobile Navbar -->
+<div class="mobile-navbar">
+  <div class="mobile-navbar-top">
+    <div class="mobile-logo">
+      <a href="/">
+        <img src="/images/PictureLogo.PNG" class="logo-image" alt="Logo" />
+        <img src="/images/LetterLogo.PNG" class="logo-text" alt="Logo Text" />
+      </a>
+    </div>
+
+    <div class="search-bar-mobile">
+      <div class="search-bar-inner-mobile">
+        <span class="search-hint-mobile">search</span>
+        <img
+          src="https://cdn.builder.io/api/v1/image/assets/TEMP/71729b4e0da467f778d808ba7e1dbba0422f8bc1c386ac37ebb0beb78fa19fce?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
+          class="search-icon-mobile"
+          alt="Search"
+        />
+      </div>
+      <div class="search-dropdown-mobile">
+        <button class="close-search-mobile">✕</button>
+        <input
+          type="text"
+          id="search-input-mobile"
+          placeholder="Type your search..."
+          class="search-input-mobile"
+        />
+        <div class="search-results-container-mobile">
+          <div class="best-selling-section-mobile">
+            <h3>Best-selling products</h3>
+            <div
+              id="best-selling-products-mobile"
+              class="best-selling-products-grid-mobile"
+            ></div>
+          </div>
+          <div class="search-results-section-mobile">
+            <h3>Search results</h3>
+            <div
+              id="product-search-results-mobile"
+              class="product-search-results-mobile"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mobile-actions">
+      <a href="/cart" class="cart-link">
+        <img
+          src="https://cdn.builder.io/api/v1/image/assets/TEMP/605578348f4f2203d6ce50f9595aab1cec908410f32c263c4ee3e30df7da22b5?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
+          class="cart-icon"
+          alt="Cart"
+        />
+        <span class="cart-count" id="mobile-cart-item-count">0</span>
+      </a>
+      <button class="menu-toggle" id="menuToggle">
+        <img src="/images/web.png" class="menu-toggle-img" />
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-menu-overlay" id="mobileMenu">
+    <div class="mobile-menu-container">
+      <h2 class="menu-title">Menu</h2>
+
+      <% if (typeof user !== 'undefined' && user) { %>
+      <div class="mobile-user-info">
+        <a href="/useraccount" class="mobile-account-button">
+          <img
+            src="https://cdn.builder.io/api/v1/image/assets/TEMP/a8a3fe0daa356d2c04c5e69b7c22ba495036473378723690ecc8cebfb16f6d23?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
+            class="mobile-user-icon"
+            alt="User"
+          />
+          <span class="mobile-username"><%= user.username %></span>
+        </a>
+      </div>
+
+      <% } else { %>
+      <a href="/login" class="login-button">LOGIN</a>
+      <% } %>
+
+      <nav class="mobile-nav">
+        <a href="/product" class="nav-item">ALL PRODUCT</a>
+        <div class="category-dropdown-container-mobile">
+          <a
+            href="#"
+            id="category-toggle-mobile"
+            class="nav-item category-toggle"
+            >CATEGORY ></a
+          >
+          <div id="categoryDropdownMobile" class="mobile-category-dropdown">
+            <% if (categories && categories.length > 0) { %> <%
+            categories.forEach(category => { %>
+            <a
+              href="/category/<%= category.category_id %>"
+              class="category-item"
+            >
+              <% if (category.category_images) { %>
+              <img
+                src="<%= category.category_images %>"
+                alt="<%= category.category_name %>"
+              />
+              <% } %>
+              <span><%= category.category_name %></span>
+            </a>
+            <% }); %> <% } else { %>
+            <p>No categories available</p>
+            <% } %>
+          </div>
+        </div>
+        <a href="/contact" class="nav-item">CONTACT</a>
+      </nav>
+      <div class="mobile-user-actions">
+        <a
+          href="#"
+          onclick="event.preventDefault(); performLogout(); return false;"
+          class="mobile-logout-button"
+        >
+          <img
+            class="mobile-logout-icon"
+            src="/public/images/logout.png"
+            alt="logout-img"
+          />
+        </a>
+        <form
+          id="mobile-logout-form"
+          action="/logout"
+          method="POST"
+          style="display: none"
+        ></form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- เพิ่ม SweetAlert2 เพื่อใช้กับ Logout -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+        // Main event listener when DOM is loaded
+        document.addEventListener("DOMContentLoaded", function () {
+                  // Initialize user object
+                  const user = <%- JSON.stringify(user) %>;
+
+                  // Initialize UI components
+                  initializeCategoryDropdown();
+                  initializeUserDropdown(user);
+                  initializeLogoutFunctionality();
+                  initializeSearchFunctionality();
+                  initializeMobileCategoryDropdown();
+                  initializeMobileSearch();
+
+              // ลบ event listener เดิมออกเพื่อป้องกันปัญหา double binding
+              document.querySelector('.mobile-logout-button').removeEventListener('click', performLogout);
+              
+              // เพิ่ม event listener ใหม่ที่ใช้ preventDefault อย่างถูกต้อง
+              document.querySelector('.mobile-logout-button').addEventListener('click', function(event) {
+                event.preventDefault();
+                performLogout();
+                return false;
+              });
+              });
+
+              // Menu Toggle Button
+                const menuToggle = document.getElementById('menuToggle');
+                const mobileMenu = document.getElementById('mobileMenu');
+
+                if (menuToggle && mobileMenu) {
+                  menuToggle.addEventListener('click', function(event) {
+                    event.stopPropagation(); // ป้องกันไม่ให้ event ไปยัง document ทันที
+                    mobileMenu.classList.toggle('active');
+
+                    // Adjust hamburger icon to X
+                    const spans = menuToggle.querySelectorAll('span');
+                    spans.forEach(span => {
+                      span.classList.toggle('active');
+                    });
+                  });
+                }
+
+                // Close mobile menu when clicking outside
+                document.addEventListener('click', function(event) {
+                  if (mobileMenu && !mobileMenu.contains(event.target) && event.target !== menuToggle) {
+                    mobileMenu.classList.remove('active');
+                    // Reset hamburger icon to default (optional)
+                    const spans = menuToggle.querySelectorAll('span');
+                    spans.forEach(span => {
+                      span.classList.remove('active');
+                    });
+                  }
+                });
+
+                // Mobile Category Dropdown Toggle
+                function initializeMobileCategoryDropdown() {
+                  const categoryToggle = document.querySelector('.mobile-nav .category-toggle');
+                  const mobileCategoryDropdown = document.querySelector('.mobile-category-dropdown');
+
+                  if (categoryToggle && mobileCategoryDropdown) {
+                    categoryToggle.addEventListener('click', function(e) {
+                      e.preventDefault(); // ป้องกันการลิงก์
+                      mobileCategoryDropdown.classList.toggle('active');
+                    });
+                  }
+                }
+
+     // Mobile Search Functions
+    function initializeMobileSearch() {
+      const searchBarMobile = document.querySelector(".search-bar-mobile");
+      const searchIconMobile = document.querySelector(".search-icon-mobile");
+
+      if (!searchBarMobile || !searchIconMobile) return;
+
+      // Handle search bar click to open search
+      searchBarMobile.addEventListener("click", function(e) {
+        e.stopPropagation();
+        toggleMobileSearchBar(searchBarMobile);
+      });
+
+
+      // Handle close button click
+  const closeButtonMobile = document.querySelector(".close-search-mobile");
+  if (closeButtonMobile) {
+    closeButtonMobile.addEventListener("click", function(e) {
+      searchBarMobile.classList.remove("active");
+      e.stopPropagation();
+    });
+  }
+
+      // Handle search input
+      const searchInputMobile = document.getElementById("search-input-mobile");
+      if (searchInputMobile) {
+        searchInputMobile.addEventListener("input", function() {
+          handleMobileSearchInput(this.value);
+        });
+      }
+    }
+
+    function toggleMobileSearchBar(searchBarMobile) {
+      searchBarMobile.classList.toggle("active");
+
+      if (searchBarMobile.classList.contains("active")) {
+        const searchInputMobile = document.getElementById("search-input-mobile");
+        if (searchInputMobile) {
+          searchInputMobile.focus();
+        }
+        fetchMobileBestSellingProducts();
+      }
+    }
+
+
+    function handleMobileSearchInput(query) {
+      query = query.trim();
+
+      if (query.length > 0) {
+        debounceMobileSearch(query);
+      } else {
+        document.getElementById('product-search-results-mobile').innerHTML = '';
+        fetchMobileBestSellingProducts();
+      }
+    }
+
+    // Debounced search for mobile
+    const debounceMobileSearch = debounce(function(query) {
+      if (!query || query.trim() === '') {
+        document.getElementById('product-search-results-mobile').innerHTML = '';
+        return;
+      }
+
+      // Show loading indicator
+      document.getElementById('product-search-results-mobile').innerHTML = '<p>Searching...</p>';
+
+      fetch(`/api/search?q=${encodeURIComponent(query)}`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+          }
+          return response.json();
+        })
+        .then(products => {
+          displayMobileSearchResults(products);
+        })
+        .catch(error => {
+          console.error('Error searching products:', error);
+          document.getElementById('product-search-results-mobile').innerHTML = '<p>Unable to find products</p>';
+        });
+    }, 300);
+
+    function fetchMobileBestSellingProducts() {
+      // Show loading indicator
+      document.getElementById('best-selling-products-mobile').innerHTML = '<p>Loading data...</p>';
+
+      fetch('/api/best-selling-products')
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+          }
+          return response.json();
+        })
+        .then(products => {
+          if (Array.isArray(products)) {
+            displayMobileBestSellingProducts(products);
+          } else {
+            console.error('Unexpected response format:', products);
+            document.getElementById('best-selling-products-mobile').innerHTML = '<p>Unable to load best-selling products</p>';
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching best selling products:', error);
+          document.getElementById('best-selling-products-mobile').innerHTML = '<p>Unable to load best-selling products</p>';
+        });
+    }
+
+    function displayMobileBestSellingProducts(products) {
+      const container = document.getElementById('best-selling-products-mobile');
+      if (!container) return;
+
+      container.innerHTML = '';
+
+      if (products.length === 0) {
+        container.innerHTML = '<p>No products to display</p>';
+        return;
+      }
+
+      products.forEach(product => {
+        const productElement = document.createElement('div');
+        productElement.className = 'product-item-search-mobile';
+
+        const imageUrl = product.product_images ? product.product_images : '/images/placeholder.png';
+
+        productElement.innerHTML = `
+          <a href="/product_detail/${product.product_id}" class="product-link">
+            <div class="product-image-search-mobile">
+              <img src="${imageUrl}" alt="${product.product_name}" onerror="this.src='/images/placeholder.png'">
+            </div>
+            <div class="product-info-mobile">
+              <h4 class="product-name-search-mobile">${product.product_name}</h4>
+              <p class="product-sold-mobile">Sold: ${product.total_sold}</p>
+            </div>
+          </a>
+        `;
+
+        container.appendChild(productElement);
+      });
+    }
+
+    function displayMobileSearchResults(products) {
+      const resultsContainer = document.getElementById('product-search-results-mobile');
+      if (!resultsContainer) return;
+
+      resultsContainer.innerHTML = '';
+
+      if (!Array.isArray(products) || products.length === 0) {
+        resultsContainer.innerHTML = '<p>No products found</p>';
+        return;
+      }
+
+      products.forEach(product => {
+        const productElement = document.createElement('div');
+        productElement.className = 'product-item-search-mobile';
+
+        // Check product data structure
+        const productId = product.product_id || product.id;
+        const productName = product.product_name || product.name;
+        const imageUrl = product.product_images || product.image || '/images/placeholder.png';
+        const price = product.price ? `฿${parseFloat(product.price).toFixed(2)}` : 'No price information available';
+
+        productElement.innerHTML = `
+          <a href="/product_detail/${productId}" class="product-link">
+            <div class="product-image-search-mobile">
+              <img src="${imageUrl}" alt="${productName}" onerror="this.src='/images/placeholder.png'">
+            </div>
+            <div class="product-info-mobile">
+              <h4 class="product-name-search-mobile">${productName}</h4>
+              <p class="product-price-search-mobile">${price}</p>
+            </div>
+          </a>
+        `;
+
+        resultsContainer.appendChild(productElement);
+      });
+    }
+              // Category Dropdown Functions
+              function initializeCategoryDropdown() {
+                const categoryToggle = document.getElementById("category-toggle");
+                const categoryDropdown = document.getElementById("categoryDropdown");
+
+                if (categoryToggle) {
+                  categoryToggle.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    categoryDropdown.classList.toggle("active");
+                    categoryToggle.addEventListener("click", function (e) {
+                      e.preventDefault();
+                      categoryDropdown.classList.toggle("active");
+                    });
+
+                    categoryDropdown.addEventListener("wheel", function () {
+                        categoryDropdown.classList.remove("active");
+                      });
+
+                    categoryDropdown.addEventListener("mouseleave", function () {
+                      categoryDropdown.classList.remove("active");
+                    });
+
+                    // User Dropdown
+                    const userToggle = document.querySelector(".nav-right .user-account .user-toggle");
+                    const userDropdownElement = document.getElementById("userDropdown");
+
+                    userToggle.addEventListener("click", function (e) {
+                      e.preventDefault();
+                      console.log('User toggle clicked!');
+                      console.log('User object in click:', user);
+                      if (user && Object.keys(user).length > 0) {
+                        console.log('User is logged in, toggling dropdown');
+                        userDropdownElement.classList.toggle("active");
+                      } else {
+                        console.log('User is NOT logged in');
+                        window.location.href = "/login";
+                      }
+                    });
+
+                    userDropdownElement.addEventListener("mouseleave", function () {
+                      userDropdownElement.classList.remove("active");
+                    });
+
+                    // Close dropdown when clicking outside (fallback for usability)
+                    document.addEventListener("click", function (event) {
+                      if (
+                        categoryDropdown.classList.contains("active") &&
+                        !categoryToggle.contains(event.target) &&
+                        !categoryDropdown.contains(event.target)
+                      ) {
+                        categoryDropdown.classList.remove("active");
+                      }
+
+                      if (
+                        userDropdownElement.classList.contains("active") &&
+                        !userToggle.contains(event.target) &&
+                        !userDropdownElement.contains(event.target)
+                      ) {
+                        userDropdownElement.classList.remove("active");
+                      }
+                    });
+
+                    // Logout functionality
+                    const logoutLink = document.querySelector("#userDropdown a[href='#']");
+                    if (logoutLink) {
+                      // ลบ event listener เดิมออกเพื่อป้องกันปัญหา double binding
+                      logoutLink.removeEventListener('click', performLogout);
+                      
+                      // เพิ่ม event listener ใหม่
+                      logoutLink.addEventListener("click", function (e) {
+                        e.preventDefault();
+                        performLogout();
+                        return false;
+                      });
+                    }
+                    const searchBar = document.getElementById("search-bar");
+                  const searchResults = document.getElementById("search-results");
+
+                  function debounce(func, delay) {
+                      let timeoutId;
+                      return function (...args) {
+                          clearTimeout(timeoutId);
+                          timeoutId = setTimeout(() => func.apply(this, args), delay);
+                      };
+                  }
+
+                  const performSearch = debounce(function () {
+                      const query = searchBar.value.trim();
+
+                      if (query.length === 0) {
+                          searchResults.innerHTML = "";
+                          return;
+                      }
+
+                      fetch(`/search?q=${encodeURIComponent(query)}`)
+                          .then(response => response.json())
+                          .then(data => {
+                              searchResults.innerHTML = ""; // เคลียร์ผลลัพธ์ก่อน
+
+                              if (data.length === 0) {
+                                  searchResults.innerHTML = "<p>No products found</p>";
+                                  return;
+                              }
+
+                              data.forEach(product => {
+                                  const item = document.createElement("div");
+                                  item.classList.add("search-item");
+                                  item.textContent = product;
+                                  searchResults.appendChild(item);
+                              });
+                          })
+                          .catch(error => console.error("Error fetching search results:", error));
+                  }, 300);
+
+                  searchBar.addEventListener("input", performSearch);
+                  });
+                }
+
+                if (categoryDropdown) {
+                  categoryDropdown.addEventListener("mouseleave", function () {
+                    categoryDropdown.classList.remove("active");
+                  });
+                }
+              }
+
+              // User Dropdown Functions
+              function initializeUserDropdown(user) {
+                const userToggle = document.querySelector(".nav-right .user-account .user-toggle");
+                const userDropdownElement = document.getElementById("userDropdown");
+
+                if (userToggle) {
+                  userToggle.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    if (user && Object.keys(user).length > 0) {
+                      userDropdownElement.classList.toggle("active");
+                    } else {
+                      window.location.href = "/login";
+                    }
+                  });
+                }
+
+                if (userDropdownElement) {
+                  userDropdownElement.addEventListener("mouseleave", function () {
+                    userDropdownElement.classList.remove("active");
+                  });
+                }
+              }
+
+              // Logout Functions
+              function initializeLogoutFunctionality() {
+                const logoutLink = document.querySelector("#userDropdown a[href='/logout']");
+                if (logoutLink) {
+                  logoutLink.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    performLogout();
+                  });
+                }
+              }
+
+              function performLogout() {
+                // ป้องกันการนำทางไปยังหน้า /logout โดยตรง
+                event.preventDefault();
+                
+                fetch("/logout", {
+                  method: "POST",
+                  headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                  }
+                })
+                  .then((response) => response.json())
+                  .then((data) => {
+                    if (data.success) {
+                      // แก้ไขตรงนี้: เปลี่ยนจาก alert ธรรมดาเป็น SweetAlert
+                      Swal.fire({
+                          icon: 'success',
+                          title: 'Logout Successful!',
+                          text: 'You have been logged out successfully!',
+                          showConfirmButton: false,
+                          timer: 1500,
+                          customClass: {
+                              popup: 'swal-custom-popup'
+                          }
+                      }).then(() => {
+                          // รอให้ SweetAlert แสดงเสร็จก่อนแล้วค่อย redirect
+                          window.location.href = data.redirect || '/';
+                      });
+                    } else {
+                      console.error("Logout failed:", data.message);
+                      // แก้ไขตรงนี้: แสดงข้อความ error ด้วย SweetAlert
+                      Swal.fire({
+                          icon: 'error',
+                          title: 'Logout Failed',
+                          text: data.message || 'Failed to log out',
+                          confirmButtonText: 'OK',
+                          customClass: {
+                              popup: 'swal-custom-popup',
+                              confirmButton: 'swal-confirm-button'
+                          }
+                      });
+                    }
+                  })
+                  .catch((error) => {
+                    console.error("Error during logout:", error);
+                    // แก้ไขตรงนี้: แสดงข้อความ error ด้วย SweetAlert
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Connection Error',
+                        text: 'Could not connect to the server. Please check your internet connection.',
+                        confirmButtonText: 'OK',
+                        customClass: {
+                            popup: 'swal-custom-popup',
+                            confirmButton: 'swal-confirm-button'
+                        }
+                    });
+                  });
+                  
+                  // คืนค่า false เพื่อป้องกันการนำทางตามลิงก์
+                  return false;
+              }
+
+             // Search Functionality
+          function initializeSearchFunctionality() {
+              const searchBarContainer = document.querySelector(".search-bar");
+              const searchIcon = document.querySelector(".search-icon");
+              const searchBarContainerMobile = document.getElementById("search-bar-container-mobile");
+              const searchIconMobile = searchBarContainerMobile ? searchBarContainerMobile.querySelector(".search-icon-mobile") : null;
+
+              // Create search elements
+              createSearchElements(searchBarContainer);
+
+              // Set click event for search icon (Desktop)
+              if (searchIcon) {
+                  searchIcon.addEventListener("click", function(e) {
+                      e.stopPropagation();
+                      toggleSearchBar(searchBarContainer);
+                  });
+              }
+
+              // Close search when clicking outside (Desktop)
+              document.addEventListener("click", function(event) {
+                  handleOutsideClick(event, searchBarContainer);
+              });
+
+              // Mobile Search
+              if (searchBarContainerMobile && searchIconMobile) {
+                  const mobileSearchInput = document.createElement("input");
+                  mobileSearchInput.type = "text";
+                  mobileSearchInput.id = "mobile-search-input";
+                  mobileSearchInput.className = "mobile-search-input";
+                  mobileSearchInput.placeholder = "Search products...";
+                  mobileSearchInput.style.display = "none"; // ซ่อนไว้ตอนแรก
+                  searchBarContainerMobile.appendChild(mobileSearchInput);
+
+                  searchIconMobile.addEventListener("click", (e) => {
+                      e.stopPropagation();
+                      mobileSearchInput.style.display = mobileSearchInput.style.display === "none" ? "block" : "none";
+                      if (mobileSearchInput.style.display === "block") {
+                          mobileSearchInput.focus();
+                      }
+                  });
+
+                  mobileSearchInput.addEventListener("keypress", (event) => {
+                      if (event.key === "Enter") {
+                          const query = mobileSearchInput.value.trim();
+                          if (query) {
+                              window.location.href = `/search?q=${encodeURIComponent(query)}`;
+                          }
+                      }
+                  });
+
+                  document.addEventListener("click", (event) => {
+                      if (!searchBarContainerMobile.contains(event.target) && mobileSearchInput.style.display === "block") {
+                          mobileSearchInput.style.display = "none";
+                      }
+                  });
+              }
+          }
+
+              function createSearchElements(searchBarContainer) {
+                // Create search bar container
+                const searchContainer = document.createElement("div");
+                searchContainer.className = "search-bar-inner";
+
+                // Create search button
+                const searchButton = document.createElement("div");
+                searchButton.className = "search-button";
+                searchButton.innerHTML = `
+
+                  <span class="search-hint">Search</span>
+                  <img
+                    src="https://cdn.builder.io/api/v1/image/assets/TEMP/71729b4e0da467f778d808ba7e1dbba0422f8bc1c386ac37ebb0beb78fa19fce?placeholderIfAbsent=true&apiKey=264d020e311045c393c60f3cbf205799"
+                    class="search-icon"
+                    alt="Search"
+                  />
+                `;
+
+                // Create search input
+                const searchInput = document.createElement("input");
+                searchInput.type = "text";
+                searchInput.id = "search-input";
+                searchInput.placeholder = "Type your search...";
+                searchInput.className = "search-input";
+
+                // Create results container
+                const searchResultsContainer = document.createElement("div");
+                searchResultsContainer.id = "search-results";
+                searchResultsContainer.className = "search-results-container";
+
+                // Create best selling section
+                const bestSellingSection = document.createElement("div");
+                bestSellingSection.className = "best-selling-section";
+                bestSellingSection.innerHTML = `
+                  <h3>Best-selling products</h3>
+                  <div id="best-selling-products" class="best-selling-products-grid"></div>
+                `;
+
+                searchResultsContainer.appendChild(bestSellingSection);
+
+                // Create search results section
+                const searchResultsSection = document.createElement("div");
+                searchResultsSection.className = "search-results-section";
+                searchResultsSection.innerHTML = `
+                  <h3>Search results</h3>
+                  <div id="product-search-results" class="product-search-results"></div>
+                `;
+
+                searchResultsContainer.appendChild(searchResultsSection);
+
+                // Create close button
+                const closeButton = document.createElement("button");
+                closeButton.className = "close-search";
+                closeButton.textContent = "✕";
+
+                // Assemble all elements
+                searchContainer.appendChild(searchButton);
+
+                // Clear and add all elements to searchBarContainer
+                searchBarContainer.innerHTML = "";
+                searchBarContainer.appendChild(searchContainer);
+
+                // Add search dropdown
+                const searchDropdown = document.createElement("div");
+                searchDropdown.className = "search-dropdown";
+                searchDropdown.appendChild(closeButton);
+                searchDropdown.appendChild(searchInput);
+                searchDropdown.appendChild(searchResultsContainer);
+                searchBarContainer.appendChild(searchDropdown);
+
+                // Add event listeners
+                searchInput.addEventListener("input", function() {
+                  handleSearchInput(this.value);
+                });
+
+                closeButton.addEventListener("click", function() {
+                  searchBarContainer.classList.remove("active");
+                });
+
+                searchButton.addEventListener("click", function(e) {
+                  e.stopPropagation();
+                  toggleSearchBar(searchBarContainer);
+                });
+              }
+
+              function toggleSearchBar(searchBarContainer) {
+                searchBarContainer.classList.toggle("active");
+
+                if (searchBarContainer.classList.contains("active")) {
+                  const searchInput = document.getElementById("search-input");
+                  if (searchInput) {
+                    searchInput.focus();
+                  }
+                  fetchBestSellingProducts();
+                }
+              }
+
+              function handleOutsideClick(event, searchBarContainer) {
+                const searchDropdown = document.querySelector(".search-dropdown");
+
+                if (searchBarContainer && searchBarContainer.classList.contains("active") &&
+                    !searchDropdown.contains(event.target) &&
+                    !document.querySelector(".search-button").contains(event.target)) {
+                  searchBarContainer.classList.remove("active");
+                }
+              }
+
+              function handleSearchInput(query) {
+                query = query.trim();
+
+                if (query.length > 0) {
+                  debounceSearch(query);
+                } else {
+                  document.getElementById('product-search-results').innerHTML = '';
+                  fetchBestSellingProducts();
+                }
+              }
+
+              // Product search functions
+              const debounceSearch = debounce(function(query) {
+                if (!query || query.trim() === '') {
+                  document.getElementById('product-search-results').innerHTML = '';
+                  return;
+                }
+
+                // Show loading indicator
+                document.getElementById('product-search-results').innerHTML = '<p>Searching...</p>';
+
+                fetch(`/api/search?q=${encodeURIComponent(query)}`)
+                  .then(response => {
+                    if (!response.ok) {
+                      throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                    return response.json();
+                  })
+                  .then(products => {
+                    displaySearchResults(products);
+                  })
+                  .catch(error => {
+                    console.error('Error searching products:', error);
+                    document.getElementById('product-search-results').innerHTML = '<p>Unable to find products</p>';
+                  });
+              }, 300);
+
+              function fetchBestSellingProducts() {
+                // Show loading indicator
+                document.getElementById('best-selling-products').innerHTML = '<p>Loading data...</p>';
+
+                fetch('/api/best-selling-products')
+                  .then(response => {
+                    if (!response.ok) {
+                      throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                    return response.json();
+                  })
+                  .then(products => {
+                    if (Array.isArray(products)) {
+                      displayBestSellingProducts(products);
+                    } else {
+                      console.error('Unexpected response format:', products);
+                      document.getElementById('best-selling-products').innerHTML = '<p>Unable to load best-selling products</p>';
+                    }
+                  })
+                  .catch(error => {
+                    console.error('Error fetching best selling products:', error);
+                    document.getElementById('best-selling-products').innerHTML = '<p>Unable to load best-selling products</p>';
+                  });
+              }
+
+              function displayBestSellingProducts(products) {
+                const container = document.getElementById('best-selling-products');
+                if (!container) return;
+
+                container.innerHTML = '';
+
+                if (products.length === 0) {
+                  container.innerHTML = '<p>No products to display</p>';
+                  return;
+                }
+
+                products.forEach(product => {
+                  const productElement = document.createElement('div');
+                  productElement.className = 'product-item-search';
+
+                  const imageUrl = product.product_images ? product.product_images : '/images/placeholder.png';
+
+                  productElement.innerHTML = `
+                    <a href="/product_detail/${product.product_id}" class="product-link">
+                      <div class="product-image-search">
+                        <img src="${imageUrl}" alt="${product.product_name}" onerror="this.src='/images/placeholder.png'">
+                      </div>
+                      <div class="product-info">
+                        <h4 class="product-name-search">${product.product_name}</h4>
+                        <p class="product-sold">Sold: ${product.total_sold}</p>
+                      </div>
+                    </a>
+                  `;
+
+                  container.appendChild(productElement);
+                });
+              }
+
+              function displaySearchResults(products) {
+                const resultsContainer = document.getElementById('product-search-results');
+                if (!resultsContainer) return;
+
+                resultsContainer.innerHTML = '';
+
+                if (!Array.isArray(products) || products.length === 0) {
+                  resultsContainer.innerHTML = '<p>No products found</p>';
+                  return;
+                }
+
+                products.forEach(product => {
+                  const productElement = document.createElement('div');
+                  productElement.className = 'product-item-search';
+
+                  // Check product data structure
+                  const productId = product.product_id || product.id;
+                  const productName = product.product_name || product.name;
+                  const imageUrl = product.product_images || product.image || '/images/placeholder.png';
+                  const price = product.price ? `฿${parseFloat(product.price).toFixed(2)}` : 'No price information available';
+
+                  productElement.innerHTML = `
+                    <a href="/product_detail/${productId}" class="product-link">
+                      <div class="product-image-search">
+                        <img src="${imageUrl}" alt="${productName}" onerror="this.src='/images/placeholder.png'">
+                      </div>
+                      <div class="product-info">
+                        <h4 class="product-name-search">${productName}</h4>
+                        <p class="product-price-search">${price}</p>
+                      </div>
+                    </a>
+                  `;
+
+                  resultsContainer.appendChild(productElement);
+                });
+              }
+
+              // Utility function
+              function debounce(func, delay) {
+                let timeoutId;
+                return function(...args) {
+                  clearTimeout(timeoutId);
+                  timeoutId = setTimeout(() => func.apply(this, args), delay);
+                };
+              }
+</script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const addToCartButtons = document.querySelectorAll(".add-to-cart-btn");
+    const cartItemCountElement = document.getElementById("cart-item-count");
+    const mobileCartItemCountElement = document.getElementById(
+      "mobile-cart-item-count"
+    );
+
+    function updateCartCountUI(count) {
+      loadCartItemCount();
+      if (mobileCartItemCountElement) {
+        mobileCartItemCountElement.textContent = count;
+      }
+      if (cartItemCountElement) {
+        cartItemCountElement.textContent = count;
+      }
+      // Dispatch Custom Event
+      window.dispatchEvent(
+        new CustomEvent("cartUpdated", { detail: { count: count } })
+      );
+    }
+
+    function loadCartItemCount(initialCount) {
+      if (cartItemCountElement) {
+        if (initialCount !== undefined) {
+          cartItemCountElement.textContent = initialCount;
+          mobileCartItemCountElement.textContent = initialCount;
+        }
+        fetch("/cart/count")
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success) {
+              updateCartCountUI(data.cartItemCount);
+            } else {
+              console.error("Failed to load cart item count:", data.message);
+            }
+          })
+          .catch((error) => {
+            console.error("Error loading cart item count:", error);
+          });
+      } else {
+        console.error("Cart item count element not found.");
+      }
+    }
+
+    addToCartButtons.forEach((button) => {
+      button.addEventListener("click", function () {
+        const productId = this.dataset.productId;
+        const quantity = 1;
+        const userId = "<%= user ? user.user_id : null %>";
+
+        fetch("/cart/add-to-cart", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            user_id: userId,
+            productId: productId,
+            quantity: quantity,
+            variation_id: selectedVariationId,
+          }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.message === "Product added to cart successfully.!") {
+              alert(data.message);
+
+              // Update cart count directly from the response if available
+              if (data.cartItemCount !== undefined) {
+                updateCartCountUI(data.cartItemCount);
+              } else {
+                // If not in response, fetch the latest count
+                loadCartItemCount();
+              }
+            } else {
+              console.error("Failed to add item to cart:", data.message);
+              alert("Failed to add item to cart.");
+            }
+          })
+          .catch((error) => {
+            console.error("Error adding item to cart:", error);
+            alert("Error adding item to cart.");
+          });
+      });
+    });
+
+    // เรียก loadCartItemCount เมื่อ DOM โหลดเสร็จ เพื่อตั้งค่าเริ่มต้น
+    loadCartItemCount("<%= locals.cartItemCount %>");
+  });
+</script>
+<script src="/js/cart-utils.js"></script>

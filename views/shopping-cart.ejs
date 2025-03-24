@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/public/images/favicon.ico" type="image/png" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/shopping-cart.css">
+    <link rel="stylesheet" href="/css/category-nav.css" />
+    <link rel="stylesheet" href="/css/search-nav.css" />
+    <link rel="stylesheet" href="/css/footer.css">
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+        crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="/css/styles.css"/>
+    <title>Shopping Cart</title>
+</head>
+<body>
+    <div class="cart-page">
+        <%- include('partials/navbar') %>
+            <main class="cart-content">
+                <section class="products-section">
+                    <% if (cart && cart.items && cart.items.length > 0) { %>
+                        <div class="select-all-container">
+                            <label class="checkbox-container">
+                                <input type="checkbox" class="select-all-checkbox">
+                                <span class="checkbox-label">Select all</span>
+                            </label>
+                        </div>
+                        
+                        <% cart.items.forEach(item => { %>
+                            <div class="product-item" 
+                                data-price="<%= item.variation_id ? (item.discountPrice || item.price) : (item.product.product_price_promotion || item.product.product_normal_price) %>" 
+                                data-quantity="<%= item.quantity || 1 %>"
+                                data-original-price="<%= item.variation_id ? item.price : item.product.product_normal_price %>"
+                                data-max-quantity="<%= item.stock_quantity || 100 %>">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" class="product-checkbox" value="<%= item.cart_id %>" <% if (item.stock_quantity <= 0) { %> disabled <% } %>>
+                                </label>
+                                <div class="product-img-cart">
+                                    <% if (item.product && item.product.product_images) { %>
+                                        <img src="<%= item.product.product_images %>" alt="<%= item.product.product_name %>">
+                                    <% } %>
+                                </div>
+                                
+                                <div class="product-details">
+                                    <h3 class="product-name"><%= item.product ? item.product.product_name : 'Product Name' %></h3>
+                                    
+                                    <% if (item.variation_id) { %>
+                                        <button class="variations-btn">
+                                            <%= item.variation_value %>
+                                        </button>
+                                    <% } else { %>
+                                        <button class="variations-btn">
+                                            Variations
+                                            <img src="/images/expand-icon.png" alt="Expand" class="expand-icon">
+                                        </button>
+                                    <% } %>
+                                    
+                                    <p class="unit-price">
+                                        <% if (typeof item.price === 'number' && typeof item.discountPrice === 'number') { %>
+                                          ฿ <%= item.discountPrice.toFixed(2) %>
+                                          <% const discountPercent = ((item.price - item.discountPrice) / item.price) * 100; %>
+                                          <% if (discountPercent > 0.01) { %>
+                                            <span class="original-price">฿ <%= item.price.toFixed(2) %></span>
+                                            <span class="discount">(<%= discountPercent.toFixed(2) %>%)</span>
+                                          <% } %>
+                                        <% } else { %>
+                                          <span>฿ <%= item.discountPrice || '0.00' %></span>
+                                          <% if (parseFloat(item.price || 0) > parseFloat(item.discountPrice || 0)) { %>
+                                            <span class="original-price">฿ <%= item.price || '0.00' %></span>
+                                          <% } %>
+                                        <% } %>
+                                    </p>
+                                    
+                                    <div class="quantity-container">
+                                        <div class="quantity-control">
+                                            <button class="quantity-btn decrease" data-cart-id="<%= item.cart_id %>" <% if (item.stock_quantity <= 0) { %> disabled <% } %>>-</button>
+                                            <span class="quantity-value"><%= item.quantity || 1 %></span>
+                                            <button class="quantity-btn increase" data-cart-id="<%= item.cart_id %>" <% if (item.stock_quantity <= 0) { %> disabled <% } %>>+</button>
+                                        </div>
+                                        <span class="stock-quantity">
+                                            <% if (item.stock_quantity > 0) { %>
+                                              <%= item.stock_quantity %> in stock
+                                            <% } else { %>
+                                              <span class="out-of-stock">Out of Stock</span>
+                                            <% } %>
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <button class="delete-btn" data-cart-id="<%= item.cart_id %>">✕</button>
+                            </div>
+                        <% }); %>
+                    <% } else { %>
+                        <p class="empty-cart-message">Your cart is empty</p>
+                    <% } %>
+                </section>
+                
+                <aside class="order-summary">
+                    <div class="summary-content">
+                        <h2 class="summary-title">Order summary</h2>
+                        
+                        <div class="summary-row">
+                            <p class="subtotal-label">Sub Total</p>
+                            <p class="amount">฿ <span id="subtotal">0.00</span></p>
+                        </div>
+                        
+                        <div class="summary-row">
+                            <p class="discount-label">Discount</p>
+                            <p class="amount">฿ <span id="discount">0.00</span></p>
+                        </div>
+                        
+                        <div class="summary-row total-row">
+                            <p class="total-label">Total </p>
+                            <p class="total-amount">฿ <span id="total">0.00</span></p>
+                        </div>
+                        
+                        <button class="payment-btn">MAKE PAYMENT</button>
+                        <a href="/home">
+                            <button class="shopping-btn">CONTINUE SHOPPING</button>
+                        </a>
+                        
+                    </div>
+                </aside>
+            </main>  
+    </div>
+    <%- include('partials/footer') %>
+    <script>
+
+   document.addEventListener('DOMContentLoaded', function() {
+    // ตรวจสอบและตั้งค่า z-index ของ navbar ให้สูงกว่า order-summary
+    const navbar = document.querySelector('nav');
+    if (navbar) {
+        navbar.style.position = 'relative';
+        navbar.style.zIndex = '999'; // ตั้งค่าให้สูงกว่า order-summary
+    }
+ 
+    document.querySelectorAll('.quantity-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const cartId = this.getAttribute('data-cart-id');
+            const action = this.classList.contains('increase') ? 'increase' : 'decrease';
+            const quantityElement = this.parentElement.querySelector('.quantity-value');
+            let currentQuantity = parseInt(quantityElement.textContent);
+            const productItem = this.closest('.product-item');
+            const maxQuantity = parseInt(productItem.getAttribute('data-max-quantity'));
+            const decreaseButton = this.parentElement.querySelector('.decrease');
+            const increaseButton = this.parentElement.querySelector('.increase');
+            
+            if (action === 'increase' && currentQuantity < maxQuantity) {
+                // Don't update UI until server confirms
+                updateCartQuantity(cartId, action)
+                    .then(response => {
+                        if (response.success) {
+                            currentQuantity++;
+                            quantityElement.textContent = currentQuantity;
+                            productItem.setAttribute('data-quantity', currentQuantity);
+                            
+                            // Update any price displays if needed
+                            const unitPrice = parseFloat(productItem.getAttribute('data-price'));
+                            if (productItem.querySelector('.total-price')) {
+                                productItem.querySelector('.total-price').textContent = `฿ ${ (unitPrice * currentQuantity).toFixed(2) }`;
+                            }
+                            
+                            // Update button states
+                            increaseButton.disabled = currentQuantity >= maxQuantity;
+                            decreaseButton.disabled = currentQuantity <= 1;
+                            
+                            if (productItem.querySelector('.product-checkbox').checked) {
+                                calculateSelectedTotal();
+                            }
+                        }
+                        loadCartItemCount();
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        alert(err.message || 'Error updating cart');
+                    });
+            } else if (action === 'decrease' && currentQuantity > 1) {
+                updateCartQuantity(cartId, action)
+                    .then(response => {
+                        if (response.success) {
+                            currentQuantity--;
+                            quantityElement.textContent = currentQuantity;
+                            productItem.setAttribute('data-quantity', currentQuantity);
+                            
+                            // Update any price displays if needed
+                            const unitPrice = parseFloat(productItem.getAttribute('data-price'));
+                            if (productItem.querySelector('.total-price')) {
+                                productItem.querySelector('.total-price').textContent = `฿ ${ (unitPrice * currentQuantity).toFixed(2) }`;
+                            }
+                            
+                            // Update button states
+                            increaseButton.disabled = currentQuantity >= maxQuantity;
+                            decreaseButton.disabled = currentQuantity <= 1;
+                            
+                            if (productItem.querySelector('.product-checkbox').checked) {
+                                calculateSelectedTotal();
+                            }
+                        loadCartItemCount();
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        alert(err.message || 'Error updating cart');
+                    });
+            }
+            
+            quantityElement.textContent = currentQuantity;
+            productItem.setAttribute('data-quantity', currentQuantity);
+            
+            const unitPrice = parseFloat(productItem.getAttribute('data-price'));
+            if (productItem.querySelector('.total-price')) {
+                productItem.querySelector('.total-price').textContent = `฿ ${ (unitPrice * currentQuantity).toFixed(2) }`;
+            }
+            
+            increaseButton.disabled = currentQuantity >= maxQuantity;
+            decreaseButton.disabled = currentQuantity <= 1;
+            
+            if (productItem.querySelector('.product-checkbox').checked) {
+                calculateSelectedTotal();
+            }
+            updateCartQuantity(cartId, action);
+            loadCartItemCount();
+        });
+    });
+    
+    document.querySelectorAll('.product-checkbox').forEach(checkbox => {
+        const productItem = checkbox.closest('.product-item');
+        const stockQuantity = parseInt(productItem.getAttribute('data-max-quantity'));
+        
+        if (stockQuantity <= 0) {
+            checkbox.disabled = true;
+            productItem.classList.add('out-of-stock');
+            const outOfStockLabel = document.createElement('span');
+            outOfStockLabel.classList.add('out-of-stock-label');
+            outOfStockLabel.textContent = 'Out of Stock';
+            productItem.querySelector('.product-details').appendChild(outOfStockLabel);
+        }
+        
+        checkbox.addEventListener('change', calculateSelectedTotal);
+    });
+    
+    // Handle delete buttons
+    document.querySelectorAll('.delete-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const cartId = this.getAttribute('data-cart-id');
+            // Find the product item container for animation
+            const productItem = this.closest('.product-item');
+            
+            // Add animation class
+            if (productItem) {
+                productItem.classList.add('removing');
+                
+                // Wait for animation to complete before removing from server
+                setTimeout(() => {
+                    removeFromCart(cartId);
+                }, 300);
+            } else {
+                removeFromCart(cartId);
+            }
+        });
+    });
+    
+    // Handle continue shopping button
+    document.querySelector('.shopping-btn').addEventListener('click', function() {
+        window.location.href = '/products';
+    });
+    
+    // Handle payment button
+document.querySelector('.payment-btn').addEventListener('click', function() {
+  // Check if there are selected items first
+  const selectedItems = document.querySelectorAll('.product-checkbox:checked');
+  if (selectedItems.length === 0) {
+  Swal.fire({
+    icon: 'warning',
+    title: 'Please select items!',
+    text: 'Please select the items you want to purchase before proceeding to payment.',
+    showConfirmButton: false, // Hide the confirm button
+    timer: 1500 // Optionally set a timer for the alert to disappear automatically (in milliseconds)
+  });
+  return;
+}
+
+  // Verify all selected items are in stock
+  let allInStock = true;
+  let outOfStockItems = [];
+
+  selectedItems.forEach(checkbox => {
+    const productItem = checkbox.closest('.product-item');
+    const stockQuantity = parseInt(productItem.getAttribute('data-max-quantity'));
+    const requestedQuantity = parseInt(productItem.getAttribute('data-quantity'));
+    const productName = productItem.querySelector('.product-name').textContent;
+
+    if (stockQuantity <= 0) {
+      allInStock = false;
+      outOfStockItems.push(productName);
+    } else if (requestedQuantity > stockQuantity) {
+      allInStock = false;
+      outOfStockItems.push(`${productName} (only ${stockQuantity} available)`);
+    }
+  });
+
+  if (!allInStock) {
+    alert(`The following items are out of stock or have insufficient quantity:\n${outOfStockItems.join('\n')}\nPlease remove them or adjust quantities before checkout.`);
+    return;
+  }
+
+  // Create an array of selected cart IDs
+  const selectedCartIds = Array.from(selectedItems).map(checkbox => checkbox.value);
+
+  // Redirect to /checkout with cart_ids as query parameters
+  window.location.href = `/checkout?cart_ids=${selectedCartIds.join(',')}`;
+
+    });
+    
+    // Function to calculate total based on selected items
+    function calculateSelectedTotal() {
+    const selectedItems = document.querySelectorAll('.product-checkbox:checked');
+    let originalSubtotal = 0;
+    let finalSubtotal = 0;
+    let discount = 0;
+    let totalQuantity = 0; // To hold the total quantity of selected items
+    
+    selectedItems.forEach(checkbox => {
+        const productItem = checkbox.closest('.product-item');
+        const currentPrice = parseFloat(productItem.getAttribute('data-price'));
+        const originalPrice = parseFloat(productItem.getAttribute('data-original-price'));
+        const quantity = parseInt(productItem.getAttribute('data-quantity'));
+        
+        // Calculate based on original price and discounted price
+        originalSubtotal += originalPrice * quantity;
+        finalSubtotal += currentPrice * quantity;
+        
+        // Add to total quantity
+        totalQuantity += quantity;
+    });
+    
+    // Calculate discount
+    discount = originalSubtotal - finalSubtotal;
+    
+    // Update the summary display
+    document.getElementById('subtotal').textContent = originalSubtotal.toFixed(2);
+    document.getElementById('discount').textContent = discount.toFixed(2);
+    document.getElementById('total').textContent = finalSubtotal.toFixed(2);
+    
+    // Update total text to show total quantity of selected items
+    const itemText = document.querySelector('.total-label');
+    if (itemText) {
+        itemText.textContent = `Total (${totalQuantity} Item${totalQuantity !== 1 ? 's' : ''})`;
+    }
+}
+
+    function updateCheckoutButtonState() {
+        const outOfStockItems = document.querySelectorAll('.out-of-stock');
+        const checkoutButton = document.querySelector('.payment-btn');
+
+        if (outOfStockItems.length > 0) {
+            checkoutButton.disabled = true;
+        } else {
+            checkoutButton.disabled = false;
+        }
+    }
+    
+    // นำฟังก์ชัน updateCartQuantity จากไฟล์แรกมาใช้แทนที่
+    async function updateCartQuantity(cartId, action) {
+        try {
+            const response = await fetch('/api/cart/update', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    cart_id: cartId,
+                    action: action
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.message || 'Error updating cart');
+            }
+            
+            return data;
+        } catch (error) {
+            console.error('Error updating cart:', error);
+            throw error;
+        }
+    }
+    
+    async function removeFromCart(cartId) {
+        try {
+            const response = await fetch('/api/cart/remove', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    cart_id: cartId
+                })
+            });
+
+            if (response.ok) {
+                // Find the product item and remove it from the DOM
+                const productItem = document.querySelector(`.product-item [data-cart-id="${cartId}"]`).closest('.product-item');
+                if (productItem) {
+                    productItem.remove();
+                }
+                
+                // Check if cart is empty
+                const remainingItems = document.querySelectorAll('.product-item');
+                if (remainingItems.length === 0) {
+                    document.querySelector('.products-section').innerHTML = '<p class="empty-cart-message">Your cart is empty</p>';
+                }
+                
+                // Recalculate totals
+                calculateSelectedTotal();
+                loadCartItemCount();
+
+            } else {
+                // Display error message from server
+                const errorData = await response.json();
+                alert('Error removing item: ' + errorData.message);
+            }
+        } catch (error) {
+            console.error('Error removing from cart:', error);
+            alert('An unexpected error occurred.'); // Generic error message
+        }
+    }
+    
+    // Initialize totals on page load
+    document.querySelector('.select-all-checkbox').addEventListener('change', function() {
+    const productCheckboxes = document.querySelectorAll('.product-checkbox:not(:disabled)');
+    productCheckboxes.forEach(checkbox => {
+        checkbox.checked = this.checked;
+    });
+    calculateSelectedTotal();
+});
+
+document.querySelectorAll('.product-checkbox').forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+        const productCheckboxes = document.querySelectorAll('.product-checkbox:not(:disabled)');
+        const allChecked = Array.from(productCheckboxes).every(checkbox => checkbox.checked);
+        document.querySelector('.select-all-checkbox').checked = allChecked;
+        calculateSelectedTotal();
+    });
+});
+
+    updateCheckoutButtonState();
+    
+    // ฟังก์ชันใหม่สำหรับการจัดการ order summary บนมือถือ
+    function setupMobileOrderSummary() {
+        if (window.innerWidth <= 480) {
+            const orderSummary = document.querySelector('.order-summary');
+            const summaryTitle = document.querySelector('.summary-title');
+            
+            if (orderSummary && summaryTitle) {
+                // มั่นใจว่า order summary อยู่ด้านล่าง
+                orderSummary.style.top = 'auto';
+                orderSummary.style.bottom = '0';
+                
+                // เพิ่มการแสดงแบบ sticky เมื่อเลื่อนหน้าจอ
+                let lastScrollTop = 0;
+                window.addEventListener('scroll', function() {
+                    const currentScroll = window.pageYOffset || document.documentElement.scrollTop;
+                    
+                    if (currentScroll > lastScrollTop && currentScroll > 150) {
+                        // เลื่อนลง - ซ่อน summary
+                        orderSummary.classList.add('scroll-down');
+                    } else {
+                        // เลื่อนขึ้น - แสดง summary
+                        orderSummary.classList.remove('scroll-down');
+                    }
+                    
+                    lastScrollTop = currentScroll <= 0 ? 0 : currentScroll;
+                }, { passive: true });
+                
+                // ปรับความสูงของส่วนสินค้าเพื่อให้เหมาะสมกับพื้นที่ว่างที่เหลือบนหน้าจอ
+                function adjustProductSectionHeight() {
+                    const navbarHeight = document.querySelector('nav')?.offsetHeight || 0;
+                    const orderSummaryHeight = orderSummary.offsetHeight;
+                    const productsSection = document.querySelector('.products-section');
+                    
+                    if (productsSection) {
+                        const availableHeight = window.innerHeight - navbarHeight - orderSummaryHeight - 20;
+                        productsSection.style.maxHeight = `${availableHeight}px`;
+                    }
+                }
+                
+                // ทำให้คำนวณหลังจาก render order summary สำเร็จแล้ว
+                setTimeout(adjustProductSectionHeight, 100);
+                window.addEventListener('resize', adjustProductSectionHeight);
+                
+                // เพิ่มไฮไลต์เมื่อเลือกสินค้า
+                document.querySelectorAll('.product-checkbox').forEach(checkbox => {
+                    checkbox.addEventListener('change', function() {
+                        if (this.checked) {
+                            orderSummary.classList.remove('scroll-down');
+                            orderSummary.classList.add('highlight');
+                            setTimeout(() => {
+                                orderSummary.classList.remove('highlight');
+                            }, 1000);
+                        }
+                    });
+                });
+            }
+        }
+    }
+    
+    setupMobileOrderSummary();
+});
+    </script>
+    <script src="/js/cart-utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+</body>
+</html>

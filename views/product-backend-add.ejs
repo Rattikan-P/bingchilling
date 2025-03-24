@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Management</title>
+    <link rel="stylesheet" href="/public/css/product-backend-add.css" />
+    <!-- Import Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css?family=Inter&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Import Iconify -->
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="navbar-logo">
+        <img src="/public/images/PictureLogo.PNG" alt="Logo1" />
+        <img src="/public/images/LetterLogo.PNG" alt="Logo2" />
+      </div>
+
+      <nav class="navbar-menu">
+        <a href="/dashboard">HOME</a>
+        <a href="/admin/category-backend">CATEGORY</a>
+        <a href="/admin/product-backend" class="active">PRODUCT</a>
+      </nav>
+
+      <div class="navbar-profile">
+        <% if (admin) { %>
+        <a href="/admin/admin-account">
+          <span
+            class="iconify"
+            data-icon="mdi:account-outline"
+            data-width="22"
+            data-height="22"
+            style="cursor: pointer"
+          ></span>
+        </a>
+        <span>Hi! <%= admin.first_name %> <%= admin.last_name %></span>
+        <% } else { %>
+        <a href="/login">
+          <span
+            class="iconify"
+            data-icon="mdi:login"
+            data-width="22"
+            data-height="22"
+            style="cursor: pointer"
+          ></span>
+        </a>
+        <% } %>
+        <span
+          class="iconify"
+          data-icon="mdi:power"
+          data-width="22"
+          data-height="22"
+          style="cursor: pointer"
+          onclick="logout()"
+        >
+        </span>
+
+        <button class="menu-toggle" onclick="toggleMenu()">
+          <span
+            class="iconify"
+            data-icon="mdi:menu"
+            data-width="24"
+            data-height="24"
+          ></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- เมนูใน Mobile -->
+    <div class="mobile-menu" id="mobileMenu">
+      <button class="close-menu" onclick="toggleMenu()">
+        <span
+          class="iconify"
+          data-icon="mdi:close"
+          data-width="24"
+          data-height="24"
+        ></span>
+      </button>
+
+      <!-- ส่วนของโลโก้ -->
+      <div class="menu-logo">
+        <img src="/public/images/LetterLogo.PNG" alt="Logo" />
+      </div>
+
+      <!-- เส้นกั้นด้านล่าง -->
+      <div class="menu-divider"></div>
+      <h2>Menu</h2>
+      <ul>
+        <li><a href="/dashboard">DASHBOARD</a></li>
+        <li><a href="/admin/category-backend">CATEGORY MANAGEMENT</a></li>
+        <li><a href="/admin/product-backend" class="active">PRODUCT</a></li>
+      </ul>
+    </div>
+
+    <main class="main-content">
+      <div class="page-header">
+        <h1>Product Management</h1>
+        <p>Home > Product Management > Add New Product</p>
+      </div>
+      <div class="product-container">
+        <h2>Add New Product</h2>
+        <!-- ปรับเป็น form และระบุ enctype เพื่อรองรับการอัพโหลดไฟล์ -->
+        <form id="product-form" action="/admin/product-backend/create" method="POST" enctype="multipart/form-data">
+          <div class="product-form">
+            <div class="image-upload">
+              <div class="image-placeholder" id="product-image-placeholder">
+                <span
+                  class="iconify"
+                  data-icon="mdi:image-plus-outline"
+                  data-width="48"
+                  data-height="48"
+                ></span>
+                <span class="upload-text">Product Image</span>
+                <input
+                  type="file"
+                  id="product-image-upload"
+                  name="product_images"
+                  accept="image/*"
+                  style="display: none"
+                />
+              </div>
+            </div>
+
+            <div class="form-fields">
+              <div class="form-group">
+                <label for="category-id">Category Name</label>
+                <select id="category-id" name="category_id" required>
+                  <option value="" disabled <%= product.category_id ? '' : 'selected' %>>Select Category</option>
+                  <% categories.forEach(category => { %>
+                    <option value="<%= category.category_id %>" <%= product.category_id == category.category_id ? 'selected' : '' %>>
+                      <%= category.category_name %>
+                    </option>
+                  <% }); %>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="product-name">Product Name</label>
+                <input
+                  type="text"
+                  id="product-name"
+                  name="product_name"
+                  placeholder="Enter Product Name"
+                  required
+                />
+              </div>
+         
+<!-- Additional Product Images Section -->
+<div class="form-group">
+  <label>Thumbnails</label>
+  <div class="product-images-container">
+    <% for (let i = 0; i < 5; i++) { %>
+      <div class="product-image-upload">
+        <div id="product-thumbnail-<%= i %>" class="image-placeholder">
+          <span class="iconify" data-icon="mdi:plus" data-width="32" data-height="32"></span>
+          <span class="upload-text">Thumbnails Image</span>
+          <input
+            type="file"
+            id="product-thumbnail-upload-<%= i %>"
+            name="product_thumbnail_<%= i %>"
+            accept="image/*"
+            style="display: none"
+          />
+        </div>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<div class="form-group">
+  <label>Description of Product</label>
+  <div class="product-description-upload" id="description-upload">
+    <div class="image-placeholder" id="product-description-placeholder">
+      <!-- ตรงนี้เปลี่ยนจากการตรวจสอบ product.product_description -->
+      <span class="iconify" data-icon="mdi:image-plus-outline" data-width="48" data-height="48"></span>
+      <span class="upload-text">Description Image</span>
+      <input 
+        type="file" 
+        id="product-description-image" 
+        name="product_description" 
+        accept="image/*" 
+        style="display: none" 
+      />
+    </div>
+  </div>
+</div>
+
+<!-- เพิ่มตรงนี้: Variation Value และ Amount -->
+<!-- Replace the Variation Value and Amount section in your product-backend-add.html with this code -->
+<!-- เพิ่มตรงนี้: Variation Value และ Amount -->
+<div class="form-group">
+  <label>Variation Types</label>
+  
+<!-- Whole set variation -->
+<div class="variation-row" style="display: flex; gap: 15px; margin-bottom: 10px; flex-wrap: wrap;">
+  <div class="variation-name" style="flex: 1; min-width: 150px;">
+    <label for="wholeSetName">Whole set</label>
+    <input type="hidden" name="variations[0][name]" value="Whole set">
+  </div>
+  <div class="variation-amount" style="flex: 1; min-width: 100px;">
+    <label for="wholeSetAmount">Amount</label>
+    <input
+      type="number"
+      id="wholeSetAmount"
+      name="variations[0][amount]"
+      placeholder="Enter Amount"
+      min="0"
+      class="variation-amount"
+      required
+    />
+  </div>
+  <div class="variation-price" style="flex: 1; min-width: 150px;">
+    <label for="wholeSetPrice">Price</label>
+    <input
+      type="number"
+      id="wholeSetPrice"
+      name="variations[0][price]"
+      placeholder="Enter Price"
+      min="0"
+      step="0.01"
+      class="variation-price"
+      required
+    />
+  </div>
+  <div class="variation-discount" style="flex: 1; min-width: 150px;">
+    <label for="wholeSetDiscount">Discount %</label>
+    <select id="wholeSetDiscount" name="variations[0][discount]" required>
+      <option value="0">0%</option>
+      <option value="5">5%</option>
+      <option value="10">10%</option>
+    </select>
+  </div>
+</div>
+
+<!-- Single Box variation -->
+<div class="variation-row" style="display: flex; gap: 15px; margin-bottom: 10px; flex-wrap: wrap;">
+  <div class="variation-name" style="flex: 1; min-width: 150px;">
+    <label for="singleBoxName">Single Box</label>
+    <input type="hidden" name="variations[1][name]" value="Single Box">
+  </div>
+  <div class="variation-amount" style="flex: 1; min-width: 100px;">
+    <label for="singleBoxAmount">Amount</label>
+    <input
+      type="number"
+      id="singleBoxAmount"
+      name="variations[1][amount]"
+      placeholder="Enter Amount"
+      min="0"
+      class="variation-amount"
+      required
+    />
+  </div>
+  <div class="variation-price" style="flex: 1; min-width: 150px;">
+    <label for="singleBoxPrice">Price</label>
+    <input
+      type="number"
+      id="singleBoxPrice"
+      name="variations[1][price]"
+      placeholder="Enter Price"
+      min="0"
+      step="0.01"
+      class="variation-price"
+      required
+    />
+  </div>
+  <div class="variation-discount" style="flex: 1; min-width: 150px;">
+    <label for="singleBoxDiscount">Discount %</label>
+    <select id="singleBoxDiscount" name="variations[1][discount]" required>
+      <option value="0">0%</option>
+      <option value="5">5%</option>
+      <option value="10">10%</option>
+    </select>
+  </div>
+</div>
+  
+  <!-- Custom variations container -->
+  <div id="custom-variations-container">
+    <!-- Custom variations will be added here dynamically -->
+  </div>
+  
+  <!-- Add more variation button -->
+  <button type="button" id="add-variation" class="add-variation-btn" style="background-color: #f0f0f0; border: 1px solid #ddd; border-radius: 4px; padding: 8px 12px; margin-top: 10px; cursor: pointer; display: flex; align-items: center; font-size: 14px;">
+    <span class="iconify" data-icon="mdi:plus" data-width="18" data-height="18" style="margin-right: 5px;"></span>
+    Add Other Variation
+  </button>
+</div>
+
+</div>
+</div>
+<div class="form-actions">
+  <button type="submit" id="saveButton" class="save-btn">Save</button>
+  <button type="button" id="cancelButton" class="cancel-btn">Cancel</button>
+  
+</div>
+</form>
+</div>
+    </main>
+
+    <script>
+      // Mobile menu toggle
+      function toggleMenu() {
+        const menu = document.getElementById("mobileMenu");
+        menu.classList.toggle("active");
+        document.body.style.overflow = menu.classList.contains("active")
+          ? "hidden"
+          : "auto";
+      }
+      
+      // Logout function
+      function logout() {
+        fetch("/logout", { method: "POST" })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success) {
+              window.location.href = data.redirect;
+            } else {
+              showNotification("Logout failed.", "error");
+            }
+          })
+          .catch((error) => {
+            console.error("Error during logout:", error);
+            showNotification("Error during logout. Please try again.", "error");
+          });
+      }
+      
+      // Function to show notification
+      function showNotification(message, type = 'info') {
+        // Check if notification container exists
+        let container = document.getElementById('notification-container');
+        
+        if (!container) {
+          container = document.createElement('div');
+          container.id = 'notification-container';
+          container.style.position = 'fixed';
+          container.style.top = '20px';
+          container.style.right = '20px';
+          container.style.zIndex = '9999';
+          document.body.appendChild(container);
+        }
+        
+        // Create notification
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.style.backgroundColor = type === 'success' ? '#52AC56' : type === 'error' ? '#ff4757' : '#5D3FD3';
+        notification.style.color = 'white';
+        notification.style.padding = '12px 20px';
+        notification.style.borderRadius = '8px';
+        notification.style.marginBottom = '10px';
+        notification.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+        notification.style.display = 'flex';
+        notification.style.alignItems = 'center';
+        notification.style.justifyContent = 'space-between';
+        notification.style.minWidth = '250px';
+        notification.style.transition = 'all 0.3s ease';
+        notification.style.animation = 'slideInRight 0.3s ease';
+        
+        // Icon based on type
+        let icon = '';
+        if (type === 'success') {
+          icon = '<span class="iconify" data-icon="mdi:check-circle" data-width="20" data-height="20"></span>';
+        } else if (type === 'error') {
+          icon = '<span class="iconify" data-icon="mdi:alert-circle" data-width="20" data-height="20"></span>';
+        } else {
+          icon = '<span class="iconify" data-icon="mdi:information" data-width="20" data-height="20"></span>';
+        }
+        
+        notification.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 10px;">
+            ${icon}
+            <span>${message}</span>
+          </div>
+          <button style="background: none; border: none; color: white; cursor: pointer; margin-left: 15px;">
+            <span class="iconify" data-icon="mdi:close" data-width="16" data-height="16"></span>
+          </button>
+        `;
+        
+        // Add notification to container
+        container.appendChild(notification);
+        
+        // Add event listener for close button
+        const closeButton = notification.querySelector('button');
+        closeButton.addEventListener('click', () => {
+          notification.style.opacity = '0';
+          notification.style.transform = 'translateX(100%)';
+          setTimeout(() => {
+            notification.remove();
+          }, 300);
+        });
+        
+        // Remove notification after 4 seconds
+        setTimeout(() => {
+          notification.style.opacity = '0';
+          notification.style.transform = 'translateX(100%)';
+          setTimeout(() => {
+            notification.remove();
+          }, 300);
+        }, 4000);
+      }
+      
+      // Add ripple effect
+      function createRipple(event, element) {
+        const rect = element.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        
+        const ripple = document.createElement('div');
+        ripple.className = 'ripple';
+        ripple.style.position = 'absolute';
+        ripple.style.width = '10px';
+        ripple.style.height = '10px';
+        ripple.style.background = 'rgba(93, 63, 211, 0.3)';
+        ripple.style.borderRadius = '50%';
+        ripple.style.transformOrigin = 'center';
+        ripple.style.pointerEvents = 'none';
+        ripple.style.left = `${x}px`;
+        ripple.style.top = `${y}px`;
+        ripple.style.animation = 'ripple 0.6s ease-out forwards';
+        
+        element.style.position = 'relative';
+        element.style.overflow = 'hidden';
+        element.appendChild(ripple);
+        
+        setTimeout(() => {
+          ripple.remove();
+        }, 600);
+      }
+      
+      // Function to handle image upload
+      function handleImageUpload(e, placeholder) {
+        if (e.target.files.length > 0) {
+          const file = e.target.files[0];
+          const reader = new FileReader();
+          
+          // Show loading spinner
+          const spinner = document.createElement('div');
+          spinner.className = 'loading-spinner';
+          spinner.innerHTML = `<span class="iconify" data-icon="mdi:loading" data-width="32" data-height="32" style="animation: spin 1s linear infinite; color: #5D3FD3;"></span>`;
+          placeholder.appendChild(spinner);
+          
+          reader.onload = function (event) {
+            // Remove spinner
+            placeholder.querySelector('.loading-spinner')?.remove();
+            
+            // Remove any existing images
+            placeholder.querySelectorAll('img, .iconify, .upload-text').forEach(el => el.remove());
+            
+            // Add new image
+            const img = document.createElement("img");
+            img.src = event.target.result;
+            img.alt = "Uploaded Image";
+            img.style.width = "100%";
+            img.style.height = "100%";
+            img.style.objectFit = "cover";
+            img.style.animation = "fadeIn 0.3s ease";
+            placeholder.appendChild(img);
+            
+            // Store the input in the placeholder to send to server
+            const input = e.target;
+            input.style.display = "none";
+            placeholder.appendChild(input);
+            
+          };
+          
+          reader.onerror = function() {
+            // Remove spinner
+            placeholder.querySelector('.loading-spinner')?.remove();
+            showNotification("Failed to load image. Please try again.", "error");
+          };
+          
+          reader.readAsDataURL(file);
+        }
+      }
+      
+      // Function to handle thumbnail upload
+      function handleThumbnailUpload(e, placeholder) {
+        const maxImages = 5;
+        const container = e.target.closest('.product-images-container');
+        const uploadedImages = container.querySelectorAll('.product-image-upload img').length;
+      
+        if (uploadedImages >= maxImages) {
+          showNotification(`You can upload a maximum of ${maxImages} images.`, "error");
+          return;
+        }
+      
+        if (e.target.files.length > 0) {
+          const file = e.target.files[0];
+          const reader = new FileReader();
+          
+          // Show loading spinner
+          const spinner = document.createElement('div');
+          spinner.className = 'loading-spinner';
+          spinner.innerHTML = `<span class="iconify" data-icon="mdi:loading" data-width="32" data-height="32" style="animation: spin 1s linear infinite; color: #5D3FD3;"></span>`;
+          placeholder.appendChild(spinner);
+      
+          reader.onload = function (event) {
+            // Remove spinner
+            placeholder.querySelector('.loading-spinner')?.remove();
+            
+            const imageUpload = document.createElement('div');
+            imageUpload.classList.add('product-image-upload');
+            imageUpload.style.animation = "fadeIn 0.3s ease";
+      
+            const newPlaceholder = document.createElement('div');
+            newPlaceholder.classList.add('image-placeholder');
+      
+            const img = document.createElement('img');
+            img.src = event.target.result;
+            newPlaceholder.appendChild(img);
+      
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.name = 'product_thumbnail_additional[]'; // Update name as server requires
+            input.accept = 'image/*';
+            input.style.display = 'none';
+            input.addEventListener('change', function(e) {
+              handleThumbnailUpload(e, newPlaceholder);
+            });
+      
+            newPlaceholder.addEventListener('click', function() {
+              input.click();
+            });
+            
+            // Setup drag and drop
+            setupDragAndDrop(newPlaceholder, input);
+      
+            imageUpload.appendChild(newPlaceholder);
+            imageUpload.appendChild(input);
+            container.insertBefore(imageUpload, e.target.closest('.product-image-upload'));
+            
+            // Show success notification
+            showNotification("Thumbnail added successfully!", "success");
+          };
+          
+          reader.onerror = function() {
+            // Remove spinner
+            placeholder.querySelector('.loading-spinner')?.remove();
+            showNotification("Failed to load image. Please try again.", "error");
+          };
+      
+          reader.readAsDataURL(file);
+        }
+      }
+      
+      // ฟังก์ชันพิเศษสำหรับจัดการรูปภาพคำอธิบายสินค้า (Description)
+      function handleProductDescriptionUpload(e, placeholder) {
+        if (e.target.files.length > 0) {
+          const file = e.target.files[0];
+          const reader = new FileReader();
+          
+          // แสดง loading spinner
+          const spinner = document.createElement('div');
+          spinner.className = 'loading-spinner';
+          spinner.innerHTML = `<span class="iconify" data-icon="mdi:loading" data-width="32" data-height="32" style="animation: spin 1s linear infinite; color: #5D3FD3;"></span>`;
+          placeholder.appendChild(spinner);
+          
+          reader.onload = function (event) {
+            // ลบ spinner
+            placeholder.querySelector('.loading-spinner')?.remove();
+            
+            // ลบรูปภาพหรือองค์ประกอบเดิมออก
+            placeholder.querySelectorAll('img, .iconify, .upload-text').forEach(el => el.remove());
+            
+            // สร้างรูปภาพใหม่ โดยรักษาอัตราส่วนเดิมและปรับให้เล็กกว่ากรอบ
+            const img = document.createElement("img");
+            img.src = event.target.result;
+            img.alt = "Description Image";
+            img.style.maxWidth = "90%";
+            img.style.maxHeight = "90%";
+            img.style.width = "auto";
+            img.style.height = "auto";
+            img.style.objectFit = "contain"; // รักษาอัตราส่วนเดิม
+            img.style.margin = "auto";
+            img.style.display = "block";
+            img.style.animation = "fadeIn 0.3s ease";
+            
+            // ปรับ container เป็น flex เพื่อให้ภาพอยู่ตรงกลาง
+            placeholder.style.display = "flex";
+            placeholder.style.alignItems = "center";
+            placeholder.style.justifyContent = "center";
+            
+            placeholder.appendChild(img);
+            
+            // เก็บ input ไว้ในพื้นที่แสดงรูป
+            const input = e.target;
+            input.style.display = "none";
+            placeholder.appendChild(input);
+            
+          };
+          
+          reader.onerror = function() {
+            // ลบ spinner
+            placeholder.querySelector('.loading-spinner')?.remove();
+            showNotification("Failed to load image. Please try again", "error");
+          };
+          
+          reader.readAsDataURL(file);
+        }
+      }
+      
+      // Setup drag and drop functionality
+      function setupDragAndDrop(placeholder, inputElement) {
+        placeholder.addEventListener("dragover", function (e) {
+          e.preventDefault();
+          this.classList.add("drag-over");
+        });
+        
+        placeholder.addEventListener("dragleave", function () {
+          this.classList.remove("drag-over");
+        });
+        
+        placeholder.addEventListener("drop", function (e) {
+          e.preventDefault();
+          this.classList.remove("drag-over");
+          
+          if (e.dataTransfer.files.length > 0) {
+            inputElement.files = e.dataTransfer.files;
+            const event = new Event("change", { bubbles: true });
+            inputElement.dispatchEvent(event);
+            
+            // Add ripple effect
+            createRipple(e, this);
+          }
+        });
+      }
+      
+      // Add CSS for animations and custom styling
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes ripple {
+          0% { transform: scale(0); opacity: 1; }
+          100% { transform: scale(40); opacity: 0; }
+        }
+        
+        @keyframes shake {
+          0%, 100% { transform: translateX(0); }
+          25% { transform: translateX(-5px); }
+          75% { transform: translateX(5px); }
+        }
+        
+        @keyframes slideIn {
+          from { transform: translateY(20px); opacity: 0; }
+          to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes slideInRight {
+          from { transform: translateX(100%); opacity: 0; }
+          to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        
+        @keyframes pulse {
+          0% { transform: scale(1); }
+          50% { transform: scale(1.05); }
+          100% { transform: scale(1); }
+        }
+        
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        
+        .shake {
+          animation: shake 0.5s ease;
+        }
+        
+        .pulse-effect {
+          animation: pulse 0.5s ease;
+        }
+        
+        @keyframes fadeOut {
+          from { opacity: 1; transform: translateY(0); }
+          to { opacity: 0; transform: translateY(-10px); }
+        }
+        
+        /* สไตล์สำหรับ Description of Product */
+        .product-description-upload {
+          width: 100%;
+          height: 250px;
+          border-radius: 10px;
+          cursor: pointer;
+          position: relative;
+          overflow: hidden;
+          margin-bottom: 15px;
+        }
+        
+        .product-description-upload .image-placeholder {
+          width: 100%;
+          height: 100%;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          border: 2px dashed #DDDDDD;
+          border-radius: 10px;
+          transition: all 0.3s ease;
+          overflow: hidden;
+        }
+        
+        .product-description-upload .image-placeholder img {
+          max-width: 90% !important;
+          max-height: 90% !important;
+          width: auto !important;
+          height: auto !important;
+          object-fit: contain !important;
+        }
+        
+        .product-description-upload .image-placeholder:hover {
+          border-color: #5D3FD3;
+          background-color: #F9F8FF;
+        }
+      `;
+      document.head.appendChild(style);
+      
+      document.addEventListener("DOMContentLoaded", function () {
+        // Apply fade-in animations
+        document.querySelectorAll('.form-group').forEach((group, index) => {
+          group.style.animationDelay = `${0.1 + (index * 0.05)}s`;
+          group.style.animationFillMode = 'both';
+        });
+        
+        // Set up Form
+        const productForm = document.getElementById("product-form");
+      
+        // Main product image upload
+        const productImagePlaceholder = document.getElementById("product-image-placeholder");
+        const productImageUpload = document.getElementById("product-image-upload");
+      
+        if (productImagePlaceholder && productImageUpload) {
+          productImagePlaceholder.addEventListener("click", function () {
+            productImageUpload.click();
+          });
+          
+          productImageUpload.addEventListener("change", function (e) {
+            handleImageUpload(e, productImagePlaceholder);
+          });
+          
+          // Setup drag and drop
+          setupDragAndDrop(productImagePlaceholder, productImageUpload);
+        }
+        
+        // Additional product images (Thumbnails)  
+        for (let i = 0; i < 5; i++) {
+          const thumbnailPlaceholder = document.getElementById(`product-thumbnail-${i}`);
+          const thumbnailUpload = document.getElementById(`product-thumbnail-upload-${i}`);
+        
+          if (thumbnailPlaceholder && thumbnailUpload) {
+            thumbnailPlaceholder.addEventListener('click', function() {
+              thumbnailUpload.click();  
+            });
+        
+            thumbnailUpload.addEventListener('change', function(e) {
+              handleImageUpload(e, thumbnailPlaceholder);
+            });
+            
+            // Setup drag and drop
+            setupDragAndDrop(thumbnailPlaceholder, thumbnailUpload);
+          }
+        }  
+        
+        const addNewImagePlaceholder = document.getElementById('add-new-image-placeholder');
+        const addNewProductImage = document.getElementById('add-new-product-image');
+        
+        if (addNewImagePlaceholder && addNewProductImage) {
+          addNewImagePlaceholder.addEventListener('click', function() {
+            addNewProductImage.click();
+          });
+          
+          addNewProductImage.addEventListener('change', function(e) {
+            handleThumbnailUpload(e, addNewImagePlaceholder);
+          });
+          
+          // Setup drag and drop
+          if (addNewImagePlaceholder) {
+            setupDragAndDrop(addNewImagePlaceholder, addNewProductImage);
+          }
+        }
+        
+        // Product description image - แก้ไขจุดนี้เพื่อใช้ฟังก์ชันสำหรับ description โดยเฉพาะ
+        const productDescriptionPlaceholder = document.getElementById("product-description-placeholder");
+        const productDescriptionImage = document.getElementById("product-description-image");
+        
+        if (productDescriptionPlaceholder && productDescriptionImage) {
+          productDescriptionPlaceholder.addEventListener("click", function () {
+            productDescriptionImage.click();
+          });
+          
+          productDescriptionImage.addEventListener("change", function (e) {
+            // ใช้ฟังก์ชันพิเศษสำหรับรูปภาพคำอธิบายแทน handleImageUpload
+            handleProductDescriptionUpload(e, productDescriptionPlaceholder);
+          });
+          
+          // Setup drag and drop
+          setupDragAndDrop(productDescriptionPlaceholder, productDescriptionImage);
+        }
+      
+        // Add variation functionality
+        // Get elements
+        const addVariationBtn = document.getElementById("add-variation");
+        const customVariationsContainer = document.getElementById("custom-variations-container");
+        
+        // Track the number of custom variations (starting from 2 since we already have Whole set and Single Box)
+        let variationCount = 2;
+        
+        // Add event listener to the "Add Other Variation" button
+        if (addVariationBtn) {
+          addVariationBtn.addEventListener("click", function() {
+            // Create new variation row
+            const variationRow = document.createElement("div");
+            variationRow.className = "variation-row custom-variation-row";
+            variationRow.style.display = "flex";
+            variationRow.style.gap = "15px";
+            variationRow.style.marginBottom = "10px";
+            variationRow.style.alignItems = "center";
+            variationRow.style.flexWrap = "wrap";
+            variationRow.style.animation = "slideIn 0.3s ease";
+            
+            // Add HTML for the new variation with all required fields
+            variationRow.innerHTML = `
+              <div class="variation-name" style="flex: 1; min-width: 180px; width: 20%;">
+                <label>Variation Name</label>
+                <input
+                  type="text"
+                  id="variationName${variationCount}"
+                  name="variations[${variationCount}][name]"
+                  placeholder="Enter Variation Name"
+                  class="variation-name-input"
+                  style="width: 100%; height: 38px; padding: 8px 12px; box-sizing: border-box;"
+                  required
+                />
+              </div>
+              <div class="variation-amount" style="flex: 1; min-width: 150px; width: 25%;">
+                <label>Amount</label>
+                <input
+                  type="number"
+                  id="variationAmount${variationCount}"
+                  name="variations[${variationCount}][amount]"
+                  placeholder="Enter Amount"
+                  min="0"
+                  class="variation-amount"
+                  style="width: 100%; height: 38px; padding: 8px 12px; box-sizing: border-box;"
+                  required
+                />
+              </div>
+              <div class="variation-price" style="flex: 1; min-width: 150px; width: 25%;">
+                <label>Price</label>
+                <input
+                  type="number"
+                  id="variationPrice${variationCount}"
+                  name="variations[${variationCount}][price]"
+                  placeholder="Enter Price"
+                  min="0"
+                  step="0.01"
+                  class="variation-price"
+                  style="width: 100%; height: 38px; padding: 8px 12px; box-sizing: border-box;"
+                  required
+                />
+              </div>
+              <div class="variation-discount" style="flex: 1; min-width: 150px; width: 25%;">
+                <label>Discount %</label>
+                <select
+                  id="variationDiscount${variationCount}"
+                  name="variations[${variationCount}][discount]"
+                  style="width: 100%; height: 38px; padding: 8px 12px; box-sizing: border-box;"
+                  required
+                >
+                  <option value="0">0%</option>
+                  <option value="5">5%</option>
+                  <option value="10">10%</option>
+                </select>
+              </div>
+              <div class="remove-variation" style="flex: 0 0 30px;">
+                <button type="button" class="remove-variation-btn" style="background: none; border: none; color: #ff4757; cursor: pointer;">
+                  <span class="iconify" data-icon="mdi:close-circle" data-width="20" data-height="20"></span>
+                </button>
+              </div>
+            `;
+            
+            // Add the new row to the container
+            customVariationsContainer.appendChild(variationRow);
+            
+            // Add event listener to the remove button
+            const removeBtn = variationRow.querySelector(".remove-variation-btn");
+            removeBtn.addEventListener("click", function() {
+              // Add fade-out animation
+              variationRow.style.animation = "fadeOut 0.3s ease forwards";
+              
+              setTimeout(() => {
+                customVariationsContainer.removeChild(variationRow);
+              }, 300);
+            });
+            
+            // Add pulse effect to the add variation button
+            addVariationBtn.classList.add('pulse-effect');
+            setTimeout(() => {
+              addVariationBtn.classList.remove('pulse-effect');
+            }, 500);
+            
+            // Focus on the first input for better UX
+            setTimeout(() => {
+              const nameInput = variationRow.querySelector('input.variation-name-input');
+              if (nameInput) {
+                nameInput.focus();
+              }
+            }, 300);
+            
+            // Increment the variation counter
+            variationCount++;
+            
+            // Show success notification
+            showNotification("New variation added", "success");
+          });
+        }
+        
+        // Form submission handling
+        if (productForm) {
+          productForm.addEventListener("submit", function (e) {
+            // Validate data before submission
+            const productName = document.getElementById("product-name")?.value?.trim();
+            const categoryId = document.getElementById("category-id")?.value;
+            
+            let isValid = true;
+            let errorMessages = [];
+      
+            // Validate product name
+            if (!productName) {
+              errorMessages.push("Product name is required");
+              isValid = false;
+              
+              // Highlight the field
+              const productNameInput = document.getElementById("product-name");
+              if (productNameInput) {
+                productNameInput.style.borderColor = "#ff4757";
+                productNameInput.style.backgroundColor = "#fff5f5";
+                productNameInput.classList.add('shake');
+                
+                setTimeout(() => {
+                  productNameInput.classList.remove('shake');
+                }, 500);
+                
+                productNameInput.addEventListener('focus', function() {
+                  this.style.borderColor = '';
+                  this.style.backgroundColor = '';
+                });
+              }
+            }
+      
+            // Validate category
+            if (!categoryId) {
+              errorMessages.push("Category selection is required");
+              isValid = false;
+              
+              // Highlight the field
+              const categorySelect = document.getElementById("category-id");
+              if (categorySelect) {
+                categorySelect.style.borderColor = "#ff4757";
+                categorySelect.style.backgroundColor = "#fff5f5";
+                categorySelect.classList.add('shake');
+                
+                setTimeout(() => {
+                  categorySelect.classList.remove('shake');
+                }, 500);
+                
+                categorySelect.addEventListener('focus', function() {
+                  this.style.borderColor = '';
+                  this.style.backgroundColor = '';
+                });
+              }
+            }
+      
+            // Validate main product image
+            const productImageUpload = document.getElementById("product-image-upload");
+            if (!productImageUpload || !productImageUpload.files || productImageUpload.files.length === 0) {
+              errorMessages.push("Product main image is required");
+              isValid = false;
+              
+              // Highlight the placeholder
+              const productImagePlaceholder = document.getElementById("product-image-placeholder");
+              if (productImagePlaceholder) {
+                productImagePlaceholder.style.borderColor = "#ff4757";
+                productImagePlaceholder.style.backgroundColor = "#fff5f5";
+                productImagePlaceholder.classList.add('shake');
+                
+                setTimeout(() => {
+                  productImagePlaceholder.classList.remove('shake');
+                }, 500);
+                
+                productImagePlaceholder.addEventListener('click', function() {
+                  this.style.borderColor = '';
+                  this.style.backgroundColor = '';
+                });
+              }
+            }
+      
+            // Validate variation prices
+            const wholeSetPrice = document.getElementById("wholeSetPrice")?.value;
+            const singleBoxPrice = document.getElementById("singleBoxPrice")?.value;
+            
+            if (!wholeSetPrice || isNaN(parseFloat(wholeSetPrice)) || parseFloat(wholeSetPrice) <= 0) {
+              errorMessages.push("Please enter a valid price for Whole set");
+              isValid = false;
+              
+              // Highlight the field
+              const wholeSetPriceInput = document.getElementById("wholeSetPrice");
+              if (wholeSetPriceInput) {
+                wholeSetPriceInput.style.borderColor = "#ff4757";
+                wholeSetPriceInput.style.backgroundColor = "#fff5f5";
+                wholeSetPriceInput.classList.add('shake');
+                
+                setTimeout(() => {
+                  wholeSetPriceInput.classList.remove('shake');
+                }, 500);
+                
+                wholeSetPriceInput.addEventListener('focus', function() {
+                  this.style.borderColor = '';
+                  this.style.backgroundColor = '';
+                });
+              }
+            }
+            
+            if (!singleBoxPrice || isNaN(parseFloat(singleBoxPrice)) || parseFloat(singleBoxPrice) <= 0) {
+              errorMessages.push("Please enter a valid price for Single Box");
+              isValid = false;
+              
+              // Highlight the field
+              const singleBoxPriceInput = document.getElementById("singleBoxPrice");
+              if (singleBoxPriceInput) {
+                singleBoxPriceInput.style.borderColor = "#ff4757";
+                singleBoxPriceInput.style.backgroundColor = "#fff5f5";
+                singleBoxPriceInput.classList.add('shake');
+                
+                setTimeout(() => {
+                  singleBoxPriceInput.classList.remove('shake');
+                }, 500);
+                
+                singleBoxPriceInput.addEventListener('focus', function() {
+                  this.style.borderColor = '';
+                  this.style.backgroundColor = '';
+                });
+              }
+            }
+      
+            if (!isValid) {
+              e.preventDefault();
+              showNotification(errorMessages[0], "error");
+              return;
+            }
+            
+            // Collect all variations data
+            const variations = [];
+            
+            // Add Whole set variation
+            const wholeSetAmount = document.getElementById("wholeSetAmount").value;
+            const wholeSetDiscount = document.getElementById("wholeSetDiscount").value;
+            
+            if (wholeSetAmount && wholeSetPrice) {
+              variations.push({
+                name: "Whole set",
+                amount: wholeSetAmount,
+                price: wholeSetPrice,
+                discount: wholeSetDiscount
+              });
+            }
+            
+            // Add Single Box variation
+            const singleBoxAmount = document.getElementById("singleBoxAmount").value;
+            const singleBoxDiscount = document.getElementById("singleBoxDiscount").value;
+            
+            if (singleBoxAmount && singleBoxPrice) {
+              variations.push({
+                name: "Single Box",
+                amount: singleBoxAmount,
+                price: singleBoxPrice,
+                discount: singleBoxDiscount
+              });
+            }
+            
+            // Add custom variations
+            const customVariationRows = customVariationsContainer.querySelectorAll(".variation-row");
+            customVariationRows.forEach(row => {
+              const nameInput = row.querySelector("input[name^='variations'][name$='[name]']");
+              const amountInput = row.querySelector("input[name^='variations'][name$='[amount]']");
+              const priceInput = row.querySelector("input[name^='variations'][name$='[price]']");
+              const discountInput = row.querySelector("select[name^='variations'][name$='[discount]']");
+              
+              if (nameInput && amountInput && priceInput && discountInput && 
+                  nameInput.value.trim() !== "" && 
+                  amountInput.value.trim() !== "" && 
+                  priceInput.value.trim() !== "") {
+                variations.push({
+                  name: nameInput.value.trim(),
+                  amount: amountInput.value,
+                  price: priceInput.value,
+                  discount: discountInput.value
+                });
+              }
+            });
+            
+            // Validate that we have at least Whole set and Single Box
+            if (variations.length < 2) {
+              e.preventDefault();
+              showNotification("You must provide details for at least Whole set and Single Box variations.", "error");
+              return;
+            }
+            
+            // Check for any missing fields
+            let missingFields = [];
+            variations.forEach(variation => {
+              if (!variation.name) missingFields.push(`Name for variation #${variations.indexOf(variation) + 1}`);
+              if (!variation.amount) missingFields.push(`Amount for ${variation.name || 'unnamed variation'}`);
+              if (!variation.price) missingFields.push(`Price for ${variation.name || 'unnamed variation'}`);
+              if (!variation.discount && variation.discount !== 0) missingFields.push(`Discount for ${variation.name || 'unnamed variation'}`);
+            });
+            
+            if (missingFields.length > 0) {
+              e.preventDefault();
+              showNotification(`Please fill in all required fields: ${missingFields[0]}`, "error");
+              return;
+            }
+            
+            // Add all variations as a JSON string in a hidden input
+            const allVariationsInput = document.createElement("input");
+            allVariationsInput.type = "hidden";
+            allVariationsInput.name = "all_variations";
+            allVariationsInput.value = JSON.stringify(variations);
+            productForm.appendChild(allVariationsInput);
+            
+            // Show loading state on save button
+            const saveButton = document.querySelector('.save-btn');
+            if (saveButton) {
+              saveButton.disabled = true;
+              saveButton.innerHTML = `
+                <span class="iconify" data-icon="mdi:loading" data-width="20" data-height="20" style="animation: spin 1s linear infinite;"></span>
+                Saving...
+              `;
+            }
+            
+            // Show submission notification
+            showNotification("Submitting product data...", "info");
+            
+            // Console log for debugging
+            console.log("Submitting variations:", variations);
+          });
+        }
+      
+        // Cancel button functionality
+        const cancelButton = document.getElementById("cancelButton");
+        if (cancelButton) {
+          cancelButton.addEventListener("click", function () {
+            // Confirm before cancel
+            if (confirm("Are you sure you want to cancel? All changes will be lost.")) {
+              window.location.href = "/admin/product-backend";
+            }
+          });
+        }
+      });
+      
+      
+      // ฟังก์ชันสำหรับซิงค์รูปภาพหลักกับรูป Thumbnail แรก
+      document.addEventListener("DOMContentLoaded", function() {
+        // หาตำแหน่งของรูปหลักและรูป Thumbnail แรก
+        const productImagePlaceholder = document.getElementById("product-image-placeholder");
+        const productImageUpload = document.getElementById("product-image-upload");
+        const firstThumbnailPlaceholder = document.getElementById("product-thumbnail-0");
+        const firstThumbnailUpload = document.getElementById("product-thumbnail-upload-0");
+        
+        if (productImagePlaceholder && productImageUpload && firstThumbnailPlaceholder && firstThumbnailUpload) {
+          
+          
+          // แทรกแซงตัวจัดการเหตุการณ์เดิม
+          const originalHandleProductImageUpload = productImageUpload.onchange;
+          const originalHandleFirstThumbnailUpload = firstThumbnailUpload.onchange;
+          
+          // ฟังก์ชันสำหรับอัปเดตรูปหลัก
+          productImageUpload.onchange = function(e) {
+            if (e.target.files.length > 0) {
+              const file = e.target.files[0];
+              
+              // อัปเดตรูปหลักด้วย handleImageUpload เดิม
+              handleImageUpload(e, productImagePlaceholder);
+              
+              // สร้าง DataTransfer เพื่อคัดลอกไฟล์ไปยัง thumbnail
+              const dataTransfer = new DataTransfer();
+              dataTransfer.items.add(file);
+              firstThumbnailUpload.files = dataTransfer.files;
+              
+              // กระตุ้นเหตุการณ์ change ให้กับ thumbnail
+              const thumbnailEvent = new Event('change', { bubbles: true });
+              firstThumbnailUpload.dispatchEvent(thumbnailEvent);
+      
+            }
+          };
+          
+          // ฟังก์ชันสำหรับอัปเดตรูป thumbnail แรก
+          firstThumbnailUpload.onchange = function(e) {
+            if (e.target.files.length > 0) {
+              const file = e.target.files[0];
+              
+              // อัปเดตรูป thumbnail ด้วย handleImageUpload เดิม
+              handleImageUpload(e, firstThumbnailPlaceholder);
+              
+              // สร้าง DataTransfer เพื่อคัดลอกไฟล์ไปยังรูปหลัก
+              const dataTransfer = new DataTransfer();
+              dataTransfer.items.add(file);
+              productImageUpload.files = dataTransfer.files;
+              
+              // ตั้งค่า input ให้ซ่อนไว้
+              productImageUpload.style.display = "none";
+              
+              // อัปเดตรูปหลักใหม่
+              const reader = new FileReader();
+              reader.onload = function(event) {
+                // ลบองค์ประกอบเก่าออก
+                productImagePlaceholder.querySelectorAll('img, .iconify, .upload-text').forEach(el => el.remove());
+                
+                // สร้างรูปใหม่
+                const img = document.createElement("img");
+                img.src = event.target.result;
+                img.alt = "Product Image";
+                img.style.width = "100%";
+                img.style.height = "100%";
+                img.style.objectFit = "cover";
+                img.style.animation = "fadeIn 0.3s ease";
+                productImagePlaceholder.appendChild(img);
+                
+                // แนบ input ไว้กับ placeholder
+                productImagePlaceholder.appendChild(productImageUpload);
+                
+          
+              };
+              reader.readAsDataURL(file);
+            }
+          };
+          
+          // เพิ่มตัวจัดการส่งฟอร์ม
+          const productForm = document.getElementById("product-form");
+          if (productForm) {
+            const originalSubmitHandler = productForm.onsubmit;
+            
+            productForm.addEventListener("submit", function(e) {
+              // ตรวจสอบว่าทั้งสองรูปใช้ไฟล์เดียวกัน
+              if (productImageUpload.files && productImageUpload.files.length > 0 && 
+                  (!firstThumbnailUpload.files || firstThumbnailUpload.files.length === 0)) {
+                
+                // คัดลอกไฟล์จากรูปหลักไปยัง thumbnail
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(productImageUpload.files[0]);
+                firstThumbnailUpload.files = dataTransfer.files;
+              }
+              
+              // ตรวจสอบในทิศทางตรงกันข้าม
+              if (firstThumbnailUpload.files && firstThumbnailUpload.files.length > 0 && 
+                  (!productImageUpload.files || productImageUpload.files.length === 0)) {
+                
+                // คัดลอกไฟล์จาก thumbnail ไปยังรูปหลัก
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(firstThumbnailUpload.files[0]);
+                productImageUpload.files = dataTransfer.files;
+              }
+              
+              // ทำให้ handler เดิมทำงานต่อ
+              if (typeof originalSubmitHandler === 'function') {
+                return originalSubmitHandler.call(this, e);
+              }
+            });
+          }
+        } else {
+          console.error("Failed to load image. Please try again");
+        }
+      });
+      
+                </script>
+  </body>
+</html>

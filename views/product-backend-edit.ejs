@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Management</title>
+    <link rel="stylesheet" href="/public/css/product-backend-edit.css" />
+    <!-- Import Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css?family=Inter&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Import Iconify -->
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="navbar-logo">
+        <img src="/public/images/PictureLogo.PNG" alt="Logo1" />
+        <img src="/public/images/LetterLogo.PNG" alt="Logo2" />
+      </div>
+
+      <nav class="navbar-menu">
+        <a href="/dashboard">HOME</a>
+        <a href="/admin/category-backend">CATEGORY</a>
+        <a href="/admin/product-backend" class="active">PRODUCT</a>
+      </nav>
+
+      <div class="navbar-profile">
+        <% if (admin) { %>
+        <a href="/admin/admin-account">
+          <span
+            class="iconify"
+            data-icon="mdi:account-outline"
+            data-width="22"
+            data-height="22"
+            style="cursor: pointer"
+          ></span>
+        </a>
+        <span>Hi! <%= admin.first_name %> <%= admin.last_name %></span>
+        <% } else { %>
+        <a href="/login">
+          <span
+            class="iconify"
+            data-icon="mdi:login"
+            data-width="22"
+            data-height="22"
+            style="cursor: pointer"
+          ></span>
+        </a>
+        <% } %>
+        <span
+          class="iconify"
+          data-icon="mdi:power"
+          data-width="22"
+          data-height="22"
+          style="cursor: pointer"
+          onclick="logout()"
+        >
+        </span>
+
+        <button class="menu-toggle" onclick="toggleMenu()">
+          <span
+            class="iconify"
+            data-icon="mdi:menu"
+            data-width="24"
+            data-height="24"
+          ></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- เมนูใน Mobile -->
+    <div class="mobile-menu" id="mobileMenu">
+      <button class="close-menu" onclick="toggleMenu()">
+        <span
+          class="iconify"
+          data-icon="mdi:close"
+          data-width="24"
+          data-height="24"
+        ></span>
+      </button>
+
+      <!-- ส่วนของโลโก้ -->
+      <div class="menu-logo">
+        <img src="/public/images/LetterLogo.PNG" alt="Logo" />
+      </div>
+
+      <!-- เส้นกั้นด้านล่าง -->
+      <div class="menu-divider"></div>
+      <h2>Menu</h2>
+      <ul>
+        <li><a href="/dashboard">DASHBOARD</a></li>
+        <li><a href="/admin/category-backend">CATEGORY MANAGEMENT</a></li>
+        <li><a href="/admin/product-backend" class="active">PRODUCT</a></li>
+      </ul>
+    </div>
+
+    
+     <!-- Mobile Menu -->
+     <div class="mobile-menu" id="mobileMenu">
+      <button class="close-menu" aria-label="Close menu" onclick="toggleMenu()">
+        <span
+          class="iconify"
+          data-icon="mdi:close"
+          data-width="24"
+          data-height="24"
+        ></span>
+      </button>
+
+      <!-- Logo Section -->
+      <div class="menu-logo">
+        <img src="/public/images/LetterLogo.PNG" alt="Logo" />
+      </div>
+
+      <!-- Divider -->
+      <div class="menu-divider"></div>
+      <h2>Menu</h2>
+      <ul>
+        <li><a href="/dashboard">DASHBOARD</a></li>
+        <li><a href="/admin/category-backend">CATEGORY MANAGEMENT</a></li>
+        <li><a href="/admin/product-backend" class="active">PRODUCT MANAGEMENT</a></li>
+      </ul>
+    </div>
+
+    <!-- Edit Product Section -->
+    <main class="main-content">
+      <div class="page-header">
+        <h1>Product Management</h1>
+        <p>Home > Product Management > Edit Product</p>
+      </div>
+
+      <div class="product-container">
+        <h2>Edit Product</h2>
+
+        <% if (errors && errors.length > 0) { %>
+        <div class="error-container">
+          <% errors.forEach(error => { %>
+          <div class="error-message"><%= error %></div>
+          <% }); %>
+        </div>
+        <% } %>
+
+        <form id="productForm" action="/product-backend/update/<%= product.product_id %>" method="POST" enctype="multipart/form-data">
+          <div class="edit-form">
+            <div class="product-image">
+              <div id="productImageContainer" class="image-placeholder">
+                <img
+                  id="productImage"
+                  src="<%= product.product_images || '/public/images/default-product.png' %>"
+                  alt="Product Image"
+                />
+                <input
+                  type="file"
+                  id="product-image-upload"
+                  name="product_images"
+                  accept="image/*"
+                  style="display: none"
+                />
+                <input
+                  type="hidden"
+                  name="current_image"
+                  value="<%= product.product_images %>"
+                />
+              </div>
+              <div class="image-upload-prompt">Click or drag image to change</div>
+            </div>
+            
+            <div class="product-details">
+              <div class="form-group">
+                <label for="categorySelect">Category Name</label>
+                <select id="categorySelect" name="category_id">
+                  <% categories.forEach(function(category) { %>
+                  <option value="<%= category.category_id %>" <%= product.category_id == category.category_id ? 'selected' : '' %>>
+                    <%= category.category_name %>
+                  </option>
+                  <% }); %>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="productName">Product Name</label>
+             <input type="text" id="productName" name="product_name" value="<%= product.product_name %>" required />
+              
+              </div>
+              
+              <!-- Product Thumbnails -->
+              <div class="form-group">
+                <label>Thumbnails</label>
+                <div class="thumbnails-section">
+                  <div class="product-images-container">
+                    <% if (typeof product_images !== 'undefined' && product_images && product_images.length > 0) { %>
+                      <% product_images.forEach((image, index) => { %>
+                        <div class="product-image-upload">
+                          <div 
+                            id="product-image-desc-<%= index + 1 %>" 
+                            class="image-placeholder thumbnail-placeholder"
+                          >
+                            <img src="<%= image.product_img_list %>" alt="Product Image">
+                            <!-- เป็น -->
+                            <!-- ในฟอร์ม HTML (product-backend-edit.ejs) -->
+                            <input type="file" 
+                            id="product-desc-image-<%= index + 1 %>"
+                            name="update_thumbnail_<%= image.product_img_id %>" 
+                            accept="image/*" 
+                            style="display: none" />        
+                          <input type="hidden" name="existing_image_ids[]" value="<%= image.product_img_id %>" />
+                          </div>
+                        </div>
+                      <% }); %>
+                    <% } %>
+                    
+                    <!-- Add New Image Button -->
+                    <div class="product-image-upload">
+                      <div id="add-new-image-placeholder" class="image-placeholder add-image-placeholder">
+                        <span class="iconify" data-icon="mdi:plus" data-width="32" data-height="32"></span>
+                        <span class="upload-text">Upload Image</span>
+                        <input 
+                          type="file" 
+                          id="add-new-product-image" 
+                          name="new_product_image" 
+                          accept="image/*" 
+                          style="display: none" 
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Product Description -->
+              <div class="form-group">
+                <label>Description of Product</label>
+                <div class="description-section">
+                  <div class="product-description-upload" id="description-upload">
+                    <div class="image-placeholder description-placeholder" id="product-description-placeholder">
+                      <% if (product.product_description) { %>
+                        <img 
+                          src="<%= product.product_description %>" 
+                          alt="Product Description"
+                        />
+                      <% } else { %>
+                        <span class="iconify" data-icon="mdi:image-plus-outline" data-width="48" data-height="48"></span>
+                        <span class="upload-text">Upload Description Image</span>
+                      <% } %>
+                      <input 
+                        type="file" 
+                        id="product-description-image" 
+                        name="product_description" 
+                        accept="image/*" 
+                        style="display: none" 
+                      />
+                    </div>
+                  </div>
+                  <div class="image-upload-prompt">Click or drag image to change</div>
+                </div>
+              </div>
+
+<!-- เพิ่มตรงนี้: Variation Value และ Amount -->
+<div class="form-group">
+  <!-- เพิ่มที่ด้านบนของฟอร์ม หรือต่อจาก input fields อื่นๆ -->
+<input type="hidden" id="variations_to_delete" name="variations_to_delete" value="">
+  <label>Variation Types</label>
+  
+  <!-- Whole set variation -->
+  <div class="variation-row" style="display: flex; gap: 15px; margin-bottom: 10px; flex-wrap: wrap;">
+    <div class="variation-name" style="flex: 1; min-width: 150px;">
+      <label for="wholeSetName">Whole set</label>
+      <input type="hidden" name="variations[0][name]" value="Whole set">
+      <% if (wholeSetVariation && wholeSetVariation.variation_id) { %>
+        <input type="hidden" name="variations[0][variation_id]" value="<%= wholeSetVariation.variation_id %>">
+      <% } %>
+    </div>
+    <div class="variation-amount" style="flex: 1; min-width: 100px;">
+      <label for="wholeSetAmount">Amount</label>
+      <input
+        type="number"
+        id="wholeSetAmount"
+        name="variations[0][amount]"
+        placeholder="Enter Amount"
+        min="0"
+        class="variation-amount"
+        value="<%= wholeSetVariation && wholeSetVariation.amount ? wholeSetVariation.amount : 0 %>"
+        required
+      />
+    </div>
+    <div class="variation-price" style="flex: 1; min-width: 150px;">
+      <label for="wholeSetPrice">Price</label>
+      <input
+        type="number"
+        id="wholeSetPrice"
+        name="variations[0][price]"
+        placeholder="Enter Price"
+        min="0"
+        step="0.01"
+        class="variation-price"
+        value="<%= wholeSetVariation && wholeSetVariation.price ? wholeSetVariation.price : 0 %>"
+        required
+      />
+    </div>
+    <div class="variation-discount" style="flex: 1; min-width: 150px;">
+      <label for="wholeSetDiscount">Discount %</label>
+      <select id="wholeSetDiscount" name="variations[0][discount]" required>
+        <option value="0" <%= (wholeSetVariation && wholeSetVariation.discount === '0') ? 'selected' : '' %>>0%</option>
+        <option value="5" <%= (wholeSetVariation && wholeSetVariation.discount === '5') ? 'selected' : '' %>>5%</option>
+        <option value="10" <%= (wholeSetVariation && wholeSetVariation.discount === '10') ? 'selected' : '' %>>10%</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Single Box variation -->
+  <div class="variation-row" style="display: flex; gap: 15px; margin-bottom: 10px; flex-wrap: wrap;">
+    <div class="variation-name" style="flex: 1; min-width: 150px;">
+      <label for="singleBoxName">Single Box</label>
+      <input type="hidden" name="variations[1][name]" value="Single Box">
+      <% if (singleBoxVariation && singleBoxVariation.variation_id) { %>
+        <input type="hidden" name="variations[1][variation_id]" value="<%= singleBoxVariation.variation_id %>">
+      <% } %>
+    </div>
+    <div class="variation-amount" style="flex: 1; min-width: 100px;">
+      <label for="singleBoxAmount">Amount</label>
+      <input
+        type="number"
+        id="singleBoxAmount"
+        name="variations[1][amount]"
+        placeholder="Enter Amount"
+        min="0"
+        class="variation-amount"
+        value="<%= singleBoxVariation && singleBoxVariation.amount ? singleBoxVariation.amount : 0 %>"
+        required
+      />
+    </div>
+    <div class="variation-price" style="flex: 1; min-width: 150px;">
+      <label for="singleBoxPrice">Price</label>
+      <input
+        type="number"
+        id="singleBoxPrice"
+        name="variations[1][price]"
+        placeholder="Enter Price"
+        min="0"
+        step="0.01"
+        class="variation-price"
+        value="<%= singleBoxVariation && singleBoxVariation.price ? singleBoxVariation.price : 0 %>"
+        required
+      />
+    </div>
+    <div class="variation-discount" style="flex: 1; min-width: 150px;">
+      <label for="singleBoxDiscount">Discount %</label>
+      <select id="singleBoxDiscount" name="variations[1][discount]" required>
+        <option value="0" <%= (singleBoxVariation && singleBoxVariation.discount === '0') ? 'selected' : '' %>>0%</option>
+        <option value="5" <%= (singleBoxVariation && singleBoxVariation.discount === '5') ? 'selected' : '' %>>5%</option>
+        <option value="10" <%= (singleBoxVariation && singleBoxVariation.discount === '10') ? 'selected' : '' %>>10%</option>
+      </select>
+    </div>
+  </div>
+  
+  <!-- Custom variations container -->
+  <div id="custom-variations-container">
+    <!-- สร้าง custom variations ที่มีอยู่จาก backend -->
+    <% if (typeof customVariations !== 'undefined' && customVariations.length > 0) { %>
+      <% customVariations.forEach((variation, index) => { %>
+        <div class="variation-row custom-variation-row" style="display: flex; gap: 15px; margin-bottom: 10px; flex-wrap: wrap; align-items: flex-end;">
+          <div class="variation-name" style="flex: 1; min-width: 170px; width: 20%;">
+            <label>Variation Name</label>
+            <input
+              type="text"
+              id="variationName<%= index + 2 %>"
+              name="variations[<%= index + 2 %>][name]"
+              value="<%= variation.name %>"
+              placeholder="Enter Variation Name"
+              class="variation-name-input"
+              style="width: 100%; height: 38px; padding: 8px 12px; box-sizing: border-box;"
+              required
+            />
+            <input type="hidden" name="variations[<%= index + 2 %>][variation_id]" value="<%= variation.variation_id %>">
+          </div>
+          <div class="variation-amount" style="flex: 1; min-width: 150px; width: 25%;">
+            <label>Amount</label>
+            <input
+              type="number"
+              id="variationAmount<%= index + 2 %>"
+              name="variations[<%= index + 2 %>][amount]"
+              value="<%= variation.amount || 0 %>"
+              placeholder="Enter Amount"
+              min="0"
+              class="variation-amount"
+              style="width: 100%; height: 38px; padding: 8px 12px; box-sizing: border-box;"
+              required
+            />
+          </div>
+          <div class="variation-price" style="flex: 1; min-width: 150px; width: 25%;">
+            <label>Price</label>
+            <input
+              type="number"
+              id="variationPrice<%= index + 2 %>"
+              name="variations[<%= index + 2 %>][price]"
+              value="<%= variation.price || 0 %>"
+              placeholder="Enter Price"
+              min="0"
+              step="0.01"
+              class="variation-price"
+              style="width: 100%; height: 38px; padding: 8px 12px; box-sizing: border-box;"
+              required
+            />
+          </div>
+          <div class="variation-discount" style="flex: 1; min-width: 150px; width: 25%;">
+            <label>Discount %</label>
+            <select
+              id="variationDiscount<%= index + 2 %>"
+              name="variations[<%= index + 2 %>][discount]"
+              style="width: 100%; height: 38px; padding: 8px 12px; box-sizing: border-box;"
+              required
+            >
+              <option value="0" <%= variation.discount === '0' ? 'selected' : '' %>>0%</option>
+              <option value="5" <%= variation.discount === '5' ? 'selected' : '' %>>5%</option>
+              <option value="10" <%= variation.discount === '10' ? 'selected' : '' %>>10%</option>
+            </select>
+          </div>
+          <div class="remove-variation" style="flex: 0 0 30px;">
+            <button type="button" class="remove-variation-btn" style="background: none; border: none; color: #ff4757; cursor: pointer;">
+              <span class="iconify" data-icon="mdi:close-circle" data-width="20" data-height="20"></span>
+            </button>
+          </div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+  
+  <!-- Add more variation button -->
+  <button type="button" id="add-variation" class="add-variation-btn" style="background-color: #f0f0f0; border: 1px solid #ddd; border-radius: 4px; padding: 8px 12px; margin-top: 10px; cursor: pointer; display: flex; align-items: center; font-size: 14px;">
+    <span class="iconify" data-icon="mdi:plus" data-width="18" data-height="18" style="margin-right: 5px;"></span>
+    Add Other Variation
+  </button>
+</div>
+
+</div>
+</div>
+<div class="form-actions">
+  <button type="submit" id="saveButton" class="save-btn">Save</button>
+  <button type="button" id="cancelButton" class="cancel-btn">Cancel</button>
+  
+</div>
+</form>
+</div>
+    </main>
+
+  
+<script>
+// Toggle mobile menu
+function toggleMenu() {
+  const menu = document.getElementById("mobileMenu");
+  menu.classList.toggle("active");
+  document.body.style.overflow = menu.classList.contains("active")
+    ? "hidden"
+    : "auto";
+}
+
+// Logout function
+function logout() {
+  fetch("/logout", { method: "POST" })
+    .then((response) => response.json())
+    .then((data) => {
+      if (data.success) {
+        window.location.href = data.redirect;
+      } else {
+        alert("Logout failed.");
+      }
+    })
+    .catch((error) => {
+      console.error("Error during logout:", error);
+    });
+}
+
+// Function to handle image upload for any placeholder
+function handleImageUpload(e, placeholder, inputId, containsOverlayText = false) {
+  console.log('Handling image upload for:', e.target.name);
+  
+  if (e.target.files.length > 0) {
+    const file = e.target.files[0];
+    const reader = new FileReader();
+    
+    // เก็บชื่อ input เดิมไว้
+    const originalInputName = e.target.name;
+    console.log('Original input name:', originalInputName);
+    
+    // แสดง loading spinner
+    const spinner = document.createElement('div');
+    spinner.className = 'loading-spinner';
+    spinner.innerHTML = `<span class="iconify" data-icon="mdi:loading" data-width="32" data-height="32" style="color: #5D3FD3"></span>`;
+    placeholder.appendChild(spinner);
+    
+    reader.onload = function (event) {
+      // ลบ spinner
+      placeholder.querySelector('.loading-spinner')?.remove();
+      
+      // ถ้ามีรูปเดิมอยู่แล้ว ให้ลบออก
+      const existingImages = placeholder.querySelectorAll('img');
+      existingImages.forEach(img => img.remove());
+      
+      // เพิ่มรูปใหม่
+      const img = document.createElement("img");
+      img.src = event.target.result;
+      img.alt = "Uploaded Image";
+      img.classList.add('fade-in');
+
+      // ตรวจสอบว่าเป็นรูป description หรือไม่ แล้วปรับแต่งสไตล์ให้ต่างกัน
+      if (originalInputName === "product_description") {
+        img.style.maxWidth = "350px";
+        img.style.maxHeight = "280px";
+        img.style.objectFit = "contain";
+        img.style.margin = "0 auto";
+      } else {
+        img.style.width = "100%";
+        img.style.height = "100%";
+        img.style.objectFit = "cover";
+      }
+      
+      placeholder.appendChild(img);
+      
+      // เพิ่ม flag เพื่อบอกว่ามีการเปลี่ยนแปลงรูปภาพ
+      const changeFlag = document.createElement("input");
+      changeFlag.type = "hidden";
+      changeFlag.name = `changed_${originalInputName}`;
+      changeFlag.value = "true";
+      placeholder.appendChild(changeFlag);
+      
+      // แสดงข้อความแจ้งเตือนการอัปโหลดสำเร็จ
+      showNotification('Image uploaded successfully!', 'success');
+    };
+    
+    reader.onerror = function() {
+      // ลบ spinner
+      placeholder.querySelector('.loading-spinner')?.remove();
+      showNotification('Failed to load image. Please try again.', 'error');
+    };
+    
+    reader.readAsDataURL(file);
+  }
+}
+
+// Function to show notification
+function showNotification(message, type = 'info') {
+  // ตรวจสอบว่ามี notification container หรือไม่
+  let container = document.getElementById('notification-container');
+  
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'notification-container';
+    container.style.position = 'fixed';
+    container.style.top = '20px';
+    container.style.right = '20px';
+    container.style.zIndex = '9999';
+    document.body.appendChild(container);
+  }
+  
+  // สร้าง notification
+  const notification = document.createElement('div');
+  notification.className = `notification notification-${type} fade-in`;
+  notification.style.backgroundColor = type === 'success' ? '#52AC56' : type === 'error' ? '#ff4757' : '#5D3FD3';
+  notification.style.color = 'white';
+  notification.style.padding = '12px 20px';
+  notification.style.borderRadius = '8px';
+  notification.style.marginBottom = '10px';
+  notification.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+  notification.style.display = 'flex';
+  notification.style.alignItems = 'center';
+  notification.style.justifyContent = 'space-between';
+  notification.style.minWidth = '250px';
+  notification.style.transition = 'all 0.3s ease';
+  
+  // Icon based on type
+  let icon = '';
+  if (type === 'success') {
+    icon = '<span class="iconify" data-icon="mdi:check-circle" data-width="20" data-height="20"></span>';
+  } else if (type === 'error') {
+    icon = '<span class="iconify" data-icon="mdi:alert-circle" data-width="20" data-height="20"></span>';
+  } else {
+    icon = '<span class="iconify" data-icon="mdi:information" data-width="20" data-height="20"></span>';
+  }
+  
+  notification.innerHTML = `
+    <div style="display: flex; align-items: center; gap: 10px;">
+      ${icon}
+      <span>${message}</span>
+    </div>
+    <button style="background: none; border: none; color: white; cursor: pointer; margin-left: 15px;">
+      <span class="iconify" data-icon="mdi:close" data-width="16" data-height="16"></span>
+    </button>
+  `;
+  
+  // เพิ่ม notification เข้าไปใน container
+  container.appendChild(notification);
+  
+  // เพิ่ม event listener สำหรับปุ่มปิด
+  const closeButton = notification.querySelector('button');
+  closeButton.addEventListener('click', () => {
+    notification.style.opacity = '0';
+    notification.style.transform = 'translateX(100%)';
+    setTimeout(() => {
+      notification.remove();
+    }, 300);
+  });
+  
+  // ลบ notification หลังจาก 4 วินาที
+  setTimeout(() => {
+    notification.style.opacity = '0';
+    notification.style.transform = 'translateX(100%)';
+    setTimeout(() => {
+      notification.remove();
+    }, 300);
+  }, 4000);
+}
+
+// Function to setup drag-and-drop functionality
+function setupDragAndDrop(placeholder, inputElement) {
+  // Highlight effect เมื่อลากไฟล์มาวาง
+  placeholder.addEventListener("dragover", function (e) {
+    e.preventDefault();
+    this.classList.add("drag-over");
+  });
+  
+  placeholder.addEventListener("dragleave", function () {
+    this.classList.remove("drag-over");
+  });
+  
+  placeholder.addEventListener("drop", function (e) {
+    e.preventDefault();
+    this.classList.remove("drag-over");
+    
+    if (e.dataTransfer.files.length > 0) {
+      inputElement.files = e.dataTransfer.files;
+      const event = new Event("change", { bubbles: true });
+      inputElement.dispatchEvent(event);
+      
+      // แสดง ripple effect
+      const rect = this.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      
+      const ripple = document.createElement('div');
+      ripple.className = 'ripple';
+      ripple.style.position = 'absolute';
+      ripple.style.width = '10px';
+      ripple.style.height = '10px';
+      ripple.style.background = 'rgba(93, 63, 211, 0.3)';
+      ripple.style.borderRadius = '50%';
+      ripple.style.transformOrigin = 'center';
+      ripple.style.pointerEvents = 'none';
+      ripple.style.left = `${x}px`;
+      ripple.style.top = `${y}px`;
+      ripple.style.animation = 'ripple 0.6s ease-out forwards';
+      
+      this.style.position = 'relative';
+      this.style.overflow = 'hidden';
+      this.appendChild(ripple);
+      
+      setTimeout(() => {
+        ripple.remove();
+      }, 600);
+    }
+  });
+}
+
+// CSS for ripple animation
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes ripple {
+    0% {
+      transform: scale(0);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(40);
+      opacity: 0;
+    }
+  }
+  
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  
+  @keyframes slideIn {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+  
+  .loading-spinner .iconify {
+    animation: spin 1s linear infinite;
+  }
+  
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  
+  .image-placeholder img {
+    animation: fadeIn 0.3s ease;
+  }
+  
+  .custom-variation-row {
+    animation: slideIn 0.3s ease;
+  }
+  
+  .shake {
+    animation: shake 0.5s ease;
+  }
+  
+  .pulse-effect {
+    animation: pulse 0.5s ease;
+  }
+`;
+document.head.appendChild(style);
+
+// Function to count thumbnails
+function countThumbnails() {
+  // นับจำนวน thumbnails ที่มีอยู่แล้วและที่กำลังจะเพิ่มใหม่
+  const existingThumbnails = document.querySelectorAll('.thumbnail-placeholder').length;
+  const newThumbnailInputs = document.querySelectorAll('input[name="new_product_image"]');
+  
+  let countNewThumbnails = 0;
+  newThumbnailInputs.forEach(input => {
+    if (input.files && input.files.length > 0) {
+      countNewThumbnails++;
+    }
+  });
+  
+  return existingThumbnails + countNewThumbnails;
+}
+
+// Add new thumbnail functionality
+// แก้ไขฟังก์ชัน addNewThumbnail ให้เพิ่มข้อมูลที่จำเป็นสำหรับการบันทึก
+function addNewThumbnail(src) {
+  const thumbnailsContainer = document.querySelector('.product-images-container');
+  const addNewImagePlaceholder = document.getElementById('add-new-image-placeholder').parentNode;
+  
+  // ตรวจสอบจำนวนรูปปัจจุบัน
+  const currentThumbnails = thumbnailsContainer.querySelectorAll('.thumbnail-placeholder').length;
+  
+  if (currentThumbnails >= 5) {
+    showNotification('You can upload a maximum of 5 images only.', 'error');
+    
+    const addButton = document.getElementById('add-new-image-placeholder');
+    addButton.classList.add('shake');
+    setTimeout(() => {
+      addButton.classList.remove('shake');
+    }, 500);
+    
+    return null;
+  }
+
+  // สร้าง container สำหรับ thumbnail ใหม่
+  const container = document.createElement('div');
+  container.className = 'product-image-upload';
+  
+  const placeholder = document.createElement('div');
+  placeholder.className = 'image-placeholder thumbnail-placeholder';
+  placeholder.style.animation = 'slideIn 0.3s ease';
+  
+  if (src) {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = "Product Thumbnail";
+    img.style.width = "100%";
+    img.style.height = "100%";
+    img.style.objectFit = "cover";
+    placeholder.appendChild(img);
+  }
+  
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.name = 'new_product_image';  // ตรงกับที่ backend คาดหวัง
+  fileInput.accept = 'image/*';
+  fileInput.style.display = 'none';
+  
+  const inputId = 'new-thumb-' + Date.now();
+  fileInput.id = inputId;
+  
+  // เพิ่มฟิลด์ที่แสดงว่ามีการเปลี่ยนแปลง
+  const changeFlag = document.createElement('input');
+  changeFlag.type = 'hidden';
+  changeFlag.name = 'file_changed_new_product_image';
+  changeFlag.value = 'true';
+  placeholder.appendChild(changeFlag);
+  
+  fileInput.addEventListener('change', function(e) {
+    handleImageUpload(e, placeholder, inputId, false);
+    // ตั้งค่า flag เมื่อมีการเปลี่ยนแปลง
+    changeFlag.value = 'true';
+  });
+  
+  placeholder.appendChild(fileInput);
+  container.appendChild(placeholder);
+  
+  placeholder.addEventListener('click', function() {
+    fileInput.click();
+  });
+  
+  setupDragAndDrop(placeholder, fileInput);
+  
+  thumbnailsContainer.insertBefore(container, addNewImagePlaceholder);
+  console.log("New thumbnail added with input name:", fileInput.name);
+  
+  return container;
+}
+
+// Document ready function
+document.addEventListener("DOMContentLoaded", function () {
+  console.log('DOM fully loaded and parsed');
+  
+  // Apply fadeIn animation to the product container
+  const productContainer = document.querySelector('.product-container');
+  if (productContainer) {
+    productContainer.classList.add('fade-in');
+  }
+  
+  // Apply animation to form groups
+  const formGroups = document.querySelectorAll('.form-group');
+  formGroups.forEach((group, index) => {
+    group.style.animationDelay = `${index * 0.05}s`;
+    group.classList.add('fade-in');
+  });
+  
+  // ฟังก์ชันตรวจสอบฟอร์มก่อนส่ง
+  const productForm = document.getElementById("productForm");
+  if (productForm) {
+    productForm.addEventListener("submit", function(e) {
+      console.log('Form submission initiated');
+      
+      // ตรวจสอบไฟล์ที่อัพโหลด
+      const fileInputs = document.querySelectorAll('input[type="file"]');
+      fileInputs.forEach(input => {
+        if (input.files.length > 0) {
+          console.log('Found file in input:', input.name, 'file name:', input.files[0].name);
+          // สร้าง hidden input เพื่อแจ้งว่ามีการเปลี่ยนไฟล์
+          const hiddenInput = document.createElement('input');
+          hiddenInput.type = 'hidden';
+          hiddenInput.name = 'file_changed_' + input.name;
+          hiddenInput.value = 'true';
+          productForm.appendChild(hiddenInput);
+        }
+      });
+      
+      // แสดง loading ระหว่างการส่งฟอร์ม
+      const saveButton = document.getElementById('saveButton');
+      if (saveButton) {
+        saveButton.disabled = true;
+        saveButton.innerHTML = `
+          <span class="iconify" data-icon="mdi:loading" data-width="20" data-height="20" style="animation: spin 1s linear infinite;"></span>
+          Saving...
+        `;
+      }
+    });
+  }
+  
+  // Cancel button
+  const cancelButton = document.getElementById("cancelButton");
+  if (cancelButton) {
+    cancelButton.addEventListener("click", function() {
+      // ยืนยันก่อนยกเลิก
+      if (confirm('Are you sure you want to cancel? All unsaved changes will be lost.')) {
+        window.location.href = "/admin/product-backend";
+      }
+    });
+  }
+  
+  // Main product image
+  const productImageContainer = document.getElementById("productImageContainer");
+  const productImageUpload = document.getElementById("product-image-upload");
+  
+  if (productImageContainer && productImageUpload) {
+    productImageContainer.addEventListener("click", function () {
+      productImageUpload.click();
+    });
+    
+    productImageUpload.addEventListener("change", function (e) {
+      if (e.target.files.length > 0) {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        
+        // แสดง loading spinner
+        const spinner = document.createElement('div');
+        spinner.className = 'loading-spinner';
+        spinner.innerHTML = `<span class="iconify" data-icon="mdi:loading" data-width="32" data-height="32" style="color: #5D3FD3"></span>`;
+        productImageContainer.appendChild(spinner);
+        
+        reader.onload = function (event) {
+          // ลบ spinner
+          productImageContainer.querySelector('.loading-spinner')?.remove();
+          
+          const productImage = document.getElementById("productImage");
+          productImage.src = event.target.result;
+          productImage.classList.add('fade-in');
+          
+          // แสดงข้อความแจ้งเตือนการอัปโหลดสำเร็จ
+          showNotification('Main product image updated!', 'success');
+        };
+        
+        reader.onerror = function() {
+          // ลบ spinner
+          productImageContainer.querySelector('.loading-spinner')?.remove();
+          showNotification('Failed to load image. Please try again.', 'error');
+        };
+        
+        reader.readAsDataURL(file);
+      }
+    });
+    
+    setupDragAndDrop(productImageContainer, productImageUpload);
+  }
+  
+  // Process existing thumbnails
+  const thumbnailPlaceholders = document.querySelectorAll('.thumbnail-placeholder');
+  thumbnailPlaceholders.forEach((placeholder, index) => {
+    const inputId = `product-desc-image-${index + 1}`;
+    const fileInput = document.getElementById(inputId);
+    
+    if (placeholder && fileInput) {
+      placeholder.addEventListener("click", function() {
+        fileInput.click();
+      });
+      
+      fileInput.addEventListener("change", function(e) {
+        handleImageUpload(e, placeholder, inputId, false);
+      });
+      
+      setupDragAndDrop(placeholder, fileInput);
+    }
+  });
+  
+  // Add New Image button
+  const addNewImagePlaceholder = document.getElementById('add-new-image-placeholder');
+  const addNewProductImage = document.getElementById('add-new-product-image');
+  
+  if (addNewImagePlaceholder && addNewProductImage) {
+    addNewImagePlaceholder.addEventListener('click', function() {
+      // ตรวจสอบว่ามีรูปครบ 5 รูปหรือยัง
+      const totalThumbnails = document.querySelectorAll('.thumbnail-placeholder').length;
+      if (totalThumbnails >= 5) {
+        showNotification('You can upload a maximum of 5 images only.', 'error');
+        
+        // เพิ่ม effect สั่น
+        addNewImagePlaceholder.classList.add('shake');
+        setTimeout(() => {
+          addNewImagePlaceholder.classList.remove('shake');
+        }, 500);
+        
+        return;
+      }
+      
+      addNewProductImage.click();
+    });
+    
+    addNewProductImage.addEventListener('change', function(e) {
+      if (e.target.files.length > 0) {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        
+        reader.onload = function(event) {
+          // Add a new thumbnail with the image
+          addNewThumbnail(event.target.result);
+          
+          // Reset input to allow selecting the same file again
+          addNewProductImage.value = '';
+          
+          // แสดงข้อความแจ้งเตือนการอัปโหลดสำเร็จ
+          showNotification('New thumbnail added!', 'success');
+        };
+        
+        reader.readAsDataURL(file);
+      }
+    });
+    
+    setupDragAndDrop(addNewImagePlaceholder, addNewProductImage);
+  }
+  
+  // Product description image
+  const descriptionPlaceholder = document.getElementById('product-description-placeholder');
+  const descriptionImageUpload = document.getElementById('product-description-image');
+  
+  if (descriptionPlaceholder && descriptionImageUpload) {
+    descriptionPlaceholder.addEventListener('click', function() {
+      descriptionImageUpload.click();
+    });
+    
+    descriptionImageUpload.addEventListener('change', function(e) {
+      handleImageUpload(e, descriptionPlaceholder, 'product-description-image', false);
+    });
+    
+    setupDragAndDrop(descriptionPlaceholder, descriptionImageUpload);
+  }
+  
+  // Make sure all divs with the 'image-upload-prompt' class have the correct text
+  document.querySelectorAll('.image-upload-prompt').forEach(prompt => {
+    prompt.textContent = 'Click or drag image to change';
+  });
+});
+
+// Add variations functionality
+// ในไฟล์ products-backend-edit.ejs ให้แก้ไขส่วนของ Variation Types and Amounts
+// เพิ่มโค้ดนี้เข้าไปในส่วนของการแสดงผล variations
+
+document.addEventListener('DOMContentLoaded', function() {
+  // ค่า variation ที่กำหนดไว้แน่นอน (Fixed variations)
+  const wholeSetInput = document.getElementById('wholeSetAmount');
+  const wholeSetPrice = document.getElementById('wholeSetPrice');
+  const wholeSetDiscount = document.getElementById('wholeSetDiscount');
+  
+  const singleBoxInput = document.getElementById('singleBoxAmount');
+  const singleBoxPrice = document.getElementById('singleBoxPrice');
+  const singleBoxDiscount = document.getElementById('singleBoxDiscount');
+  
+  // ตรวจสอบว่ามีข้อมูล variations ที่ Backend ส่งมาหรือไม่
+  if (typeof variations !== 'undefined' && variations.length > 0) {
+    // ดึงข้อมูล variation สำหรับ Whole set
+    const wholeSetVariation = variations.find(v => v.variation_value === 'Whole set');
+    if (wholeSetVariation) {
+      wholeSetInput.value = wholeSetVariation.stock_quantity || 0;
+      wholeSetPrice.value = wholeSetVariation.price || 0;
+      wholeSetDiscount.value = wholeSetVariation.discount_percentage || '0';
+    }
+    
+    // ดึงข้อมูล variation สำหรับ Single Box
+    const singleBoxVariation = variations.find(v => v.variation_value === 'Single Box');
+    if (singleBoxVariation) {
+      singleBoxInput.value = singleBoxVariation.stock_quantity || 0;
+      singleBoxPrice.value = singleBoxVariation.price || 0;
+      singleBoxDiscount.value = singleBoxVariation.discount_percentage || '0';
+    }
+    
+    // ดึงข้อมูล variations อื่นๆ ที่ไม่ใช่ Whole set และ Single Box
+    const otherVariations = variations.filter(v => 
+      v.variation_value !== 'Whole set' && 
+      v.variation_value !== 'Single Box'
+    );
+    
+    // เพิ่ม variations อื่นๆ เข้าไปในฟอร์ม
+    const customVariationsContainer = document.getElementById('custom-variations-container');
+    
+    otherVariations.forEach((variation, index) => {
+      addCustomVariation(
+        customVariationsContainer, 
+        variation.variation_id, 
+        variation.variation_value,
+        variation.stock_quantity,
+        variation.price,
+        variation.discount_percentage
+      );
+    });
+  }
+  
+  // จัดการปุ่มเพิ่ม variation
+  const addVariationBtn = document.getElementById('add-variation');
+  const customVariationsContainer = document.getElementById('custom-variations-container');
+  
+  addVariationBtn.addEventListener('click', function() {
+    // สร้าง variation ใหม่โดยไม่มีข้อมูลเริ่มต้น (เป็น variation ว่างๆ)
+    addCustomVariation(customVariationsContainer);
+    
+    // เพิ่ม effect พัลส์
+    this.classList.add('pulse-effect');
+    setTimeout(() => {
+      this.classList.remove('pulse-effect');
+    }, 500);
+    
+    // แสดงการแจ้งเตือน
+    showNotification('New variation added!', 'success');
+    
+    // เลื่อนไปที่ variation ที่เพิ่มใหม่
+    const newVariation = customVariationsContainer.querySelector('.custom-variation-row:last-child');
+    if (newVariation) {
+      setTimeout(() => {
+        newVariation.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
+    }
+  });
+});
+
+// ฟังก์ชันสร้าง custom variation
+function addCustomVariation(container, variationId = null, name = '', amount = 0, price = 0, discount = '0') {
+  // นับจำนวน variations ที่มีอยู่เพื่อกำหนด index
+  const variationIndex = 2 + document.querySelectorAll('.custom-variation-row').length;
+  
+  // สร้าง element สำหรับ custom variation
+  const variationRow = document.createElement('div');
+  variationRow.className = 'variation-row custom-variation-row';
+  variationRow.style.display = 'flex';
+  variationRow.style.gap = '15px';
+  variationRow.style.marginBottom = '10px';
+  variationRow.style.flexWrap = 'wrap';
+  variationRow.style.alignItems = 'flex-end';
+  
+  // สร้าง HTML สำหรับ variation row
+  variationRow.innerHTML = `
+    <div class="variation-name" style="flex: 1; min-width: 170px; width: 20%;">
+      <label>Variation Name</label>
+      <input
+        type="text"
+        id="variationName${variationIndex}"
+        name="variations[${variationIndex}][name]"
+        value="${name}"
+        placeholder="Enter Variation Name"
+        class="variation-name-input"
+        style="width: 100%; height: 38px; padding: 8px 12px; box-sizing: border-box;"
+        required
+      />
+      ${variationId ? `<input type="hidden" name="variations[${variationIndex}][variation_id]" value="${variationId}">` : ''}
+    </div>
+    <div class="variation-amount" style="flex: 1; min-width: 150px; width: 25%;">
+      <label>Amount</label>
+      <input
+        type="number"
+        id="variationAmount${variationIndex}"
+        name="variations[${variationIndex}][amount]"
+        value="${amount}"
+        placeholder="Enter Amount"
+        min="0"
+        class="variation-amount"
+        style="width: 100%; height: 38px; padding: 8px 12px; box-sizing: border-box;"
+        required
+      />
+    </div>
+    <div class="variation-price" style="flex: 1; min-width: 150px; width: 25%;">
+      <label>Price</label>
+      <input
+        type="number"
+        id="variationPrice${variationIndex}"
+        name="variations[${variationIndex}][price]"
+        value="${price}"
+        placeholder="Enter Price"
+        min="0"
+        step="0.01"
+        class="variation-price"
+        style="width: 100%; height: 38px; padding: 8px 12px; box-sizing: border-box;"
+        required
+      />
+    </div>
+    <div class="variation-discount" style="flex: 1; min-width: 150px; width: 25%;">
+      <label>Discount %</label>
+      <select
+        id="variationDiscount${variationIndex}"
+        name="variations[${variationIndex}][discount]"
+        style="width: 100%; height: 38px; padding: 8px 12px; box-sizing: border-box;"
+        required
+      >
+        <option value="0" ${discount === '0' ? 'selected' : ''}>0%</option>
+        <option value="5" ${discount === '5' ? 'selected' : ''}>5%</option>
+        <option value="10" ${discount === '10' ? 'selected' : ''}>10%</option>
+      </select>
+    </div>
+    <div class="remove-variation" style="flex: 0 0 30px;">
+      <button type="button" class="remove-variation-btn" style="background: none; border: none; color: #ff4757; cursor: pointer;">
+        <span class="iconify" data-icon="mdi:close-circle" data-width="20" data-height="20"></span>
+      </button>
+    </div>
+  `;
+  
+  // เพิ่ม variation row เข้าไปในคอนเทนเนอร์
+  container.appendChild(variationRow);
+  
+  // เพิ่ม event listener สำหรับปุ่มลบ
+  const removeBtn = variationRow.querySelector('.remove-variation-btn');
+  removeBtn.addEventListener('click', function() {
+    // เพิ่ม effect fade out
+    variationRow.style.transition = 'all 0.3s ease';
+    variationRow.style.opacity = '0';
+    variationRow.style.transform = 'translateY(10px)';
+    
+    setTimeout(() => {
+      variationRow.remove();
+    }, 300);
+  });
+}
+  
+// Handle form submission to ensure at least one variation has an amount
+const productForm = document.getElementById('productForm');
+if (productForm) {
+  productForm.addEventListener('submit', function(e) {
+    const variationAmounts = document.querySelectorAll('.variation-amount');
+    let hasAmount = false;
+    
+    variationAmounts.forEach(input => {
+      if (input.value && parseInt(input.value) > 0) {
+        hasAmount = true;
+      }
+    });
+    
+    if (!hasAmount) {
+      e.preventDefault();
+      showNotification('Please enter an amount for at least one variation', 'error');
+      
+      // Highlight the amount inputs
+      variationAmounts.forEach(input => {
+        if (!input.value || parseInt(input.value) <= 0) {
+          input.style.borderColor = '#ff4757';
+          input.style.backgroundColor = '#fff5f5';
+          input.classList.add('shake');
+          
+          setTimeout(() => {
+            input.classList.remove('shake');
+          }, 500);
+          
+          // Reset styles after animation
+          input.addEventListener('focus', function() {
+            this.style.borderColor = '';
+            this.style.backgroundColor = '';
+          });
+        }
+      });
+    }
+  });
+}
+
+// ฟังก์ชันสำหรับจัดการการลบ custom variations
+document.addEventListener('DOMContentLoaded', function() {
+  // ตัวแปรสำหรับเก็บ ID ของ variations ที่จะลบ
+  const variationsToDelete = [];
+  const variationsToDeleteInput = document.getElementById('variations_to_delete');
+  
+  // ฟังก์ชันสำหรับจัดการการลบ variation
+  function handleVariationRemoval(button) {
+    // ค้นหาแถวที่มีปุ่มนี้
+    const variationRow = button.closest('.custom-variation-row');
+    if (variationRow) {
+      // ค้นหา input field ที่เก็บ variation_id
+      const variationIdInput = variationRow.querySelector('input[name$="[variation_id]"]');
+      
+      if (variationIdInput && variationIdInput.value) {
+        // เพิ่ม variation_id เข้าในรายการที่ต้องการลบ
+        variationsToDelete.push(variationIdInput.value);
+        
+        // อัปเดตค่าใน hidden input
+        variationsToDeleteInput.value = variationsToDelete.join(',');
+        
+        console.log('เพิ่ม variation_id เข้าในรายการที่จะลบ:', variationIdInput.value);
+        console.log('รายการ variation_id ที่จะลบทั้งหมด:', variationsToDeleteInput.value);
+        
+        // แสดงการแจ้งเตือน
+        showNotification('Variation will be deleted upon saving', 'info');
+      }
+      
+      // เพิ่ม effect fade out
+      variationRow.style.transition = 'all 0.3s ease';
+      variationRow.style.opacity = '0';
+      variationRow.style.transform = 'translateY(10px)';
+      
+      setTimeout(() => {
+        // ลบแถวออกจาก DOM
+        variationRow.remove();
+      }, 300);
+    }
+  }
+  
+  // เพิ่ม event listener ให้กับปุ่มลบ variation ที่มีอยู่แล้ว
+  document.querySelectorAll('.remove-variation-btn').forEach(button => {
+    // ลบ event listener เดิมที่อาจจะมีอยู่แล้ว (เพื่อป้องกันการทำงานซ้ำซ้อน)
+    button.replaceWith(button.cloneNode(true));
+    
+    // เพิ่ม event listener ใหม่
+    document.querySelectorAll('.remove-variation-btn').forEach(newButton => {
+      newButton.addEventListener('click', function() {
+        handleVariationRemoval(this);
+      });
+    });
+  });
+  
+  // แทนที่ฟังก์ชัน addCustomVariation เดิม
+  window.addCustomVariation = function(container, variationId = null, name = '', amount = 0, price = 0, discount = '0') {
+    // นับจำนวน variations ที่มีอยู่เพื่อกำหนด index
+    const variationIndex = 2 + document.querySelectorAll('.custom-variation-row').length;
+    
+    // สร้าง element สำหรับ custom variation
+    const variationRow = document.createElement('div');
+    variationRow.className = 'variation-row custom-variation-row';
+    variationRow.style.display = 'flex';
+    variationRow.style.gap = '15px';
+    variationRow.style.marginBottom = '10px';
+    variationRow.style.flexWrap = 'wrap';
+    variationRow.style.alignItems = 'flex-end';
+    variationRow.style.animation = 'slideIn 0.3s ease';
+    
+    // สร้าง HTML สำหรับ variation row
+    variationRow.innerHTML = `
+      <div class="variation-name" style="flex: 1; min-width: 170px; width: 20%;">
+        <label>Variation Name</label>
+        <input
+          type="text"
+          id="variationName${variationIndex}"
+          name="variations[${variationIndex}][name]"
+          value="${name}"
+          placeholder="Enter Variation Name"
+          class="variation-name-input"
+          style="width: 100%; height: 38px; padding: 8px 12px; box-sizing: border-box;"
+          required
+        />
+        ${variationId ? `<input type="hidden" name="variations[${variationIndex}][variation_id]" value="${variationId}">` : ''}
+      </div>
+      <div class="variation-amount" style="flex: 1; min-width: 150px; width: 25%;">
+        <label>Amount</label>
+        <input
+          type="number"
+          id="variationAmount${variationIndex}"
+          name="variations[${variationIndex}][amount]"
+          value="${amount}"
+          placeholder="Enter Amount"
+          min="0"
+          class="variation-amount"
+          style="width: 100%; height: 38px; padding: 8px 12px; box-sizing: border-box;"
+          required
+        />
+      </div>
+      <div class="variation-price" style="flex: 1; min-width: 150px; width: 25%;">
+        <label>Price</label>
+        <input
+          type="number"
+          id="variationPrice${variationIndex}"
+          name="variations[${variationIndex}][price]"
+          value="${price}"
+          placeholder="Enter Price"
+          min="0"
+          step="0.01"
+          class="variation-price"
+          style="width: 100%; height: 38px; padding: 8px 12px; box-sizing: border-box;"
+          required
+        />
+      </div>
+      <div class="variation-discount" style="flex: 1; min-width: 150px; width: 25%;">
+        <label>Discount %</label>
+        <select
+          id="variationDiscount${variationIndex}"
+          name="variations[${variationIndex}][discount]"
+          style="width: 100%; height: 38px; padding: 8px 12px; box-sizing: border-box;"
+          required
+        >
+          <option value="0" ${discount === '0' ? 'selected' : ''}>0%</option>
+          <option value="5" ${discount === '5' ? 'selected' : ''}>5%</option>
+          <option value="10" ${discount === '10' ? 'selected' : ''}>10%</option>
+        </select>
+      </div>
+      <div class="remove-variation" style="flex: 0 0 30px;">
+        <button type="button" class="remove-variation-btn" style="background: none; border: none; color: #ff4757; cursor: pointer;">
+          <span class="iconify" data-icon="mdi:close-circle" data-width="20" data-height="20"></span>
+        </button>
+      </div>
+    `;
+    
+    // เพิ่ม variation row เข้าไปในคอนเทนเนอร์
+    container.appendChild(variationRow);
+    
+    // Focus the first input for better UX
+    setTimeout(() => {
+      const firstInput = variationRow.querySelector('input.variation-name-input');
+      if (firstInput) {
+        firstInput.focus();
+      }
+    }, 300);
+    
+    // เพิ่ม event listener สำหรับปุ่มลบ
+    const removeBtn = variationRow.querySelector('.remove-variation-btn');
+    removeBtn.addEventListener('click', function() {
+      handleVariationRemoval(this);
+    });
+    
+    return variationRow;
+  };
+});
+
+// ระบบซิงค์รูปภาพระหว่างรูปหลักและรูป Thumbnail แรก
+document.addEventListener("DOMContentLoaded", function() {
+    console.log("Initializing image sync system...");
+    
+    // อ้างอิงรูปหลัก
+    const productImageContainer = document.getElementById("productImageContainer");
+    const productImage = document.getElementById("productImage");
+    const productImageUpload = document.getElementById("product-image-upload");
+    
+    // อ้างอิงคอนเทนเนอร์ของ thumbnails
+    const thumbnailsContainer = document.querySelector('.product-images-container');
+    
+    // ตรวจสอบองค์ประกอบที่จำเป็น
+    if (!productImageContainer || !productImage || !productImageUpload || !thumbnailsContainer) {
+        console.error("Missing required elements for image sync");
+        return;
+    }
+    
+    console.log("Required elements found");
+    
+    // หาหรือสร้าง thumbnail แรก
+    let firstThumbnailContainer = thumbnailsContainer.querySelector('.product-image-upload:first-child');
+    let firstThumbnailPlaceholder, firstThumbnailImg, firstThumbnailInput;
+    
+    // ถ้ามี thumbnail แรกอยู่แล้ว
+    if (firstThumbnailContainer) {
+        firstThumbnailPlaceholder = firstThumbnailContainer.querySelector('.thumbnail-placeholder');
+        firstThumbnailImg = firstThumbnailPlaceholder?.querySelector('img');
+        firstThumbnailInput = firstThumbnailPlaceholder?.querySelector('input[type="file"]');
+        
+        console.log("Found existing first thumbnail");
+    }
+    
+    // ถ้าไม่มี thumbnail แรก หรือองค์ประกอบไม่ครบ สร้างใหม่
+    if (!firstThumbnailContainer || !firstThumbnailPlaceholder || !firstThumbnailInput) {
+        console.log("Creating new first thumbnail");
+        
+        // สร้างคอนเทนเนอร์ใหม่
+        firstThumbnailContainer = document.createElement('div');
+        firstThumbnailContainer.className = 'product-image-upload';
+        
+        // สร้าง placeholder
+        firstThumbnailPlaceholder = document.createElement('div');
+        firstThumbnailPlaceholder.className = 'image-placeholder thumbnail-placeholder';
+        firstThumbnailPlaceholder.id = 'first-thumbnail-placeholder';
+        
+        // สร้าง input
+        firstThumbnailInput = document.createElement('input');
+        firstThumbnailInput.type = 'file';
+        firstThumbnailInput.name = 'new_product_image'; // ใช้ชื่อเดียวกับ thumbnails อื่นๆ
+        firstThumbnailInput.accept = 'image/*';
+        firstThumbnailInput.style.display = 'none';
+        firstThumbnailInput.id = 'first-thumbnail-input';
+        
+        // ถ้ามีรูปหลัก สร้างรูปสำหรับ thumbnail ด้วย
+        if (productImage && productImage.src && productImage.src !== "undefined" && !productImage.src.includes('default-product.png')) {
+            console.log("Using main image for new thumbnail");
+            firstThumbnailImg = document.createElement('img');
+            firstThumbnailImg.src = productImage.src;
+            firstThumbnailImg.alt = "Product Thumbnail";
+            firstThumbnailImg.style.width = "100%";
+            firstThumbnailImg.style.height = "100%";
+            firstThumbnailImg.style.objectFit = "cover";
+            firstThumbnailPlaceholder.appendChild(firstThumbnailImg);
+        }
+        
+        // ประกอบองค์ประกอบ
+        firstThumbnailPlaceholder.appendChild(firstThumbnailInput);
+        firstThumbnailContainer.appendChild(firstThumbnailPlaceholder);
+        
+        // แทรกที่ตำแหน่งแรกของ thumbnails container
+        if (thumbnailsContainer.firstChild) {
+            thumbnailsContainer.insertBefore(firstThumbnailContainer, thumbnailsContainer.firstChild);
+        } else {
+            thumbnailsContainer.appendChild(firstThumbnailContainer);
+        }
+        
+        console.log("First thumbnail created successfully");
+    }
+    
+    // ฟังก์ชันคัดลอกไฟล์ระหว่าง inputs
+    function copyFileToInput(sourceInput, targetInput) {
+        if (sourceInput.files && sourceInput.files.length > 0) {
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(sourceInput.files[0]);
+            targetInput.files = dataTransfer.files;
+            return true;
+        }
+        return false;
+    }
+    
+    // ฟังก์ชันเพิ่ม hidden field
+    function addHiddenField(container, name, value) {
+        let field = container.querySelector(`input[name="${name}"]`);
+        if (field) {
+            field.value = value;
+        } else {
+            field = document.createElement('input');
+            field.type = 'hidden';
+            field.name = name;
+            field.value = value;
+            container.appendChild(field);
+        }
+    }
+    
+    // ซิงค์เมื่ออัปโหลดรูปหลัก
+    productImageUpload.addEventListener("change", function(e) {
+        if (this._processingSync) return;
+        this._processingSync = true;
+        
+        console.log("Main image changed - syncing to first thumbnail");
+        
+        if (e.target.files.length > 0) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            
+            reader.onload = function(event) {
+                // อัปเดตรูป thumbnail แรก
+                if (!firstThumbnailImg) {
+                    firstThumbnailImg = document.createElement('img');
+                    firstThumbnailImg.alt = "Product Thumbnail";
+                    firstThumbnailImg.style.width = "100%";
+                    firstThumbnailImg.style.height = "100%";
+                    firstThumbnailImg.style.objectFit = "cover";
+                    firstThumbnailPlaceholder.appendChild(firstThumbnailImg);
+                }
+                
+                firstThumbnailImg.src = event.target.result;
+                
+                // คัดลอกไฟล์ไปยัง input ของ thumbnail
+                copyFileToInput(productImageUpload, firstThumbnailInput);
+                
+                // เพิ่ม hidden field เพื่อแจ้งว่ามีการเปลี่ยนแปลง
+                addHiddenField(firstThumbnailPlaceholder, 'changed_new_product_image', 'true');
+                
+                if (typeof showNotification === 'function') {
+                    showNotification('Image synchronized to thumbnail!', 'success');
+                }
+            };
+            
+            reader.readAsDataURL(file);
+        }
+        
+        setTimeout(() => { this._processingSync = false; }, 100);
+    });
+    
+    // ซิงค์เมื่ออัปโหลด thumbnail แรก
+    firstThumbnailInput.addEventListener("change", function(e) {
+        if (this._processingSync) return;
+        this._processingSync = true;
+        
+        console.log("First thumbnail changed - syncing to main image");
+        
+        if (e.target.files.length > 0) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            
+            reader.onload = function(event) {
+                // อัปเดตรูปหลัก
+                productImage.src = event.target.result;
+                
+                // คัดลอกไฟล์ไปยัง input ของรูปหลัก
+                copyFileToInput(firstThumbnailInput, productImageUpload);
+                
+                // เพิ่ม hidden field เพื่อแจ้งว่ามีการเปลี่ยนแปลง
+                addHiddenField(productImageContainer, 'changed_product_images', 'true');
+                
+                if (typeof showNotification === 'function') {
+                    showNotification('Image synchronized to main image!', 'success');
+                }
+            };
+            
+            reader.readAsDataURL(file);
+        }
+        
+        setTimeout(() => { this._processingSync = false; }, 100);
+    });
+    
+    // ตั้งค่าการคลิกเพื่อเปิด file dialog
+    firstThumbnailPlaceholder.addEventListener('click', function() {
+        firstThumbnailInput.click();
+    });
+    
+    // ตั้งค่าลากและวางสำหรับ thumbnail แรก
+    if (typeof setupDragAndDrop === 'function') {
+        setupDragAndDrop(firstThumbnailPlaceholder, firstThumbnailInput);
+    }
+    
+    // ตรวจสอบก่อนส่งฟอร์ม
+    const productForm = document.getElementById('productForm');
+    if (productForm) {
+        productForm.addEventListener('submit', function(e) {
+            console.log("Form submitted - ensuring images are synchronized");
+            
+            // กรณีมีการอัปโหลดรูปหลัก แต่ไม่มีการอัปโหลด thumbnail แรก
+            if (productImageUpload.files?.length > 0 && (!firstThumbnailInput.files || firstThumbnailInput.files.length === 0)) {
+                console.log("Copying main image to thumbnail before submit");
+                copyFileToInput(productImageUpload, firstThumbnailInput);
+                addHiddenField(firstThumbnailPlaceholder, 'changed_new_product_image', 'true');
+            }
+            
+            // กรณีมีการอัปโหลด thumbnail แรก แต่ไม่มีการอัปโหลดรูปหลัก
+            else if (firstThumbnailInput.files?.length > 0 && (!productImageUpload.files || productImageUpload.files.length === 0)) {
+                console.log("Copying thumbnail to main image before submit");
+                copyFileToInput(firstThumbnailInput, productImageUpload);
+                addHiddenField(productImageContainer, 'changed_product_images', 'true');
+            }
+        });
+    }
+    
+    console.log("Image sync system initialized successfully");
+});
+
+// ตรวจสอบฟอร์มก่อนส่ง
+document.addEventListener("DOMContentLoaded", function() {
+  const productForm = document.getElementById("productForm");
+  if (productForm) {
+    productForm.addEventListener("submit", function(e) {
+      // ตรวจสอบและแสดงข้อมูลทุก thumbnail ใหม่
+      const newThumbnailInputs = document.querySelectorAll('input[name="new_product_image"]');
+      console.log("Found", newThumbnailInputs.length, "additional thumbnail inputs");
+      
+      newThumbnailInputs.forEach((input, index) => {
+        if (input.files && input.files.length > 0) {
+          console.log("Additional thumbnail", index, "has file:", input.files[0].name);
+          
+          // เพิ่ม hidden input แจ้งว่ามีการเปลี่ยนแปลง
+          const hiddenInput = document.createElement('input');
+          hiddenInput.type = 'hidden';
+          hiddenInput.name = `file_changed_new_product_image_${index}`;
+          hiddenInput.value = 'true';
+          productForm.appendChild(hiddenInput);
+        }
+      });
+      
+      console.log("Form submission with thumbnails processed");
+    });
+  }
+});
+
+const saveImage = async (fileObject, namePrefix) => {
+    console.log('Saving image:', fileObject);
+    
+    if (!fileObject) {
+        console.error('No file object provided');
+        return null;
+    }
+    
+    try {
+        const timestamp = Date.now();
+        const random = Math.floor(Math.random() * 10000);
+        const fileName = `${namePrefix}_${timestamp}_${random}.jpg`;
+        const filePath = path.join(uploadDir, fileName);
+        
+        console.log('File to save:', fileObject.name);
+        console.log('Saving to path:', filePath);
+        
+        // Ensure directory exists
+        if (!fs.existsSync(uploadDir)) {
+            fs.mkdirSync(uploadDir, { recursive: true });
+        }
+        
+        await fileObject.mv(filePath);
+        console.log(`Saved image to ${filePath}`);
+        
+        return `/public/uploads/products/${fileName}`;
+    } catch (error) {
+        console.error('Error saving image:', error);
+        console.error('Full error details:', error);
+        return null;
+    }
+};
+
+
+</script>
+  </body>
+</html>

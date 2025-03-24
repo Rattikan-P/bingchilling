@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Category Management</title>
+    <link rel="icon" href="/public/images/favicon.ico" type="image/png" />
+    <link rel="stylesheet" href="/public/css/category-backend-edit.css" />
+    <!-- Import Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css?family=Inter&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Import Iconify -->
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+
+    <style>
+      /* เพิ่ม CSS สำหรับ animation ของข้อความแจ้งเตือน */
+      .alert {
+        transition: opacity 0.5s ease-in-out;
+      }
+      
+      .alert-hide {
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="navbar-logo">
+        <img src="/public/images/PictureLogo.PNG" alt="Logo1" />
+        <img src="/public/images/LetterLogo.PNG" alt="Logo2" />
+      </div>
+
+      <nav class="navbar-menu">
+        <a href="/dashboard">HOME</a>
+        <a href="/admin/category-backend" class="active">CATEGORY</a>
+        <a href="/admin/product-backend">PRODUCT</a>
+      </nav>
+
+      <div class="navbar-profile">
+        <% if (admin) { %>
+        <a href="/admin/admin-account">
+          <span
+            class="iconify"
+            data-icon="mdi:account-outline"
+            data-width="22"
+            data-height="22"
+            style="cursor: pointer"
+          ></span>
+        </a>
+        <span>Hi! <%= admin.first_name %> <%= admin.last_name %></span>
+        <% } else { %>
+        <a href="/login">
+          <span
+            class="iconify"
+            data-icon="mdi:login"
+            data-width="22"
+            data-height="22"
+            style="cursor: pointer"
+          ></span>
+        </a>
+        <% } %>
+        <span
+          class="iconify"
+          data-icon="mdi:power"
+          data-width="22"
+          data-height="22"
+          style="cursor: pointer"
+          onclick="logout()"
+        >
+        </span>
+
+        <button class="menu-toggle" onclick="toggleMenu()">
+          <span
+            class="iconify"
+            data-icon="mdi:menu"
+            data-width="24"
+            data-height="24"
+          ></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- เมนูใน Mobile -->
+    <div class="mobile-menu" id="mobileMenu">
+      <button class="close-menu" onclick="toggleMenu()">
+        <span
+          class="iconify"
+          data-icon="mdi:close"
+          data-width="24"
+          data-height="24"
+        ></span>
+      </button>
+
+      <!-- ส่วนของโลโก้ -->
+      <div class="menu-logo">
+        <img src="/public/images/LetterLogo.PNG" alt="Logo" />
+      </div>
+
+      <!-- เส้นกั้นด้านล่าง -->
+      <div class="menu-divider"></div>
+      <h2>Menu</h2>
+      <ul>
+        <li><a href="/dashboard">DASHBOARD</a></li>
+        <li><a href="/admin/category-backend">CATEGORY MANAGEMENT</a></li>
+        <li><a href="/admin/product-backend" class="active">PRODUCT</a></li>
+      </ul>
+    </div>
+
+    <!-- Edit Category Section -->
+    <main class="main-content">
+      <div class="page-header">
+        <h1>Category Management</h1>
+        <p>Home > Category Management > Edit Category</p>
+      </div>
+
+      <% if (error) { %>
+      <div class="alert alert-danger" id="error-message"><%= error %></div>
+      <% } %>
+
+      <div class="category-container">
+        <h2 class="edit-title">Edit Category</h2>
+        <div class="title-divider"></div>
+
+        <form
+          action="/category/update/<%= category.category_id %>"
+          method="POST"
+          class="edit-form"
+        >
+          <!-- Hidden input for base64 image data -->
+          <input type="hidden" name="image_data" id="image_data" value="">
+          
+          <div class="form-layout">
+            <div class="image-section">
+              <div id="categoryImageContainer" class="image-placeholder">
+                <% if (category.category_images) { %>
+                <img
+                  id="categoryImage"
+                  src="<%= category.category_images.startsWith('/') ? category.category_images : '/public/images/' + category.category_images %>"
+                  alt="Category Image"
+                  onerror="this.onerror=null; this.src='/public/images/default-category.png';"
+                />
+                <% } else { %>
+                <img
+                  id="categoryImage"
+                  src="/public/images/default-category.png"
+                  alt="Category Image"
+                />
+                <% } %>
+              </div>
+            </div>
+
+            <div class="form-fields">
+              <div class="form-group">
+                <label for="categoryName">Category Name</label>
+                <input
+                  type="text"
+                  id="categoryName"
+                  name="category_name"
+                  placeholder="Enter Category Name"
+                  value="<%= category.category_name %>"
+                  required
+                />
+                <div id="nameError" class="error-message"></div>
+              </div>
+              <div class="form-group">
+                <label for="categoryDescription">Description of Category</label>
+                <textarea
+                  id="categoryDescription"
+                  name="description"
+                  placeholder="Enter Category Description"
+                  rows="8"
+                ><%= category.description || '' %></textarea>
+              </div>
+            </div>
+          </div>
+          
+          <div class="form-actions">
+            <button type="submit" id="saveButton" class="save-btn">Save</button>
+            <a
+              href="/admin/category-backend"
+              id="cancelButton"
+              class="cancel-btn"
+              >Cancel</a
+            >
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <script>
+      function toggleMenu() {
+        const menu = document.getElementById("mobileMenu");
+        menu.classList.toggle("active");
+
+        // ป้องกันการเลื่อนหน้าจอเมื่อเปิดเมนู
+        document.body.style.overflow = menu.classList.contains("active")
+          ? "hidden"
+          : "auto";
+      }
+
+      function logout() {
+        fetch("/logout", { method: "POST" })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success) {
+              document.body.classList.add('fade-out');
+              setTimeout(() => {
+                window.location.href = data.redirect;
+              }, 300);
+            } else {
+              alert("Logout failed.");
+            }
+          });
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        // Add page entry animation
+        document.body.style.opacity = 0;
+        setTimeout(() => {
+          document.body.style.opacity = 1;
+        }, 10);
+      
+        // Auto-hide error message after seconds
+        const errorMessage = document.getElementById("error-message");
+        if (errorMessage) {
+          setTimeout(function() {
+            errorMessage.classList.add("alert-hide");
+            setTimeout(function() {
+              errorMessage.style.display = "none";
+            }, 500);
+          }, 2000);
+        }
+        
+        // Category image upload functionality
+        const categoryImageContainer = document.getElementById("categoryImageContainer");
+        const categoryImage = document.getElementById("categoryImage");
+
+        // ปรับเปลี่ยนวิธีการอัปโหลดรูปภาพโดยใช้ base64 แทน
+        categoryImageContainer.addEventListener("click", function () {
+          const fileInput = document.createElement('input');
+          fileInput.type = 'file';
+          fileInput.accept = 'image/*';
+          fileInput.onchange = function(e) {
+            if (e.target.files.length > 0) {
+              const file = e.target.files[0];
+              const reader = new FileReader();
+
+              reader.onload = function (event) {
+                // Resize the image before displaying
+                resizeImage(
+                  event.target.result,
+                  200,
+                  200,
+                  function (resizedImgSrc) {
+                    // แสดงรูปภาพพร้อมเอฟเฟกต์
+                    categoryImage.style.opacity = 0;
+                    setTimeout(() => {
+                      categoryImage.src = resizedImgSrc;
+                      categoryImage.style.opacity = 1;
+                    }, 200);
+                    
+                    // เก็บข้อมูล base64 ใน hidden field
+                    document.getElementById('image_data').value = resizedImgSrc;
+                  }
+                );
+              };
+
+              reader.readAsDataURL(file);
+            }
+          };
+          fileInput.click();
+        });
+
+        // Enable drag and drop for category image
+        categoryImageContainer.addEventListener("dragover", function (e) {
+          e.preventDefault();
+          this.classList.add("drag-over");
+        });
+
+        categoryImageContainer.addEventListener("dragleave", function () {
+          this.classList.remove("drag-over");
+        });
+
+        categoryImageContainer.addEventListener("drop", function (e) {
+          e.preventDefault();
+          this.classList.remove("drag-over");
+
+          if (e.dataTransfer.files.length > 0) {
+            const file = e.dataTransfer.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+              // Resize the image before displaying
+              resizeImage(
+                event.target.result,
+                200,
+                200,
+                function (resizedImgSrc) {
+                  // แสดงรูปภาพพร้อมเอฟเฟกต์
+                  categoryImage.style.opacity = 0;
+                  setTimeout(() => {
+                    categoryImage.src = resizedImgSrc;
+                    categoryImage.style.opacity = 1;
+                  }, 200);
+                  
+                  // เก็บข้อมูล base64 ใน hidden field
+                  document.getElementById('image_data').value = resizedImgSrc;
+                }
+              );
+            };
+
+            reader.readAsDataURL(file);
+          }
+        });
+
+        // Form validation with enhanced visuals
+        document.querySelector("form").addEventListener("submit", function (e) {
+          const nameField = document.getElementById("categoryName");
+          const nameError = document.getElementById("nameError");
+          const categoryName = nameField.value.trim();
+
+          if (!categoryName) {
+            e.preventDefault();
+            nameError.textContent = "Category name is required";
+            nameField.style.borderColor = "#dc3545";
+            nameField.style.boxShadow = "0 0 0 3px rgba(220, 53, 69, 0.15)";
+            nameField.focus();
+            return false;
+          }
+
+          nameError.textContent = "";
+          nameField.style.borderColor = "#5D3FD3";
+          nameField.style.boxShadow = "0 0 0 3px rgba(93, 63, 211, 0.15)";
+          
+          // Add loading state to button
+          document.getElementById('saveButton').innerHTML = '<span class="iconify" data-icon="eos-icons:loading" data-width="20" data-height="20" style="margin-right: 8px;"></span> Saving...';
+          
+          return true;
+        });
+        
+        // Add focus styles for input fields
+        const inputs = document.querySelectorAll('.form-group input, .form-group textarea');
+        inputs.forEach(input => {
+          input.addEventListener('focus', function() {
+            this.parentElement.classList.add('focused');
+          });
+          
+          input.addEventListener('blur', function() {
+            this.parentElement.classList.remove('focused');
+          });
+        });
+      });
+
+      // Function to resize image
+      function resizeImage(imgSrc, maxWidth, maxHeight, callback) {
+        const img = new Image();
+        img.onload = function () {
+          let width = img.width;
+          let height = img.height;
+
+          // Calculate new dimensions if needed
+          if (width > maxWidth || height > maxHeight) {
+            const ratio = Math.min(maxWidth / width, maxHeight / height);
+            width *= ratio;
+            height *= ratio;
+          }
+
+          // Create canvas and draw resized image
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "white"; // Set background color to white
+          ctx.fillRect(0, 0, width, height); // Fill the entire canvas
+          ctx.drawImage(img, 0, 0, width, height);
+
+          // Get resized image data URL
+          const resizedImgSrc = canvas.toDataURL("image/jpeg");
+          callback(resizedImgSrc);
+        };
+        img.src = imgSrc;
+      }
+    </script>
+  </body>
+</html>

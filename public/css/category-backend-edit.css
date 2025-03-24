@@ -1,0 +1,742 @@
+body {
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f4f4f4;
+  transition: opacity 0.3s ease;
+}
+
+body.fade-out {
+  opacity: 0;
+}
+
+/* Navbar */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px; 
+  background-color: white;
+  border-bottom: 1px solid #E0E0E0;
+  height: 50px;
+}
+
+/* Logo */
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+}
+
+.navbar-logo img {
+  height: 40px;
+  transition: transform 0.3s ease;
+}
+
+.navbar-logo img:hover {
+  transform: scale(1.05);
+}
+
+/* Divider After Logo */
+.navbar-logo::after {
+  content: "";
+  height: 30px;
+  width: 1px;
+  background-color: #E0E0E0;
+  display: inline-block;
+  margin-left: 5px; 
+}
+
+/* Navbar Menu */
+.navbar-menu {
+  display: flex;
+  gap: 15px; 
+  margin-left: 20px;
+  margin-right: auto;
+}
+
+.navbar-menu {
+  display: flex;
+  gap: 15px;
+  margin-right: auto;
+  margin-left: 25px;
+}
+
+.navbar-menu a {
+  color: #6D6D6D;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 16px;
+  position: relative;
+  padding: 10px 0;
+}
+
+.navbar-menu a.active {
+  color: #5D3FD3;
+}
+
+.navbar-menu a:hover{
+  color: #5D3FD3;
+}
+
+/* เพิ่ม animation สำหรับปุ่ม NavBar */
+.navbar-menu a::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 3px;
+  bottom: 0;
+  left: 50%;
+  background-color: #5D3FD3;
+  transition: all 0.3s ease;
+  transform: translateX(-50%);
+  opacity: 0;
+}
+
+.navbar-menu a.active::after {
+  width: 100%;
+  opacity: 1;
+}
+
+.navbar-menu a:hover::after {
+  width: 70%;
+  opacity: 0.7;
+}
+
+.mobile-menu ul li a.active {
+  color: #5D3FD3;
+  font-weight: bold;
+}
+
+.navbar-profile a .iconify {
+  color: #333 !important; 
+  transition: color 0.3s ease, transform 0.2s ease;
+}
+
+.navbar-profile .iconify:hover {
+  color: #5D3FD3 !important;
+  transform: scale(1.1);
+}
+
+.navbar-profile span:hover {
+  color: #333;
+  cursor: pointer; 
+}
+
+.navbar-profile::before {
+  content: "";
+  height: 30px;
+  width: 1px;
+  background-color: #E0E0E0;
+  display: inline-block;
+  margin-right: 10px;
+}
+
+.navbar-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #333;
+  position: relative;
+}
+
+.menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+@media screen and (max-width: 768px) {
+  .navbar-menu {
+    display: none; 
+  }
+
+  .menu-toggle {
+    display: block; 
+  }
+  .navbar {
+    padding: 6px 12px; 
+    height: 48px;
+  }
+
+  .navbar-logo img {
+    height: 35px; 
+  }
+  .navbar-profile span {
+    display: none;
+  }
+}
+
+.mobile-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw; 
+  max-width: 100%; 
+  height: 100vh; 
+  background: white;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  transform: translateX(-100%);
+  transition: transform 0.3s ease-in-out;
+  z-index: 1000;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden; 
+}
+
+.mobile-menu.active {
+  transform: translateX(0);
+}
+
+.menu-slide-in {
+  animation: slideIn 0.3s forwards;
+}
+
+.menu-slide-out {
+  animation: slideOut 0.3s forwards;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes slideOut {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+.close-menu {
+  position: absolute;
+  top: 15px;
+  right: 50px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: black;
+  font-weight: bold;
+  z-index: 2000;
+  margin-top: 20px;
+  transition: transform 0.2s ease;
+}
+
+.close-menu:hover {
+  transform: rotate(90deg);
+}
+
+.mobile-menu .menu-logo {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start; 
+  margin-left: 10px;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.mobile-menu .menu-logo img {
+  height: 60px; 
+  object-fit: contain;
+}
+
+.mobile-menu .menu-divider {
+  width: 100%;
+  height: 1px;
+  background: #ddd;
+  margin-bottom: 20px;
+}
+
+.mobile-menu h2 {
+  font-size: 24px;
+  font-weight: bold;
+  margin-top: 40px;
+  padding-left: 10px;
+  color: #5D3FD3;
+}
+
+.mobile-menu ul {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+  width: 100%; 
+}
+
+.mobile-menu ul li {
+  padding: 15px;
+  font-size: 18px;
+  transform: translateX(-20px);
+  opacity: 0;
+  animation: menuItemSlideIn 0.5s forwards;
+  border-radius: 8px;
+  transition: background-color 0.3s ease;
+}
+
+.mobile-menu ul li:hover {
+  background-color: rgba(93, 63, 211, 0.05);
+}
+
+.mobile-menu.active ul li:nth-child(1) { animation-delay: 0.1s; }
+.mobile-menu.active ul li:nth-child(2) { animation-delay: 0.2s; }
+.mobile-menu.active ul li:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes menuItemSlideIn {
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.mobile-menu ul li a {
+  text-decoration: none;
+  color: black;
+  font-weight: bold;
+  transition: color 0.3s ease;
+  display: block;
+  position: relative;
+}
+
+.mobile-menu ul li a:hover {
+  color: #5D3FD3;
+}
+
+.mobile-menu ul li a:after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: -5px;
+  left: 0;
+  background-color: #5D3FD3;
+  transition: width 0.3s ease;
+}
+
+.mobile-menu ul li a:hover:after {
+  width: 100%;
+}
+
+.mobile-menu ul li a.active:after {
+  background-color: #5D3FD3;
+  width: 100%;
+}
+
+/* Main Content */
+.main-content {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* Page Header - ไม่มีลูกเล่น ตามคำขอ */
+.page-header {
+  position: relative;
+  padding-left: 20px;
+  margin-bottom: 20px;
+}
+
+.page-header::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 6px;
+  background-color: #5D3FD3;
+  border-radius: 3px;
+}
+
+.page-header h1 {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 0;
+}
+
+.page-header p {
+  color: #888;
+  font-size: 14px;
+  margin-top: 3px;
+}
+
+/* Category Container - เพิ่มลูกเล่นเฉพาะส่วนกล่องหลัก */
+.category-container {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  padding: 30px;
+  margin-bottom: 20px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.category-container:hover {
+  box-shadow: 0 4px 12px rgba(93, 63, 211, 0.12);
+  transform: translateY(-2px);
+}
+
+/* Edit title and divider - ไม่มีลูกเล่น ตามคำขอ */
+.edit-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 15px;
+  color: #333;
+}
+
+.title-divider {
+  height: 2px;
+  background-color: #5D3FD3;
+  margin-bottom: 25px;
+  width: 100%;
+}
+
+/* Edit form layout */
+.edit-form {
+  width: 100%;
+}
+
+/* Form layout */
+.form-layout {
+  display: flex;
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+/* Image section */
+.image-section {
+  flex: 0 0 140px;
+}
+
+/* Form fields */
+.form-fields {
+  flex: 1;
+}
+
+/* Image placeholder - เพิ่มลูกเล่นตรงนี้ */
+.image-placeholder {
+  width: 140px;
+  height: 140px;
+  border: 1.5px dashed #e0e0e0;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  background-color: #f9f9f9;
+}
+
+.image-placeholder::before {
+  content: "click for change";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: white;
+  font-size: 10px;
+  padding: 4px 0;
+  text-align: center;
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+}
+
+.image-placeholder:hover::before {
+  transform: translateY(0);
+}
+
+.image-placeholder img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: all 0.5s ease;
+}
+
+.image-placeholder:hover img {
+  transform: scale(1.05);
+}
+
+.image-placeholder:hover {
+  background-color: #f0f0f0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform: translateY(-4px);
+}
+
+.image-placeholder.drag-over {
+  border-color: #5D3FD3;
+  background-color: rgba(93, 63, 211, 0.1);
+  transform: scale(1.05);
+  box-shadow: 0 6px 16px rgba(93, 63, 211, 0.2);
+  border-style: solid;
+}
+
+/* Form Fields - เพิ่มลูกเล่นสำหรับ inputs */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+  transition: color 0.3s ease;
+}
+
+.form-group:focus-within label {
+  color: #5D3FD3;
+}
+
+.form-group input, 
+.form-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  background-color: #f5f5f5;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: #5D3FD3;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(93, 63, 211, 0.15);
+  background-color: white;
+}
+
+.form-group textarea {
+  height: 200px;
+  resize: vertical;
+}
+
+/* Form Actions - ปรับปุ่มให้มีลูกเล่น */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.save-btn,
+.cancel-btn {
+  padding: 10px 0;
+  width: 180px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.save-btn::before,
+.cancel-btn::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.5s ease, height 0.5s ease;
+}
+
+.save-btn:hover::before,
+.cancel-btn:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+/* Save button */
+.save-btn {
+  background-color: #4caf50;
+  color: white;
+  box-shadow: 0 2px 5px rgba(76, 175, 80, 0.3);
+}
+
+.save-btn:hover {
+  background-color: #45a049;
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+}
+
+.save-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 5px rgba(76, 175, 80, 0.3);
+}
+
+/* Cancel button */
+.cancel-btn {
+  background-color: #9e9e9e;
+  color: white;
+  box-shadow: 0 2px 5px rgba(158, 158, 158, 0.3);
+}
+
+.cancel-btn:hover {
+  background-color: #858585;
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(158, 158, 158, 0.4);
+}
+
+.cancel-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 5px rgba(158, 158, 158, 0.3);
+}
+
+/* ลูกเล่นสำหรับข้อความแจ้งเตือน */
+.error-message {
+  color: #d9534f;
+  font-size: 13px;
+  margin-top: 5px;
+  transition: all 0.3s ease;
+  max-height: 0;
+  overflow: hidden;
+}
+
+.error-message:not(:empty) {
+  max-height: 50px;
+  margin-top: 5px;
+}
+
+/* Alert styles - เพิ่มลูกเล่น */
+.alert {
+  padding: 15px;
+  margin-bottom: 20px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  text-align: center;
+  transition: all 0.5s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.alert::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 100%;
+}
+
+.alert-danger {
+  color: #721c24;
+  background-color: #f8d7da;
+  border-color: #f5c6cb;
+  box-shadow: 0 2px 10px rgba(114, 28, 36, 0.1);
+}
+
+.alert-danger::before {
+  background-color: #f44336;
+}
+
+.alert-success {
+  color: #155724;
+  background-color: #d4edda;
+  border-color: #c3e6cb;
+  box-shadow: 0 2px 10px rgba(21, 87, 36, 0.1);
+}
+
+.alert-success::before {
+  background-color: #4caf50;
+}
+
+.alert-hide {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+@media screen and (max-width: 768px) {
+  .menu-toggle {
+    display: block;
+  }
+
+  .mobile-menu {
+    width: 100vw; 
+    max-width: 100vw;
+  }
+
+  .main-content {
+    padding: 15px 10px;
+  }
+  
+  .category-container {
+    padding: 20px 15px;
+  }
+  
+  .form-layout {
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .form-fields {
+    width: 100%;
+  }
+
+  .image-section {
+    margin-bottom: 15px;
+  }
+  
+  .form-group {
+    margin-bottom: 15px;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+  
+  .save-btn, .cancel-btn {
+    width: 100%;
+    max-width: 280px;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .page-header h1 {
+    font-size: 20px;
+  }
+  
+  .page-header p {
+    font-size: 12px;
+  }
+  
+  .category-container {
+    padding: 15px 12px;
+  }
+  
+  .image-placeholder {
+    width: 120px;
+    height: 120px;
+  }
+  
+  .form-group input, 
+  .form-group textarea {
+    padding: 10px;
+    font-size: 13px;
+  }
+  
+  .form-group textarea {
+    height: 150px;
+  }
+}

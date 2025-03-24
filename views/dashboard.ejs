@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard</title>
+    <link rel="icon" href="/public/images/favicon.ico" type="image/png" />
+    <link rel="stylesheet" href="/public/css/dashboard.css" />
+    <!-- Import Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css?family=Inter&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Import Iconify -->
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="navbar-logo">
+        <img src="/images/PictureLogo.PNG" alt="Logo1" />
+        <img src="/images/LetterLogo.PNG" alt="Logo2" />
+      </div>
+
+      <nav class="navbar-menu">
+        <a href="/dashboard" class="active">HOME</a>
+        <a href="/admin/category-backend">CATEGORY</a>
+        <a href="/admin/product-backend">PRODUCT</a>
+      </nav>
+    
+      <div class="navbar-profile">
+        <% if (admin) { %>
+          <a href="/admin/admin-account">
+            <span
+              class="iconify"
+              data-icon="mdi:account-outline"
+              data-width="22"
+              data-height="22"
+              style="cursor: pointer"
+            ></span>
+          </a>
+          <span>Hi! <%= admin.first_name %> <%= admin.last_name %></span>
+        <% } else { %>
+          <a href="/login">
+            <span class="iconify" data-icon="mdi:login" data-width="22" data-height="22" style="cursor: pointer;"></span>
+          </a>
+        <% } %>
+        <span
+          class="iconify"
+          data-icon="mdi:power"
+          data-width="22"
+          data-height="22"
+          style="cursor: pointer"
+          onclick="logout()"
+        >
+        </span>
+
+        <button class="menu-toggle" onclick="toggleMenu()">
+          <span
+            class="iconify"
+            data-icon="mdi:menu"
+            data-width="24"
+            data-height="24"
+          ></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- เมนูใน Mobile -->
+    <div class="mobile-menu" id="mobileMenu">
+      <button class="close-menu" onclick="toggleMenu()">
+        <span
+          class="iconify"
+          data-icon="mdi:close"
+          data-width="24"
+          data-height="24"
+        ></span>
+      </button>
+
+      <!-- ส่วนของโลโก้ -->
+      <div class="menu-logo">
+        <img src="/images/LetterLogo.PNG" alt="Logo" />
+      </div>
+
+      <!-- เส้นกั้นด้านล่าง -->
+      <div class="menu-divider"></div>
+      <h2>Menu</h2>
+      <ul>
+        <li><a href="/dashboard" class="active">DASHBOARD</a></li>
+        <li><a href="/admin/category-backend">CATEGORY MANAGEMENT</a></li>
+        <li><a href="/admin/product-backend">PRODUCT</a></li>
+      </ul>
+    </div>
+
+
+    <section class="dashboard-overview">
+      <div class="dashboard-header">
+          <div class="dashboard-title">
+              <h1>Dashboard</h1>
+              <p>Home > Dashboard</p>
+          </div>
+          <div class="date-range">
+              <span class="iconify" data-icon="mdi:calendar" data-width="20" data-height="20"></span>
+              <span id="currentDate"></span>  
+          </div>                  
+      </div>
+    </section>
+
+    <div class="dashboard-cards">
+      <% cards.forEach(card => { %>
+        <div class="card">
+          <div class="card-header">
+            <span><%= card.title %></span>
+          </div>
+          <div class="card-content">
+            <div class="card-icon">
+              <span class="iconify" data-icon="<%= card.icon %>" data-width="24" data-height="24"></span>
+              <% if (card.title === "New Orders" && Math.random() > 0.5) { %>
+                <div class="notification-badge">3</div>
+              <% } %>
+            </div>
+            <span class="card-value" data-value="<%= card.value %>"><%= card.value %></span>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <!-- Sale Graph & Best Sellers Section -->
+    <div class="sale-section-container">
+      <!-- Sale Section -->
+      <section class="sale-section">
+        <div class="sale-header">
+          <h2>Sale Graph</h2>
+          <div class="sale-filters">
+            <button class="filter-btn" id="weekly-btn" onclick="updateChart('weekly')">WEEKLY</button>
+            <button class="filter-btn active" id="monthly-btn" onclick="updateChart('monthly')">MONTHLY</button>
+            <button class="filter-btn" id="yearly-btn" onclick="updateChart('yearly')">YEARLY</button>
+          </div>
+        </div>
+        
+        <canvas id="salesChart"></canvas>
+      </section>
+
+      <section class="best-sellers">
+        <h2>Best Sellers</h2>
+        <div class="bestseller-list" id="bestseller-container">
+          <% bestSellers.forEach(product => { %>
+            <div class="bestseller-item">
+              <img src="<%= product.image %>" alt="<%= product.name %>" class="bestseller-img">
+              <div class="bestseller-info">
+                <span class="product-name"><%= product.name %></span>
+                <span class="product-price">฿ <%= product.total_revenue.toLocaleString() %></span>
+                <span class="product-sales"><%= product.total_quantity %> items sold</span>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+    </section>    
+    
+    </div>
+
+    <!-- Recent Orders Section -->
+    <section class="recent-orders">
+      <h2>Recent Orders</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Order ID</th>
+            <th>Date</th>
+            <th>Customer Name</th>
+            <th>Price (฿)</th>
+          </tr>
+        </thead>
+        <tbody id="orders-table">
+          <% if (recentOrders.length > 0) { %>
+            <% recentOrders.forEach(order => { %>
+              <tr class="order-row">
+                <td><%= order.product %></td>
+                <td><%= order.orderId %></td>
+                <td><%= order.date %></td>
+                <td><%= order.customer %></td>
+                <td>฿ <%= parseFloat(order.amount).toLocaleString() %></td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="5" class="text-center">No recent orders</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div class="pagination">
+        <% if (pagination.currentPage > 1) { %>
+          <a href="#" class="pagination-link" data-page="<%= pagination.currentPage - 1 %>">&laquo; </a>
+        <% } %>
+
+        <% for (let i = 1; i <= pagination.totalPages; i++) { %>
+          <a href="#" class="pagination-link <%= i === pagination.currentPage ? 'active' : '' %>" data-page="<%= i %>"><%= i %></a>
+        <% } %>
+
+        <% if (pagination.currentPage < pagination.totalPages) { %>
+          <a href="#" class="pagination-link" data-page="<%= pagination.currentPage + 1 %>">&raquo;</a>
+        <% } %>
+      </div>
+    </section>
+
+    <!-- Load Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> 
+
+    <script>
+      // ตัวแปรสำหรับเก็บข้อมูลต่างๆ
+      let salesChart;
+      let salesDataJSON = {};
+      const primaryColor = '#5D3FD3';
+      const secondaryColor = '#ff4757';
+      
+      // ฟังก์ชันสำหรับเปิด/ปิดเมนูบนมือถือพร้อม Animation
+      function toggleMenu() {
+        const menu = document.getElementById("mobileMenu");
+        menu.classList.toggle("active");
+
+        // ป้องกันการเลื่อนหน้าจอเมื่อเปิดเมนู
+        document.body.style.overflow = menu.classList.contains("active")
+          ? "hidden"
+          : "auto";
+          
+        // เพิ่ม Animation แบบลำดับเข้ามาทีละรายการ
+        if (menu.classList.contains("active")) {
+          const menuItems = document.querySelectorAll(".mobile-menu ul li");
+          menuItems.forEach((item, index) => {
+            item.style.opacity = "0";
+            item.style.transform = "translateX(-20px)";
+            setTimeout(() => {
+              item.style.transition = "all 0.3s ease";
+              item.style.opacity = "1";
+              item.style.transform = "translateX(0)";
+            }, index * 100); // ดีเลย์เพิ่มขึ้นตามลำดับ
+          });
+        }
+      }
+
+      // เมื่อ DOM โหลดเสร็จแล้ว
+      document.addEventListener("DOMContentLoaded", function () {
+        // แสดงวันที่ปัจจุบันโดยไม่ต้องคลิก
+        const currentDate = new Date();
+        const options = { year: 'numeric', month: 'short', day: 'numeric' };
+        const formattedDate = currentDate.toLocaleDateString('en-US', options);
+        document.getElementById("currentDate").textContent = `Today: ${formattedDate}`;
+        
+        // เพิ่ม Hover Effect ให้กับรายการ Best Sellers
+        addBestSellerEffects();
+        
+        // เพิ่ม Hover Effect ให้กับแถวในตาราง
+        addTableRowEffects();
+        
+        // สร้าง Chart และเพิ่ม Animation
+        initializeChart();
+        
+        // เพิ่ม Effect ให้กับปุ่ม Pagination
+        addPaginationEffects();
+      });
+      
+      // เพิ่ม Hover Effect ให้กับรายการ Best Sellers
+      function addBestSellerEffects() {
+        const items = document.querySelectorAll('.bestseller-item');
+        
+        items.forEach(item => {
+          item.addEventListener('mouseenter', function() {
+            // เพิ่ม inline style เมื่อ hover
+            this.style.transition = 'all 0.3s ease';
+            this.style.backgroundColor = 'rgba(93, 63, 211, 0.05)';
+            this.style.transform = 'translateX(5px)';
+            
+            // เพิ่ม effect ให้กับราคา
+            const priceElement = this.querySelector('.product-price');
+            if (priceElement) {
+              priceElement.style.transition = 'all 0.3s ease';
+              priceElement.style.color = primaryColor;
+              priceElement.style.fontWeight = 'bold';
+            }
+            
+            // เพิ่ม effect ให้กับรูปภาพ
+            const imgElement = this.querySelector('.bestseller-img');
+            if (imgElement) {
+              imgElement.style.transition = 'all 0.3s ease';
+              imgElement.style.transform = 'scale(1.05)';
+              imgElement.style.boxShadow = '0 4px 8px rgba(0,0,0,0.1)';
+            }
+          });
+          
+          item.addEventListener('mouseleave', function() {
+            // คืนค่า style เมื่อเอาเมาส์ออก
+            this.style.backgroundColor = '';
+            this.style.transform = '';
+            
+            const priceElement = this.querySelector('.product-price');
+            if (priceElement) {
+              priceElement.style.color = '';
+              priceElement.style.fontWeight = '';
+            }
+            
+            const imgElement = this.querySelector('.bestseller-img');
+            if (imgElement) {
+              imgElement.style.transform = '';
+              imgElement.style.boxShadow = '';
+            }
+          });
+        });
+      }
+      
+      // เพิ่ม Effect ให้กับแถวในตาราง
+      function addTableRowEffects() {
+        const rows = document.querySelectorAll('.order-row');
+        
+        rows.forEach(row => {
+          row.addEventListener('mouseenter', function() {
+            this.style.transition = 'all 0.3s ease';
+            this.style.backgroundColor = 'rgba(93, 63, 211, 0.05)';
+            
+            // เพิ่ม effect ให้กับราคา (column สุดท้าย)
+            const cells = this.querySelectorAll('td');
+            if (cells.length > 0) {
+              const priceCell = cells[cells.length - 1];
+              priceCell.style.transition = 'all 0.3s ease';
+              priceCell.style.color = primaryColor;
+              priceCell.style.fontWeight = 'bold';
+            }
+          });
+          
+          row.addEventListener('mouseleave', function() {
+            this.style.backgroundColor = '';
+            
+            const cells = this.querySelectorAll('td');
+            if (cells.length > 0) {
+              const priceCell = cells[cells.length - 1];
+              priceCell.style.color = '';
+              priceCell.style.fontWeight = '';
+            }
+          });
+        });
+      }
+      
+      // ฟังก์ชันเพิ่ม Effect ให้กับปุ่ม Pagination
+      function addPaginationEffects() {
+        const paginationLinks = document.querySelectorAll('.pagination-link');
+        
+        paginationLinks.forEach(link => {
+          if (!link.classList.contains('active')) {
+            link.addEventListener('mouseenter', function() {
+              this.style.transition = 'all 0.3s ease';
+              this.style.backgroundColor = 'rgba(93, 63, 211, 0.1)';
+              this.style.borderColor = primaryColor;
+              this.style.transform = 'translateY(-2px)';
+            });
+            
+            link.addEventListener('mouseleave', function() {
+              this.style.backgroundColor = '';
+              this.style.borderColor = '';
+              this.style.transform = '';
+            });
+          }
+          
+          link.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // ไม่ทำอะไรถ้าเป็นปุ่มที่ active อยู่แล้ว
+            if (this.classList.contains('active')) return;
+            
+            const page = this.getAttribute('data-page');
+            if (!page) return;
+            
+            // เพิ่ม effect เมื่อคลิกก่อนโหลดหน้าใหม่
+            this.style.transform = 'scale(0.95)';
+            
+            // ให้ effect กับตารางเหมือนกำลังโหลดข้อมูล
+            const tableBody = document.getElementById('orders-table');
+            tableBody.style.transition = 'opacity 0.3s ease';
+            tableBody.style.opacity = '0.5';
+            
+            setTimeout(() => {
+              loadPage(page);
+            }, 300);
+          });
+        });
+      }
+        
+      // ฟังก์ชันโหลดข้อมูลหน้าใหม่พร้อม Animation
+      function loadPage(page) {
+        fetch(`/dashboard?page=${page}`)
+          .then(response => response.text())
+          .then(html => {
+            let parser = new DOMParser();
+            let doc = parser.parseFromString(html, "text/html");
+
+            // อัปเดตเฉพาะ Recent Orders และ Pagination
+            document.querySelector(".recent-orders").innerHTML = doc.querySelector(".recent-orders").innerHTML;
+            
+            // เพิ่ม Animation fade in ให้กับข้อมูลใหม่
+            const tableBody = document.getElementById('orders-table');
+            if (tableBody) {
+              tableBody.style.transition = 'opacity 0.5s ease';
+              tableBody.style.opacity = '1';
+            }
+
+            // อัปเดต URL โดยไม่รีโหลดหน้า
+            window.history.pushState({}, "", `/dashboard?page=${page}`);
+
+            // เพิ่ม effect อีกครั้งสำหรับข้อมูลใหม่
+            addTableRowEffects();
+            addPaginationEffects();
+          })
+          .catch(error => console.error("Error loading page:", error));
+      }
+      
+      // ฟังก์ชันสร้าง Chart พร้อม Animation
+      function initializeChart() {
+        try {
+          salesDataJSON = JSON.parse('<%- JSON.stringify(salesData || {}) %>');
+        } catch (error) {
+          console.error("Error parsing salesData:", error);
+          salesDataJSON = {};
+        }
+        
+        const ctx = document.getElementById('salesChart').getContext('2d');
+
+        if (!salesDataJSON.monthly || salesDataJSON.monthly.labels.length === 0) {
+          console.warn("ไม่มีข้อมูลยอดขายรายเดือน");
+          return;
+        }
+
+        // ปรับแต่ง Chart ให้สวยงามยิ่งขึ้น
+        salesChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: salesDataJSON.monthly?.labels || [],
+            datasets: [{
+              label: 'Sales Revenue (฿)',
+              data: salesDataJSON.monthly?.values || [],
+              borderColor: primaryColor,
+              backgroundColor: 'rgba(93, 63, 211, 0.2)',
+              borderWidth: 3,
+              pointBackgroundColor: '#FFFFFF',
+              pointBorderColor: primaryColor,
+              pointRadius: 5,
+              pointHoverRadius: 8,
+              tension: 0.3, // เส้นโค้งนุ่มนวลขึ้น
+              fill: true
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: {
+              duration: 1500, // Animation นานขึ้น
+              easing: 'easeOutQuart' // ใช้ easing effect ที่นุ่มนวล
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                titleColor: '#333',
+                bodyColor: '#666',
+                borderColor: '#ddd',
+                borderWidth: 1,
+                cornerRadius: 8,
+                padding: 12,
+                titleFont: {
+                  size: 14,
+                  weight: 'bold'
+                },
+                bodyFont: {
+                  size: 13
+                },
+                callbacks: {
+                  label: function(context) {
+                    return '฿ ' + context.parsed.y.toLocaleString();
+                  }
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                grid: {
+                  color: 'rgba(93, 63, 211, 0.1)',
+                  drawBorder: false
+                },
+                ticks: {
+                  font: {
+                    size: 12
+                  },
+                  color: '#666',
+                  callback: function(value) {
+                    return '฿ ' + value.toLocaleString();
+                  }
+                }
+              },
+              x: {
+                grid: {
+                  display: false
+                },
+                ticks: {
+                  font: {
+                    size: 12
+                  },
+                  color: '#666'
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // ฟังก์ชันอัปเดต Chart พร้อม Animation
+      function updateChart(period) {
+        if (!salesDataJSON[period]) {
+          console.warn(`ไม่มีข้อมูลสำหรับ ${period}`);
+          return;
+        }
+        
+        // อัปเดต active state พร้อม Animation
+        const buttons = document.querySelectorAll('.filter-btn');
+        buttons.forEach(btn => {
+          if (btn.id === period + '-btn') {
+            if (!btn.classList.contains('active')) {
+              // Animation ตอนกดปุ่ม
+              btn.style.transform = 'scale(0.95)';
+              setTimeout(() => {
+                btn.classList.add('active');
+                btn.style.transform = '';
+              }, 150);
+            }
+          } else {
+            btn.classList.remove('active');
+          }
+        });
+
+        // อัปเดต Chart data พร้อม Animation
+        let newData = salesDataJSON[period]; 
+        salesChart.data.labels = newData.labels || [];
+        salesChart.data.datasets[0].data = newData.values || [];
+        
+        // ใช้ animation ของ chart.js
+        salesChart.update({
+          duration: 800,
+          easing: 'easeOutCubic'
+        });
+      }
+
+      // ฟังก์ชัน Logout พร้อม Animation
+      function logout() {
+        // ถามยืนยันก่อน logout
+        if (confirm("คุณต้องการออกจากระบบใช่หรือไม่?")) {
+          // เพิ่ม Animation ก่อน logout
+          const profileIcons = document.querySelectorAll('.navbar-profile .iconify');
+          
+          profileIcons.forEach(icon => {
+            icon.style.transition = 'all 0.3s ease';
+            icon.style.transform = 'rotate(360deg) scale(0.8)';
+            icon.style.opacity = '0.5';
+          });
+          
+          // ทำ Animation fade out ทั้งหน้าก่อนออกจากระบบ
+          setTimeout(() => {
+            fetch("/logout", { method: "POST" })
+              .then((response) => response.json())
+              .then((data) => {
+                if (data.success) {
+                  // Fade out ทั้งหน้า
+                  document.body.style.transition = 'opacity 0.5s ease';
+                  document.body.style.opacity = '0';
+                  
+                  setTimeout(() => {
+                    window.location.href = data.redirect;
+                  }, 500);
+                } else {
+                  alert("ออกจากระบบไม่สำเร็จ กรุณาลองอีกครั้ง");
+                  
+                  // คืนค่า Animation
+                  profileIcons.forEach(icon => {
+                    icon.style.transform = '';
+                    icon.style.opacity = '1';
+                  });
+                }
+              });
+          }, 300);
+        }
+      }
+      
+      // เพิ่ม Event Listener ให้กับปุ่มกรอง Chart
+      document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('weekly-btn').addEventListener('click', () => updateChart('weekly'));
+        document.getElementById('monthly-btn').addEventListener('click', () => updateChart('monthly'));
+        document.getElementById('yearly-btn').addEventListener('click', () => updateChart('yearly'));
+      });
+    </script>
+  </body>
+</html>

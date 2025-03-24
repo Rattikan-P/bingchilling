@@ -1,0 +1,928 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Inter, -apple-system, Roboto, Helvetica, sans-serif;
+}
+
+.main-content-complete {
+  margin-top: 25px;
+}
+
+/* Main content styles */
+.order-completion-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 165px;
+  width: 100%;
+}
+
+.order-title {
+  color: #000;
+  font-size: 36px;
+  font-weight: 600;
+  margin-top: 24px;
+  text-align: center;
+}
+
+.order-message {
+  color: #000;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 35px;
+  letter-spacing: 2.4px;
+  text-align: center;
+  margin-top: 20px;
+}
+
+.message-large {
+  font-size: 22px;
+}
+
+.message-medium {
+  font-size: 20px;
+}
+
+.order-details {
+  margin-top: 44px;
+  width: 100%;
+  display: flex;
+  justify-content: center; /* จัดให้ content ตรงกลาง */
+  align-items: flex-start; /* จัดให้ items เริ่มจากด้านบน */
+}
+
+.order-columns {
+  display: flex;
+  gap: 20px;
+  width: auto; /* เปลี่ยนเป็น auto เพื่อให้ปรับตามขนาด content */
+  max-width: none; /* ยกเลิก max-width ชั่วคราว */
+  justify-content: center; /* จัดให้ columns อยู่ตรงกลาง */
+}
+
+.delivery-column {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: auto; /* ปรับความกว้างเป็น auto */
+}
+.delivery-card {
+  background-color: #fff;
+  box-shadow: 0px 4px 36px 2px rgba(0, 0, 0, 0.05);
+  border-radius: 4px;
+  border: 1px solid #f6f7f8;
+  padding: 54px;
+  width: 100%;
+}
+
+.delivery-info {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+}
+
+.delivery-top-section {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 36px;
+}
+
+.order-id-container {
+  display: flex;
+  color: #5b5b5b;
+  font-size: 20px;
+  margin-bottom: 36px;
+}
+
+.order-id-value {
+  margin-left: 10px;
+  color: #818387;
+}
+
+.delivery-label {
+  color: #686868;
+  font-size: 18px;
+}
+
+.delivery-date {
+  color: #373737;
+  font-size: 20px;
+  margin-top: 19px;
+}
+
+.delivery-status {
+  color: #03a579;
+  font-size: 20px;
+  font-weight: 700;
+  margin-top: 36px;
+}
+
+.payment-method-container {
+  margin-bottom: 30px;
+}
+
+.payment-method-value {
+  color: #959aa6;
+  font-size: 18px;
+  margin-top: 17px;
+}
+
+.delivery-note {
+  color: #2452ae;
+  font-size: 18px;
+  margin-top: 21px;
+}
+
+.address-method-container {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 46px;
+}
+
+.shipping-info {
+  margin-bottom: 30px;
+}
+
+.payment-method-label,
+.shipping-title {
+  color: #707070;
+  font-size: 20px;
+}
+
+.shipping-name {
+  color: #9298a4;
+  font-size: 18px;
+  margin-top: 17px;
+}
+
+.shipping-address {
+  color: #a1a4ab;
+  font-size: 17px;
+  font-weight: 400;
+  margin-top: 10px;
+  width: 440px;
+  white-space: nowrap; 
+  overflow: hidden; 
+  text-overflow: ellipsis; 
+  max-width: 350px; 
+}
+
+.delivery-method-info {
+  text-align: left;
+}
+
+.delivery-method-title {
+  color: #707070;
+  font-size: 20px;
+}
+
+.delivery-method {
+  color: #959aa6;
+  font-size: 18px;
+  margin-top: 18px;
+}
+
+.tracking-container {
+  margin-top: -40px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.tracking-label {
+  color: #737373;
+  font-size: 18px;
+}
+
+.tracking-number {
+  color: #1592ff;
+  font-size: 16px;
+}
+
+.summary-column {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 850px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.summary-card {
+  background-color: #fff;
+  box-shadow: 0px 4px 36px 2px rgba(0, 0, 0, 0.05);
+  border: 1px solid #f6f7f8;
+  margin-left: auto;
+  margin-right: auto;
+  width: 850px;
+  padding: 51px 52px;
+  font-family: "Inter", sans-serif;
+  border-radius: 4px;
+}
+
+.summary-header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.summary-title {
+  color: #000;
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 29px;
+}
+
+.products-container {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.product-item {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  position: relative;
+  padding-bottom: 15px;
+}
+
+.product-image-complete {
+  border-radius: 7px;
+  background-color: #d9d9d9;
+  width: 80px;
+  height: 80px;
+  aspect-ratio: 1;
+  object-fit: contain;
+  object-position: center;
+}
+
+.product-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-right: 80px;
+  max-width: 500px;
+}
+
+.product-name {
+  color: #646464;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2; /* กำหนดให้แสดงได้สูงสุด 2 บรรทัด */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.product-quantity, .product-variant{
+  color: #989ea9;
+  font-size: 16px;
+  font-weight: 400;
+  margin-top: 5px; /* ปรับ margin เล็กน้อย */
+}
+
+.product-price-complete {
+  color: #2c2677;
+  font-size: 18px;
+  font-weight: 500;
+  position: absolute;
+  right: 0;
+  top: 0;
+  white-space: nowrap; /* ป้องกันไม่ให้ราคาขึ้นบรรทัดใหม่ */
+}
+
+.subtotal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 15px;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.subtotal-label {
+  font-weight: 600;
+  color: #80879b;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  height: 24px;
+}
+
+.subtotal-price {
+  color: #80879b;
+  font-weight: 600;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  height: 24px;
+}
+
+.summary-divider {
+  aspect-ratio: 500;
+  object-fit: contain;
+  object-position: center;
+  width: 100%;
+  margin-top: 19px;
+}
+
+.additional-costs {
+  display: flex;
+  margin-top: 23px;
+  align-items: stretch;
+  gap: 20px;
+  font-size: 18px;
+  font-weight: 600;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.cost-labels {
+  white-space: nowrap;
+}
+
+.shipping-label {
+  color: #8d939f;
+}
+
+.discount-label {
+  color: #8b929e;
+  margin-top: 21px;
+}
+
+.cost-values {
+  text-align: right;
+}
+
+.shipping-value {
+  color: #9197a3;
+}
+
+.discount-value {
+  color: #81889e;
+  margin-top: 25px;
+}
+
+.total-container {
+  display: flex;
+  margin-top: 22px;
+  width: 100%;
+  align-items: stretch;
+  gap: 40px 100px;
+  font-size: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-wrap: wrap;
+}
+
+.total-label {
+  color: #686868;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.total-amount {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #4e4e4e;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.currency {
+  font-weight: 600;
+  color: #4e4e4e;
+}
+
+.amount {
+  font-weight: 700;
+  color: #4e4e4e;
+}
+
+/* Media queries */
+@media (max-width: 991px) {
+  .nav-content {
+    max-width: 100%;
+  }
+
+  .nav-right {
+    max-width: 100%;
+  }
+
+  .user-nav {
+    white-space: initial;
+  }
+
+  .main-content-complete {
+    padding-bottom: 100px;
+  }
+
+  .order-title {
+    max-width: 100%;
+  }
+
+  .order-details {
+    max-width: 100%;
+    margin-top: 40px;
+  }
+
+  .order-columns {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0px;
+  }
+
+  .delivery-column {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .delivery-card {
+    max-width: 100%;
+    margin-top: 24px;
+    padding: 20px;
+  }
+
+  .delivery-info {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .delivery-top-section {
+    margin-bottom: 20px;
+    margin-top: 15px;
+  }
+
+  .delivery-status {
+    margin-top: 40px;
+  }
+
+  .address-method-container {
+    margin-bottom: 20px;
+  }
+
+  .shipping-info {
+    margin-bottom: 20px;
+  }
+
+  .delivery-method-info {
+    margin-top: 0;
+  }
+
+  .tracking-container {
+    margin-top: 10px;
+  }
+
+  .summary-column {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .summary-card {
+    max-width: 100%;
+    margin-top: 24px;
+    padding: 20px;
+  }
+
+  .summary-header {
+    max-width: 100%;
+    margin-right: 2px;
+  }
+
+  .products-container {
+    gap: 20px;
+  }
+
+  .product-item {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-bottom: 15px;
+    position: relative;
+  }
+
+  .product-image {
+    width: 80px;
+    height: 80px;
+  }
+
+  .product-details {
+    width: 100%;
+  }
+
+  .product-price-complete {
+    position: static;
+    align-self: flex-end;
+    margin-top: 10px;
+  }
+
+  .subtotal-row {
+    margin-top: 20px;
+    padding-top: 15px;
+  }
+
+  .summary-divider {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .additional-costs {
+    max-width: 100%;
+    margin-right: 2px;
+  }
+
+  .cost-labels {
+    white-space: initial;
+  }
+
+  .total-container {
+    white-space: initial;
+  }
+
+  .total-amount {
+    white-space: initial;
+    justify-content: flex-end;
+  }
+}
+
+/* Mobile-specific styles - More Compact Layout */
+@media (max-width: 767px) {
+
+  .main-content-complete {
+    margin-top: 25px;
+  }
+
+  /* Container adjustments - reduced vertical spacing */
+  .order-completion-container {
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Title and message - reduced margins */
+  .order-title {
+    font-size: 16px;
+    margin-top: 10px;
+    margin-bottom: 0;
+    text-align: center;
+    width: 100%;
+  }
+
+  .order-message {
+    line-height: 20px;
+    letter-spacing: 1px;
+    margin-top: 6px;
+    margin-bottom: 0;
+    text-align: center;
+    width: 100%;
+  }
+
+  .message-large {
+    font-size: 13px;
+  }
+  
+  .message-medium {
+    font-size: 11px;
+  }
+
+  /* Order details layout - reduced margins */
+  .order-details {
+    margin-top: 8px;
+    padding: 0;
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Order columns for mobile - reduced spacing */
+  .order-columns {
+    flex-direction: column;
+    width: 100%;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .delivery-column, 
+  .summary-column {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Card layouts - more compact with less padding */
+  .delivery-card, 
+  .summary-card {
+    padding: 8px;
+    border-radius: 4px;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  /* Make summary card stick to footer */
+  .summary-card {
+    margin-bottom: 0;
+    position: relative;
+    bottom: 0;
+  }
+
+  /* Card content alignment */
+  .delivery-info {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 20px;
+    padding-bottom: 10px;
+  }
+
+  .summary-header {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 20px 20px;
+    padding-bottom: 0px;
+  }
+
+  /* Delivery information - more compact spacing */
+  .order-id-container {
+    font-size: 15px;
+    margin-bottom: 12px;
+    width: 100%;
+  }
+
+  .delivery-label {
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+
+  .delivery-date {
+    font-size: 15px;
+    margin-top: 6px;
+    margin-bottom: 2px;
+  }
+
+  .delivery-status {
+    font-size: 15px;
+  }
+
+  /* Shipping information - more compact */
+  .shipping-title, 
+  .payment-method-label, 
+  .delivery-method-title {
+    font-size: 15px;
+    margin-top: 0;
+    margin-bottom: 4px;
+  }
+
+  .shipping-name, 
+  .shipping-address, 
+  .payment-method-value, 
+  .delivery-method {
+    font-size: 13px;
+    margin-top: 4px;
+    margin-bottom: 2px;
+    line-height: 1.3;
+  }
+
+  .shipping-address {
+    width: 100%;
+    max-width: 100%;
+    white-space: nowrap; 
+    overflow: hidden; 
+    text-overflow: ellipsis; 
+    max-width: 300px; 
+  }
+
+  .address-method-container,
+  .payment-method-container,
+  .shipping-info,
+  .delivery-method-info {
+    width: 100%;
+    margin-bottom: 6px;
+  }
+
+  /* Tracking information - more compact */
+  .tracking-container {
+    margin-top: 0;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+    margin-bottom: 4px;
+  }
+
+  .tracking-label, .tracking-number {
+    font-size: 12px;
+  }
+
+  /* Product listing adjustments - more compact */
+  .summary-title {
+    font-size: 16px;
+    margin-bottom: 6px;
+    width: 100%;
+  }
+
+  .products-container {
+    width: 100%;
+    margin-bottom: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .product-item {
+    padding-bottom: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 4px 0;
+  }
+
+  .product-item:last-child {
+    border-bottom: none;
+  }
+
+  .product-image-complete {
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 2px;
+  }
+
+  .product-name {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    margin-bottom: 2px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* กำหนดให้แสดงได้สูงสุด 2 บรรทัด */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px; 
+  }
+
+  .product-quantity, 
+  .product-variant {
+    font-size: 11px;
+    margin-top: 0;
+    line-height: 1.2;
+    white-space: nowrap; 
+    overflow: hidden; 
+    text-overflow: ellipsis; 
+    max-width: 100px; 
+  }
+
+  .product-details {
+    margin-right: 0;
+    max-width: 100%;
+    flex: 1;
+  }
+
+  /* Product price display - IMPROVED to show only discounted price */
+  .product-price-complete {
+    font-size: 11px;
+    position: static;
+    margin-top: 6px;
+    align-self: flex-end;
+    text-align: right;
+    margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  /* Hide original price completely - multiple selectors for better coverage */
+  .product-price-original,
+  span.product-price-original,
+  div.product-price > span.product-price-original,
+  div.product-price-complete > span.product-price-original,
+  .product-price [class*="product-price-original"],
+  .product-price-original {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    width: 0 !important;
+    overflow: hidden !important;
+    position: absolute !important;
+    pointer-events: none !important;
+  }
+
+  /* Force !important on inline styles too */
+  [style*="display"][class*="product-price-original"],
+  [style*="visibility"][class*="product-price-original"],
+  [class*="product-price-original"][style] {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    max-height: 0 !important;
+  }
+
+  /* Enhance discounted price display */
+  .product-price-discounted {
+    font-size: 13px;
+    color: #e63946;
+    font-weight: bold;
+    display: block !important;
+    visibility: visible !important;
+  }
+
+  /* Pricing summary - more compact with consistent spacing */
+  .subtotal-row,
+  .additional-costs {
+    font-size: 14px;
+    width: 100%;
+    margin-top: 0; /* เอาระยะห่างด้านบนออก */
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .additional-costs {
+    padding: 10px 20px;
+  }
+
+  .subtotal-row, .additional-costs, .total-container {
+    line-height: 1; /* ทำให้ข้อความชิดกันมากขึ้น */
+  } 
+
+  .subtotal-label, 
+  .subtotal-price, 
+  .shipping-label, 
+  .discount-label,
+  .shipping-value,
+  .discount-value {
+    font-size: 13px;
+    margin: 4px 0;
+  }
+
+  .total-container {
+    font-size: 16px;
+    gap: 0;
+    margin: 0px 0 4px 0;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0 20px;
+    padding-bottom: 10px;
+  }
+
+  .total-label, 
+  .currency, 
+  .amount {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Logo and search area centering */
+  .nav-content {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+  }
+  
+  /* Additional adjustments for tighter layout */
+  .delivery-info > div,
+  .summary-header > div {
+    margin-bottom: 6px;
+  }
+  
+  /* Reset unnecessary vertical margins */
+  * {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+  
+  /* Make summary card stick to footer */
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  
+  .order-completion-container {
+    flex: 1;
+    margin-bottom: 0;
+  }
+  
+  footer {
+    margin-top: 0;
+  }
+}
