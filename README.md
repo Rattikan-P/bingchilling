@@ -9,3 +9,6 @@ Members for 953234 (DevOp)
 2.Thanathorn31 Thanathorn Teekawong 662115021 702
 3.Nuanwan028 Nuanwan Wongrat 662115028 701 
 4.Rattikan-P Rattikan Muangmoon 662115042 701
+
+Repository link of our web project:
+https://github.com/Rattikan-P/term-project-section-701-bingchilling.git
