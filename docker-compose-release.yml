@@ -1,6 +1,6 @@
 services:
   app:
-    image: thanasmp/deploy-bc:latest
+    image: thanasmp/bingchilling
     ports:
       - "3002:3000"  # ใช้พอร์ต 3001 เพื่อหลีกเลี่ยงการชนกันกับพอร์ต 3000 ที่ใช้งานอยู่
     environment:
