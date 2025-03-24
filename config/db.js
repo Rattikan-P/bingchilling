@@ -1,28 +1,50 @@
-const mysql = require('mysql2/promise'); // Using mysql2/promise for async/await support
+const mysql = require('mysql2/promise');
 
-// Create a database connection pool
-const db = mysql.createPool({
-  host: 'localhost',            // Database host address
-  user: 'root',                 // Username
-  password: 'root',             // User's password
-  database: 'webstore_db',      // Database name
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
-});
+// Function to wait for a specified time
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-// Test the database connection
-async function testConnection() {
-  try {
-    const connection = await db.getConnection();
-    console.log('Connected to the database');
-    connection.release(); // Release the connection after the test
-  } catch (err) {
-    console.error('Error connecting to the database:', err.stack);
+// Retry connection function
+async function connectWithRetry(maxRetries = 5, delay = 5000) {
+  let retries = 0;
+  
+  const db = mysql.createPool({
+    host: process.env.DB_HOST || 'mysql-db',
+    user: process.env.DB_USER || 'docker_app',
+    password: process.env.DB_PASSWORD || 'docker_password',
+    database: process.env.DB_NAME || 'webstore_db',
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
+  });
+  
+  while (retries < maxRetries) {
+    try {
+      const connection = await db.getConnection();
+      console.log('Connected to the database successfully');
+      connection.release();
+      return db;
+    } catch (err) {
+      retries++;
+      console.error(`Connection attempt ${retries} failed:`, err.message);
+      if (retries === maxRetries) {
+        throw err;
+      }
+      console.log(`Retrying in ${delay}ms...`);
+      await sleep(delay);
+    }
   }
 }
 
-// Test the connection
-testConnection();
+// Connect with retry and export the connection pool
+let dbPromise = connectWithRetry();
 
-module.exports = db; // Export the connection for use in other files
+// Export the database connection promise
+module.exports = {
+  getDb: async () => {
+    return await dbPromise;
+  },
+  query: async (sql, params) => {
+    const db = await dbPromise;
+    return db.query(sql, params);
+  }
+};
